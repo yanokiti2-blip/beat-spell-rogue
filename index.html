@@ -2666,6 +2666,80 @@
       .cmd-chip-top { font-size: 0.72rem !important; }
       .cmd-chip .rhythm-svg, .cmd-chip .rhythm-svg.compact { height: 16px !important; }
     }
+
+    /* ============================================================
+     * ZERO-OVERLAP MAP NODES & FULLSCREEN EXIT BUTTON (v30)
+     * ============================================================ */
+    .map-inner {
+      width: 1240px !important;
+    }
+    .map-row-tag {
+      top: 5px !important;
+      font-size: 0.72rem !important;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      z-index: 4;
+    }
+    .map-node {
+      width: 36px !important;
+      height: 36px !important;
+    }
+    .map-node.type-boss {
+      width: 44px !important;
+      height: 44px !important;
+    }
+    .map-node .mn-ico {
+      font-size: 1.08rem !important;
+    }
+    .map-node.type-boss .mn-ico {
+      font-size: 1.28rem !important;
+    }
+    /* Hide hanging sub-labels on map nodes to guarantee zero overlap (full details appear in preview bar) */
+    .map-node .mn-lbl {
+      display: none !important;
+    }
+    #btnFullscreen.fs-active {
+      background: rgba(244, 63, 94, 0.22) !important;
+      border-color: rgba(244, 63, 94, 0.65) !important;
+      color: #fecdd3 !important;
+    }
+
+    /* ============================================================
+     * LARGE ZOOMED HORIZONTAL MAP (~4-4.5 FLOORS VISIBLE, v31)
+     * ============================================================ */
+    .map-inner {
+      width: 2300px !important;
+    }
+    .map-row-tag {
+      top: 5px !important;
+      font-size: 0.84rem !important;
+      padding: 2px 9px !important;
+      font-weight: 900;
+    }
+    .map-node {
+      width: 52px !important;
+      height: 52px !important;
+      border-width: 2.5px !important;
+    }
+    .map-node.type-boss {
+      width: 64px !important;
+      height: 64px !important;
+      border-width: 3px !important;
+    }
+    .map-node .mn-ico {
+      font-size: 1.55rem !important;
+    }
+    .map-node.type-boss .mn-ico {
+      font-size: 1.95rem !important;
+    }
+    @media (max-height: 375px) {
+      .map-node { width: 46px !important; height: 46px !important; }
+      .map-node.type-boss { width: 56px !important; height: 56px !important; }
+      .map-node .mn-ico { font-size: 1.38rem !important; }
+      .map-node.type-boss .mn-ico { font-size: 1.72rem !important; }
+    }
   </style>
 </head>
 <body>
@@ -2684,6 +2758,7 @@
       <div class="topbar-actions">
         <button class="icon-btn" id="btnMute" type="button">🔊 ON</button>
         <button class="icon-btn" id="btnSettings" type="button">🎵 曲・設定</button>
+        <button class="icon-btn" id="btnFullscreen" type="button">⛶ 全画面</button>
         <button class="icon-btn" id="btnQuit" type="button" style="display:none;">戻る</button>
       </div>
     </div>
@@ -5459,6 +5534,7 @@
           settings.bgmMode = "auto";
         }
         syncSettingsUI();
+        preloadAllSceneBgms();
         if (desiredSceneBgm) playSceneBgm(desiredSceneBgm);
       }
 
@@ -5703,58 +5779,142 @@
         ) || null;
       }
 
-      async function playSceneBgm(sceneKey) {
-        desiredSceneBgm = sceneKey;
-        if (!sceneKey) {
-          audio.stopSceneBgm(0.30);
-          return;
-        }
-        if (audio.currentSceneKey === sceneKey && audio.sceneSource) return;
+      /* Instant-Stream Scene BGM Pool (HTMLAudioElement + Background Preload) */
+      const SCENE_AUDIO_POOL = new Map(); // urlOrKey -> HTMLAudioElement
+      const SCENE_BLOB_URLS = new Map();  // idbTrackId -> objectURL
+      let activeSceneAudio = null;
+      let activeSceneKey = null;
+      let sceneFadeRaf = null;
+      const SCENE_BGM_VOL = 0.56;
 
-        const ut = findSceneTrack(sceneKey);
-        if (!ut) {
-          audio.stopSceneBgm(0.25);
-          return;
-        }
-        const mySeq = ++sceneBgmReqSeq;
-        audio.init();
-        if (audio.ctx && audio.ctx.state === "suspended") {
-          try { await audio.ctx.resume(); } catch (e) {}
-        }
-        if (audio.ctx && audio.ctx.state === "suspended") {
-          // Will auto-start on first user interaction via global unlock listener
-          return;
-        }
-
-        let buf = null;
-        if (ut.source === "url" && ut.audioUrl) {
-          buf = await audio.loadSongBuffer(ut.audioUrl);
-        } else if (ut.blob) {
-          const cacheKey = `idb_${ut.id}`;
-          if (audio.songBuffers.has(cacheKey)) {
-            buf = audio.songBuffers.get(cacheKey);
-          } else {
-            try {
-              const ab = await ut.blob.arrayBuffer();
-              buf = await audio.ctx.decodeAudioData(ab);
-              audio.songBuffers.set(cacheKey, buf);
-            } catch (e) {}
+      function getSceneAudioSrc(ut) {
+        if (!ut) return null;
+        if (ut.source === "url" && ut.audioUrl) return ut.audioUrl;
+        if (ut.blob) {
+          if (!SCENE_BLOB_URLS.has(ut.id)) {
+            SCENE_BLOB_URLS.set(ut.id, URL.createObjectURL(ut.blob));
           }
+          return SCENE_BLOB_URLS.get(ut.id);
         }
-        if (mySeq !== sceneBgmReqSeq || desiredSceneBgm !== sceneKey || !buf) return;
-        audio.playSceneBuffer(buf, sceneKey, true, 0.42);
+        return null;
       }
 
-      function stopSceneBgm(fadeSec = 0.28) {
+      function getOrCreateSceneAudio(ut) {
+        const src = getSceneAudioSrc(ut);
+        if (!src) return null;
+        if (SCENE_AUDIO_POOL.has(src)) return SCENE_AUDIO_POOL.get(src);
+        const a = new Audio();
+        a.src = src;
+        a.loop = true;
+        a.preload = "auto";
+        a.muted = Boolean(audio.muted);
+        a.volume = 0;
+        try { a.load(); } catch (e) {}
+        SCENE_AUDIO_POOL.set(src, a);
+        return a;
+      }
+
+      function preloadAllSceneBgms() {
+        SCENE_BGM_META.forEach(sc => {
+          const ut = findSceneTrack(sc.key);
+          if (ut) getOrCreateSceneAudio(ut);
+        });
+      }
+
+      function syncSceneBgmMute() {
+        const isMuted = Boolean(audio.muted);
+        SCENE_AUDIO_POOL.forEach(a => { a.muted = isMuted; });
+      }
+
+      function fadeHtmlAudio(a, targetVol, durMs, pauseOnEnd = false) {
+        if (!a) return;
+        const startVol = a.volume;
+        const t0 = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - t0) / Math.max(1, durMs));
+          a.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * p));
+          if (p < 1) {
+            requestAnimationFrame(step);
+          } else if (pauseOnEnd && targetVol <= 0.001) {
+            try { a.pause(); } catch (e) {}
+          }
+        };
+        requestAnimationFrame(step);
+      }
+
+      function stopSceneBgm(fadeSec = 0.22) {
         desiredSceneBgm = null;
         sceneBgmReqSeq++;
         audio.stopSceneBgm(fadeSec);
+        if (activeSceneAudio) {
+          const oldA = activeSceneAudio;
+          activeSceneAudio = null;
+          activeSceneKey = null;
+          if (fadeSec > 0) {
+            fadeHtmlAudio(oldA, 0, Math.round(fadeSec * 1000), true);
+          } else {
+            try { oldA.pause(); oldA.volume = 0; } catch (e) {}
+          }
+        }
       }
 
-      // Auto-unlock Scene BGM on first user gesture (for mobile/browser autoplay policy)
-      ["pointerdown", "keydown"].forEach(ev => {
+      async function playSceneBgm(sceneKey) {
+        desiredSceneBgm = sceneKey;
+        if (!sceneKey) {
+          stopSceneBgm(0.22);
+          return;
+        }
+        const ut = findSceneTrack(sceneKey);
+        if (!ut) {
+          stopSceneBgm(0.20);
+          return;
+        }
+        const nextA = getOrCreateSceneAudio(ut);
+        if (!nextA) return;
+
+        // Already playing this exact scene audio element
+        if (activeSceneAudio === nextA && !nextA.paused && activeSceneKey === sceneKey) {
+          nextA.muted = Boolean(audio.muted);
+          return;
+        }
+
+        // Crossfade out previous scene audio quickly
+        if (activeSceneAudio && activeSceneAudio !== nextA) {
+          const prevA = activeSceneAudio;
+          fadeHtmlAudio(prevA, 0, 220, true);
+        }
+
+        activeSceneAudio = nextA;
+        activeSceneKey = sceneKey;
+        nextA.muted = Boolean(audio.muted);
+        try {
+          if (nextA.paused) {
+            nextA.currentTime = 0;
+            nextA.volume = 0.02;
+            const p = nextA.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                if (activeSceneAudio === nextA && desiredSceneBgm === sceneKey) {
+                  fadeHtmlAudio(nextA, SCENE_BGM_VOL, 200, false);
+                }
+              }).catch(() => {
+                // Autoplay blocked until first gesture; global listener will retry immediately
+                activeSceneAudio = null;
+                activeSceneKey = null;
+              });
+            } else {
+              fadeHtmlAudio(nextA, SCENE_BGM_VOL, 200, false);
+            }
+          } else {
+            fadeHtmlAudio(nextA, SCENE_BGM_VOL, 180, false);
+          }
+        } catch (e) {}
+      }
+
+      // Auto-unlock Scene BGM on first user gesture (zero-latency retry)
+      ["pointerdown", "touchstart", "keydown"].forEach(ev => {
         window.addEventListener(ev, () => {
-          if (desiredSceneBgm && (!audio.sceneSource || audio.currentSceneKey !== desiredSceneBgm)) {
+          if (desiredSceneBgm && (!activeSceneAudio || activeSceneAudio.paused || activeSceneKey !== desiredSceneBgm)) {
             playSceneBgm(desiredSceneBgm);
           }
         }, { passive: true });
@@ -5962,13 +6122,13 @@
         const rowTemplates = [
           ["battle", "battle", "battle"],
           shuffle(["shrine", "event", "battle"]),
-          shuffle(["battle", "shop", "relic", "event"]),
+          shuffle(["battle", "shop", "relic"]),
           shuffle(["battle", "shrine", "event"]),
-          shuffle(["elite", "battle", "shop", "shrine"]),
-          shuffle(["relic", "event", "battle"]),
-          shuffle(["battle", "shrine", "shop", "battle"]),
+          shuffle(["elite", "battle", "shop"]),
+          shuffle(["relic", "event", "shrine"]),
+          shuffle(["battle", "shop", "battle"]),
           shuffle(["elite", "event", "relic"]),
-          shuffle(["battle", "battle", "shrine", "event"]),
+          shuffle(["battle", "shrine", "event"]),
           shuffle(["elite", "shop", "battle"]),
           shuffle(["shop", "relic", "shrine"]),
           ["boss"]
@@ -5984,7 +6144,7 @@
           return types.map((type, c) => {
             // Left-to-Right Horizontal Dungeon Map: 1F (left) -> 12F BOSS (right)
             const xPct = 5 + (r * (90 / (totalRows - 1)));
-            const yPct = count === 1 ? 54 : (22 + (62 * c) / (count - 1));
+            const yPct = count === 1 ? 57 : (28 + (58 * c) / (count - 1));
             let enemyId = null;
             if (type === "boss") {
               enemyId = "boss";
@@ -6115,9 +6275,9 @@
               const isAvailEdge = (run.currentNodeId === n.id && availSet.has(nid));
               const isVisitedEdge = visitedSet.has(n.id) && visitedSet.has(nid);
               const stroke = isAvailEdge ? "#fbbf24" : (isVisitedEdge ? "#34d399" : "rgba(148, 163, 184, 0.28)");
-              const sw = isAvailEdge ? "0.95" : (isVisitedEdge ? "0.8" : "0.55");
-              const dash = isAvailEdge ? "" : 'stroke-dasharray="1.8 1.2"';
-              svgHtml += `<line x1="${n.xPct}" y1="${n.yPct}" x2="${t.xPct}" y2="${t.yPct}" stroke="${stroke}" stroke-width="${sw}" ${dash} stroke-linecap="round"/>`;
+              const sw = isAvailEdge ? "4" : (isVisitedEdge ? "3.2" : "2.4");
+              const dash = isAvailEdge ? "" : 'stroke-dasharray="6 5"';
+              svgHtml += `<line x1="${n.xPct}" y1="${n.yPct}" x2="${t.xPct}" y2="${t.yPct}" stroke="${stroke}" stroke-width="${sw}" vector-effect="non-scaling-stroke" ${dash} stroke-linecap="round"/>`;
             });
           });
         });
@@ -6183,8 +6343,8 @@
 
         const box = document.getElementById("mapCanvasBox");
         if (box && selNode) {
-          const innerW = 1080;
-          const targetX = (selNode.xPct / 100) * innerW - box.clientWidth * 0.42;
+          const innerW = 2300;
+          const targetX = (selNode.xPct / 100) * innerW - box.clientWidth * 0.28;
           box.scrollLeft = Math.max(0, Math.min(innerW - box.clientWidth, targetX));
         }
       }
@@ -10517,6 +10677,7 @@
       el.btnMute.addEventListener("click", () => {
         audio.init();
         audio.setMuted(!audio.muted);
+        if (typeof syncSceneBgmMute === "function") syncSceneBgmMute();
         el.btnMute.textContent = audio.muted ? "🔇 OFF" : "🔊 ON";
       });
 
@@ -11468,6 +11629,86 @@
         if (spellBook) {
           spellBook.addEventListener("click", (e) => { if (e.target === spellBook) closeSB(); });
         }
+      })();
+
+    
+      // Landscape Auto-Fullscreen & Exit Button Controller (v30)
+      (function wireFullscreenController() {
+        const btnFs = document.getElementById("btnFullscreen");
+        let fsUserExited = false;
+
+        function isFs() {
+          return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+        }
+        function isLandscape() {
+          return window.innerWidth > window.innerHeight;
+        }
+        function syncFsBtn() {
+          if (!btnFs) return;
+          const active = isFs();
+          btnFs.textContent = active ? "✕ 全画面終了" : "⛶ 全画面";
+          btnFs.classList.toggle("fs-active", active);
+        }
+        function enterFs() {
+          if (isFs()) return;
+          const elRoot = document.documentElement;
+          try {
+            if (elRoot.requestFullscreen) {
+              const p = elRoot.requestFullscreen({ navigationUI: "hide" });
+              if (p && p.catch) p.catch(() => {});
+            } else if (elRoot.webkitRequestFullscreen) {
+              elRoot.webkitRequestFullscreen();
+            } else if (elRoot.msRequestFullscreen) {
+              elRoot.msRequestFullscreen();
+            }
+          } catch (e) {}
+        }
+        function exitFs() {
+          try {
+            if (document.exitFullscreen) {
+              const p = document.exitFullscreen();
+              if (p && p.catch) p.catch(() => {});
+            } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+              document.msExitFullscreen();
+            }
+          } catch (e) {}
+        }
+
+        if (btnFs) {
+          btnFs.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (isFs()) {
+              fsUserExited = true;
+              exitFs();
+            } else {
+              fsUserExited = false;
+              enterFs();
+            }
+          });
+        }
+
+        // Automatically enter fullscreen on first user gesture while in landscape
+        ["pointerdown", "click"].forEach(ev => {
+          window.addEventListener(ev, (e) => {
+            if (btnFs && (e.target === btnFs || btnFs.contains(e.target))) return;
+            if (isLandscape() && !isFs() && !fsUserExited) {
+              enterFs();
+            }
+          }, { passive: true });
+        });
+
+        ["fullscreenchange", "webkitfullscreenchange", "msfullscreenchange", "resize", "orientationchange"].forEach(ev => {
+          window.addEventListener(ev, () => {
+            syncFsBtn();
+            if ((ev === "orientationchange" || ev === "resize") && isLandscape() && !isFs() && !fsUserExited) {
+              enterFs();
+            }
+          });
+        });
+
+        syncFsBtn();
       })();
 
     </script>
