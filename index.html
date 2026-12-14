@@ -4521,11 +4521,16 @@
           USER_TRACKS.push({ ...r, source: "idb" });
         });
 
-        // 2. Optionally discover server-hosted audio/tracks.json (GitHub Pages / Cloudflare Pages)
+        // 2. Optionally discover server-hosted tracks.json (supports both audio/ folder and root folder)
         if (location.protocol === "http:" || location.protocol === "https:") {
-          try {
-            const res = await fetch("audio/tracks.json", { cache: "no-cache" });
-            if (res.ok) {
+          const manifestCandidates = [
+            { jsonUrl: "audio/tracks.json", baseDir: "audio/" },
+            { jsonUrl: "tracks.json", baseDir: "" }
+          ];
+          for (const cand of manifestCandidates) {
+            try {
+              const res = await fetch(cand.jsonUrl, { cache: "no-cache" });
+              if (!res.ok) continue;
               const data = await res.json();
               const list = Array.isArray(data) ? data : (Array.isArray(data.tracks) ? data.tracks : []);
               list.forEach(entry => {
@@ -4538,7 +4543,9 @@
                   id,
                   title: (typeof entry === "object" && entry.title) ? entry.title : stripAudioExt(fileName),
                   fileName,
-                  audioUrl: fileName.startsWith("http") || fileName.startsWith("audio/") ? fileName : `audio/${encodeURIComponent(fileName)}`,
+                  audioUrl: fileName.startsWith("http") || fileName.startsWith("audio/") || fileName.startsWith("./")
+                    ? fileName
+                    : `${cand.baseDir}${encodeURIComponent(fileName)}`,
                   bpm: ov.bpm || (typeof entry === "object" && Number(entry.bpm)) || 0,
                   offsetMs: (typeof ov.offsetMs === "number") ? ov.offsetMs : ((typeof entry === "object" && Number(entry.offsetMs)) || 0),
                   loopBars: (typeof ov.loopBars === "number") ? ov.loopBars : ((typeof entry === "object" && Number(entry.loopBars)) || 0),
@@ -4557,8 +4564,9 @@
                   }
                 });
               }
-            }
-          } catch (e) {}
+              break;
+            } catch (e) {}
+          }
         }
 
         if (USER_TRACKS.length > 0 && !getUserTrackById(selectedTuneTrackId)) {
