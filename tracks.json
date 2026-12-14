@@ -132,7 +132,15 @@
       "file": "crown_of_the_morning.mp3",
       "title": "crown_of_the_morning",
       "bpm": 120.4,
-      "offsetMs": 11320,
+      "offsetMs": 200,
+      "loopBars": 0,
+      "loopStartBar": 0
+    },
+    {
+      "file": "rooftop_gambit.mp3",
+      "title": "rooftop_gambit",
+      "bpm": 140,
+      "offsetMs": 146,
       "loopBars": 0,
       "loopStartBar": 0
     }
@@ -153,9 +161,10 @@
     "griffin": "url_apex_performance.mp3",
     "nanaha": "url_boss_fight_momentum.mp3",
     "ogre": "url_seven_steel_petals.mp3",
-    "matador": "url_gold_clave_sunset.mp3",
+    "matador": "url_rooftop_gambit.mp3",
     "gatekeeper": "url_a_map_of_morning.mp3",
     "arcade": "url_crown_of_the_arcade.mp3",
     "mammoth": "url_quickstep_for_the_gatekeeper.mp3"
-  }
+  },
+  "sceneSongs": {}
 }

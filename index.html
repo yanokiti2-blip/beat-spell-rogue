@@ -5826,20 +5826,44 @@
         SCENE_AUDIO_POOL.forEach(a => { a.muted = isMuted; });
       }
 
+      let sceneBgmBeforeModal = null;
+
       function fadeHtmlAudio(a, targetVol, durMs, pauseOnEnd = false) {
         if (!a) return;
+        if (a._fadeRaf) {
+          cancelAnimationFrame(a._fadeRaf);
+          a._fadeRaf = null;
+        }
         const startVol = a.volume;
         const t0 = performance.now();
         const step = (now) => {
           const p = Math.min(1, (now - t0) / Math.max(1, durMs));
           a.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * p));
           if (p < 1) {
-            requestAnimationFrame(step);
-          } else if (pauseOnEnd && targetVol <= 0.001) {
-            try { a.pause(); } catch (e) {}
+            a._fadeRaf = requestAnimationFrame(step);
+          } else {
+            a._fadeRaf = null;
+            if (pauseOnEnd && targetVol <= 0.001) {
+              try { a.pause(); } catch (e) {}
+            }
           }
         };
-        requestAnimationFrame(step);
+        a._fadeRaf = requestAnimationFrame(step);
+      }
+
+      function pauseSceneBgmForModal() {
+        if (desiredSceneBgm) {
+          sceneBgmBeforeModal = desiredSceneBgm;
+          stopSceneBgm(0.16);
+        }
+      }
+
+      function resumeSceneBgmAfterModal() {
+        const prev = sceneBgmBeforeModal;
+        sceneBgmBeforeModal = null;
+        if (prev && !(el.screenBattle && el.screenBattle.classList.contains("active"))) {
+          playSceneBgm(prev);
+        }
       }
 
       function stopSceneBgm(fadeSec = 0.22) {
@@ -5934,7 +5958,9 @@
           el.screenHub.classList.add("active");
           el.floorBadge.textContent = `FLOOR ${run.floor}/${run.maxFloors}`;
           el.btnQuit.style.display = "inline-block";
-          playSceneBgm("hub");
+          if (desiredSceneBgm !== "victory") {
+            playSceneBgm("hub");
+          }
         } else if (name === "battle") {
           stopSceneBgm(0.28);
           el.screenBattle.classList.add("active");
@@ -6237,6 +6263,7 @@
         hubExtraSpellIds = [];
         stopBattleLoop();
         switchScreen("hub");
+        playSceneBgm("hub");
         renderHubStatus();
 
         if (!run.map) run.map = generateDungeonMap();
@@ -10429,7 +10456,7 @@
                 showToast(`${label} のBGMを「${ut ? ut.title : val}」に設定しました`);
               }
               // Immediately apply if currently in that scene
-              if (desiredSceneBgm === scKey) {
+              if (desiredSceneBgm === scKey && !(el.settingsModal && el.settingsModal.classList.contains("open"))) {
                 audio.stopSceneBgm(0.18);
                 playSceneBgm(scKey);
               }
@@ -11005,6 +11032,7 @@
       }
 
       function openSettings() {
+        pauseSceneBgmForModal();
         syncSettingsUI();
         if (SONG_DB[settings.bgmMode]) {
           builtinPreview.songId = settings.bgmMode;
@@ -11020,6 +11048,7 @@
         stopSyncPreview();
         stopBuiltinPreview();
         el.settingsModal.classList.remove("open");
+        resumeSceneBgmAfterModal();
       }
 
       el.btnSettings.addEventListener("click", openSettings);
@@ -11621,9 +11650,10 @@
         const closeSB = () => {
           if (typeof stopHubMetronome === "function") stopHubMetronome();
           if (spellBook) spellBook.classList.remove("open");
+          resumeSceneBgmAfterModal();
         };
         if (btnOpenSB && spellBook) {
-          btnOpenSB.addEventListener("click", () => spellBook.classList.add("open"));
+          btnOpenSB.addEventListener("click", () => { pauseSceneBgmForModal(); spellBook.classList.add("open"); });
         }
         if (btnCloseSB) btnCloseSB.addEventListener("click", closeSB);
         if (spellBook) {
