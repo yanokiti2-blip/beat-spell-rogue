@@ -2904,26 +2904,64 @@
       border-color: #fde047 !important;
     }
 
-    /* Practice Scarecrow Attack Toggle in Battle HUD */
+    /* Practice Scarecrow Attack Toggle floating above battle stage */
     .practice-atk-btn {
       display: none;
-      margin-top: 2px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 900;
-      border: 1px solid rgba(148, 163, 184, 0.45);
-      background: rgba(30, 41, 59, 0.88);
-      color: #cbd5e1;
+      position: absolute !important;
+      top: 8px !important;
+      right: 10px !important;
+      z-index: 28 !important;
+      padding: 6px 13px !important;
+      border-radius: 999px !important;
+      font-size: 0.80rem !important;
+      font-weight: 900 !important;
+      border: 2px solid rgba(148, 163, 184, 0.72) !important;
+      background: rgba(15, 23, 42, 0.92) !important;
+      color: #f1f5f9 !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s;
     }
     .practice-atk-btn.atk-on {
-      border-color: #f43f5e;
-      background: rgba(244, 63, 94, 0.26);
-      color: #fecdd3;
-      box-shadow: 0 0 10px rgba(244, 63, 94, 0.4);
+      border-color: #f43f5e !important;
+      background: rgba(190, 18, 60, 0.92) !important;
+      color: #fff1f2 !important;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.65) !important;
+    }
+
+    /* Enlarged, high-contrast Battle Buff/Debuff Pills */
+    .buff-pill {
+      font-size: 0.82rem !important;
+      padding: 2px 8px !important;
+      border-width: 1.5px !important;
+      line-height: 1.25 !important;
+    }
+    .buff-pill.weak {
+      background: rgba(168, 85, 247, 0.28) !important;
+      border: 1.5px solid #c084fc !important;
+      color: #f3e8ff !important;
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.5) !important;
+    }
+    .buff-pill.enemy-atk {
+      background: rgba(249, 115, 22, 0.30) !important;
+      border: 1.5px solid #fb923c !important;
+      color: #ffedd5 !important;
+    }
+    .buff-pill.enemy-shield {
+      background: rgba(56, 189, 248, 0.28) !important;
+      border: 1.5px solid #38bdf8 !important;
+      color: #e0f2fe !important;
+    }
+    .buff-pill.enemy-debuff {
+      background: rgba(52, 211, 153, 0.26) !important;
+      border: 1.5px solid #34d399 !important;
+      color: #d1fae5 !important;
+    }
+    .buff-pill.enemy-stun {
+      background: rgba(250, 204, 21, 0.30) !important;
+      border: 1.5px solid #fde047 !important;
+      color: #fef9c3 !important;
     }
   </style>
 </head>
@@ -3034,7 +3072,6 @@
         <div class="center-hud">
           <div class="combo-val" id="comboText">0 COMBO</div>
           <div class="bpm-label" id="bpmText">♪ 草原のビート (112)</div>
-          <button class="practice-atk-btn" id="btnPracticeAtkToggle" type="button">⚔️ かかし攻撃: OFF</button>
         </div>
 
         <div class="unit-box enemy">
@@ -3080,6 +3117,7 @@
                 <button class="sync-btn-sm" id="btnTutBackTitle" type="button">タイトルへ</button>
               </div>
             </div>
+            <button class="practice-atk-btn" id="btnPracticeAtkToggle" type="button">⚔️ かかし攻撃: OFF</button>
             <canvas id="battleCanvas"></canvas>
             <div class="danger-vignette" id="dangerVignette"></div>
           </div>
@@ -3377,6 +3415,16 @@
             </div>
             <span class="sync-hint">
               OFFにすると耳だけで戦う上級モードになります
+            </span>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-row-inline">
+              <span id="lblCircleGuideTitle">魔法陣の次拍タイミングガイド</span>
+              <button class="icon-btn active" id="btnToggleCircleGuide" type="button">表示 ON</button>
+            </div>
+            <span class="sync-hint" id="lblCircleGuideHint">
+              STEP後に発動可能な魔法の次拍位置を魔法陣へ表示します（OFFで自力入力）
             </span>
           </div>
 
@@ -5541,6 +5589,7 @@
       const settings = {
         offsetMs: 0,
         showGuide: true,
+        showCircleGuide: true,
         bgmMode: "auto",
         customClick: true,
         difficulty: 2,
@@ -5561,6 +5610,7 @@
           const parsed = JSON.parse(saved);
           if (typeof parsed.offsetMs === "number") settings.offsetMs = parsed.offsetMs;
           if (typeof parsed.showGuide === "boolean") settings.showGuide = parsed.showGuide;
+          if (typeof parsed.showCircleGuide === "boolean") settings.showCircleGuide = parsed.showCircleGuide;
           if (typeof parsed.bgmMode === "string" && parsed.bgmMode !== "custom") settings.bgmMode = parsed.bgmMode;
           if (typeof parsed.customClick === "boolean") settings.customClick = parsed.customClick;
           if (typeof parsed.difficulty === "number" && parsed.difficulty >= 1 && parsed.difficulty <= 5) settings.difficulty = Math.round(parsed.difficulty);
@@ -6289,9 +6339,54 @@
         el.diffSummary.innerHTML = `<span>敵HP ${hpPct}% / 敵攻撃 ${dmgPct}% / 判定 ${winPct}%</span><span style="color:${cur.color}; font-weight:800;">${cur.freqLabel}</span>`;
       }
 
+      function getSpellLevelStepGain(levelBonus, lv) {
+        if (lv <= 5) return levelBonus;
+        // Lv.6+: progressively lower gain each level to discourage over-relying on a single spell
+        const rates = { 6: 0.60, 7: 0.45, 8: 0.32, 9: 0.22, 10: 0.14 };
+        const rate = rates[lv] !== undefined ? rates[lv] : Math.max(0.06, 0.14 - (lv - 10) * 0.03);
+        return Math.max(1, Math.round(levelBonus * rate));
+      }
+
+      function calcSpellPower(def, level) {
+        const lv = Math.max(1, Math.floor(level || 1));
+        if (def.type === "buff" || def.type === "barrier" || def.type === "focus") {
+          // Duration grows +1 measure per level up to Lv.5 (3->7 measures), then +1 at Lv.7 and Lv.10
+          const baseDur = def.basePower + Math.min(4, lv - 1) * def.levelBonus;
+          const extraDur = (lv >= 7 ? 1 : 0) + (lv >= 10 ? 1 : 0);
+          return baseDur + extraDur;
+        }
+        let val = def.basePower;
+        for (let l = 2; l <= lv; l++) {
+          val += getSpellLevelStepGain(def.levelBonus, l);
+        }
+        return val;
+      }
+
+      function calcBuffLvBonusPct(level) {
+        // For Lv.6+ buff/barrier/focus spells, grant small diminishing potency bonus (+4%, +3%, +2%, +1%...)
+        const lv = Math.max(1, Math.floor(level || 1));
+        if (lv <= 5) return 0;
+        const gains = [4, 3, 2, 1, 1, 1];
+        let total = 0;
+        for (let i = 0; i < lv - 5; i++) {
+          total += gains[Math.min(i, gains.length - 1)];
+        }
+        return Math.min(15, total);
+      }
+
+      function calcDrainHeal(level) {
+        const lv = Math.max(1, Math.floor(level || 1));
+        let val = 24;
+        for (let l = 2; l <= lv; l++) {
+          val += getSpellLevelStepGain(6, l);
+        }
+        return val;
+      }
+
       function getOwnedSpellValueInfo(sp, inBattle = false) {
         const def = SPELL_DB[sp.id];
-        const baseVal = def.basePower + (sp.level - 1) * def.levelBonus;
+        const baseVal = calcSpellPower(def, sp.level);
+        const lvPct = calcBuffLvBonusPct(sp.level);
         if (def.type === "heal") {
           return {
             hubText: `💚 回復 ${baseVal}`,
@@ -6301,7 +6396,8 @@
         }
         if (def.type === "buff") {
           const dur = baseVal + (hasRelic("mana_amp") ? 2 : 0);
-          const mTxt = hasRelic("mana_amp") ? "1.75x" : "1.5x";
+          const multNum = (hasRelic("mana_amp") ? 1.75 : 1.50) + lvPct / 100;
+          const mTxt = `${multNum.toFixed(2).replace(/0$/, "")}x`;
           return {
             hubText: `⚡ 火力${mTxt} / ${dur}小節`,
             battleText: `${mTxt}・${dur}小節`,
@@ -6310,17 +6406,20 @@
         }
         if (def.type === "barrier") {
           const dur = baseVal + (hasRelic("mana_amp") ? 2 : 0);
+          const redPct = Math.min(70, 50 + lvPct);
           return {
-            hubText: `🛡️ 被ダメ-50% / ${dur}小節`,
-            battleText: `-50%・${dur}小節`,
+            hubText: `🛡️ 被ダメ-${redPct}% / ${dur}小節`,
+            battleText: `-${redPct}%・${dur}小節`,
             state: "normal"
           };
         }
         if (def.type === "focus") {
           const dur = baseVal + (hasRelic("mana_amp") ? 2 : 0);
+          const fNum = 1.40 + lvPct / 100;
+          const fTxt = `${fNum.toFixed(2).replace(/0$/, "")}x`;
           return {
-            hubText: `🎯 会心1.4x / ${dur}小節`,
-            battleText: `会心・${dur}小節`,
+            hubText: `🎯 会心${fTxt} / ${dur}小節`,
+            battleText: `会心${fTxt}・${dur}小節`,
             state: "normal"
           };
         }
@@ -6346,7 +6445,7 @@
         const state = effVal > baseVal ? "boosted" : (effVal < baseVal ? "nerfed" : "normal");
 
         if (def.type === "drain") {
-          const healVal = 24 + (sp.level - 1) * 6;
+          const healVal = calcDrainHeal(sp.level);
           return {
             hubText: `🩸 威力 ${effVal} / 回復 +${healVal}`,
             battleText: `${effVal}/+${healVal}`,
@@ -7026,25 +7125,51 @@
       }
 
       function getSpellStatsHtml(def, curLv, nextLv = null) {
-        const curVal = def.basePower + (curLv - 1) * def.levelBonus;
-        const nextVal = nextLv ? def.basePower + (nextLv - 1) * def.levelBonus : null;
+        const curVal = calcSpellPower(def, curLv);
+        const nextVal = nextLv ? calcSpellPower(def, nextLv) : null;
+        const curPct = calcBuffLvBonusPct(curLv);
+        const nextPct = nextLv ? calcBuffLvBonusPct(nextLv) : curPct;
         const pills = [];
 
         if (nextLv) {
           if (def.type === "heal") {
             pills.push(`<span class="stat-pill up">HP回復 ${curVal} → ${nextVal} <span class="diff">(+${nextVal - curVal})</span></span>`);
           } else if (def.type === "buff") {
-            pills.push(`<span class="stat-pill up">持続 ${curVal}小節 → ${nextVal}小節 <span class="diff">(+${nextVal - curVal})</span></span>`);
-            pills.push(`<span class="stat-pill elem">火力 1.5倍</span>`);
+            if (nextVal > curVal) {
+              pills.push(`<span class="stat-pill up">持続 ${curVal}小節 → ${nextVal}小節 <span class="diff">(+${nextVal - curVal})</span></span>`);
+            } else {
+              pills.push(`<span class="stat-pill elem">持続 ${curVal}小節</span>`);
+            }
+            if (nextPct > curPct) {
+              pills.push(`<span class="stat-pill up">火力 ${(1.5 + curPct/100).toFixed(2)}倍 → ${(1.5 + nextPct/100).toFixed(2)}倍 <span class="diff">(+${nextPct - curPct}%)</span></span>`);
+            } else {
+              pills.push(`<span class="stat-pill elem">火力 ${(1.5 + curPct/100).toFixed(2)}倍</span>`);
+            }
           } else if (def.type === "barrier") {
-            pills.push(`<span class="stat-pill up">持続 ${curVal}小節 → ${nextVal}小節 <span class="diff">(+${nextVal - curVal})</span></span>`);
-            pills.push(`<span class="stat-pill elem">被ダメ -50%</span>`);
+            if (nextVal > curVal) {
+              pills.push(`<span class="stat-pill up">持続 ${curVal}小節 → ${nextVal}小節 <span class="diff">(+${nextVal - curVal})</span></span>`);
+            } else {
+              pills.push(`<span class="stat-pill elem">持続 ${curVal}小節</span>`);
+            }
+            if (nextPct > curPct) {
+              pills.push(`<span class="stat-pill up">被ダメ -${Math.min(70, 50+curPct)}% → -${Math.min(70, 50+nextPct)}% <span class="diff">(+${nextPct - curPct}%)</span></span>`);
+            } else {
+              pills.push(`<span class="stat-pill elem">被ダメ -${Math.min(70, 50+curPct)}%</span>`);
+            }
           } else if (def.type === "focus") {
-            pills.push(`<span class="stat-pill up">持続 ${curVal}小節 → ${nextVal}小節 <span class="diff">(+${nextVal - curVal})</span></span>`);
-            pills.push(`<span class="stat-pill elem">確定会心 1.4倍</span>`);
+            if (nextVal > curVal) {
+              pills.push(`<span class="stat-pill up">持続 ${curVal}小節 → ${nextVal}小節 <span class="diff">(+${nextVal - curVal})</span></span>`);
+            } else {
+              pills.push(`<span class="stat-pill elem">持続 ${curVal}小節</span>`);
+            }
+            if (nextPct > curPct) {
+              pills.push(`<span class="stat-pill up">会心 ${(1.4 + curPct/100).toFixed(2)}倍 → ${(1.4 + nextPct/100).toFixed(2)}倍 <span class="diff">(+${nextPct - curPct}%)</span></span>`);
+            } else {
+              pills.push(`<span class="stat-pill elem">確定会心 ${(1.4 + curPct/100).toFixed(2)}倍</span>`);
+            }
           } else if (def.type === "drain") {
-            const hCur = 24 + (curLv - 1) * 6;
-            const hNext = 24 + (nextLv - 1) * 6;
+            const hCur = calcDrainHeal(curLv);
+            const hNext = calcDrainHeal(nextLv);
             pills.push(`<span class="stat-pill up">威力 ${curVal} → ${nextVal} <span class="diff">(+${nextVal - curVal})</span></span>`);
             pills.push(`<span class="stat-pill up">回復 ${hCur} → ${hNext} <span class="diff">(+${hNext - hCur})</span></span>`);
           } else {
@@ -7440,9 +7565,32 @@
           return act;
         }
 
-        // Lv.1 (Adagio): Lower attack frequency (some attack measures become idle)
-        if (lv === 1 && act.type === "attack" && measureIdx > 0 && measureIdx % 4 === 3) {
-          return { type: "idle", beats: [], dmg: 0, label: "様子見" };
+        // Lv.1 (Adagio): Lower attack frequency, Boss/Elite still showcase occasional enemy buffs
+        if (lv === 1) {
+          if (act.type === "attack" && measureIdx > 0 && measureIdx % 4 === 3) {
+            return { type: "idle", beats: [], dmg: 0, label: "様子見" };
+          }
+          if ((battle.isBoss || battle.isElite) && act.type === "idle" && measureIdx > 0) {
+            if (measureIdx % 8 === 4) {
+              return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：闘気集中(ATK↑)" };
+            }
+            if (measureIdx % 8 === 7) {
+              return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：魔力障壁(被ダメ↓)" };
+            }
+          }
+        }
+
+        // Lv.2 (Moderato / Standard): Introduce tactical enemy buffs & guardable player debuff curse
+        if (lv === 2 && act.type === "idle" && measureIdx > 0) {
+          if (measureIdx % 8 === 3) {
+            return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：闘気集中(ATK↑)" };
+          }
+          if (measureIdx % 8 === 5) {
+            return { type: "curse", beats: [2], dmg: scaleDmg(18), label: "3拍 弱体呪詛(火力↓)" };
+          }
+          if (measureIdx % 8 === 7) {
+            return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：魔力障壁(被ダメ↓)" };
+          }
         }
 
         // Lv.3+ (Allegro / Vivace / Presto): Higher attack frequency + enemy buffs & player debuffs
@@ -8211,7 +8359,8 @@
         battle.playerCastColor = elemColors[def.element] || "#38bdf8";
         spawnSpellVfx(def.id);
 
-        const baseVal = def.basePower + (spellState.level - 1) * def.levelBonus;
+        const baseVal = calcSpellPower(def, spellState.level);
+        const lvBonusPct = calcBuffLvBonusPct(spellState.level);
 
         if (def.type === "heal") {
           const healAmt = Math.round(baseVal * accMult);
@@ -8223,7 +8372,7 @@
 
         if (def.type === "buff") {
           const addM = baseVal + (hasRelic("mana_amp") ? 2 : 0);
-          const baseBonus = hasRelic("mana_amp") ? 0.75 : 0.50;
+          const baseBonus = (hasRelic("mana_amp") ? 0.75 : 0.50) + lvBonusPct / 100;
           const newMult = Number((1 + baseBonus * accMult).toFixed(2));
           battle.buffMult = battle.buffMeasures > 0 ? Math.max(battle.buffMult || 1, newMult) : newMult;
           battle.buffMeasures = Math.max(battle.buffMeasures, addM);
@@ -8235,7 +8384,8 @@
 
         if (def.type === "barrier") {
           const addM = baseVal + (hasRelic("mana_amp") ? 2 : 0);
-          const newRed = Number((0.50 * accMult).toFixed(2));
+          const baseRed = Math.min(0.70, 0.50 + lvBonusPct / 100);
+          const newRed = Number((baseRed * accMult).toFixed(2));
           battle.barrierReduce = battle.barrierMeasures > 0 ? Math.max(battle.barrierReduce || 0, newRed) : newRed;
           battle.barrierMeasures = Math.max(battle.barrierMeasures, addM);
           battle.barrierMaxMeasures = Math.max(addM, battle.barrierMeasures);
@@ -8246,7 +8396,8 @@
 
         if (def.type === "focus") {
           const addM = baseVal + (hasRelic("mana_amp") ? 2 : 0);
-          const newFocus = Number((1 + 0.40 * accMult).toFixed(2));
+          const baseFocus = 0.40 + lvBonusPct / 100;
+          const newFocus = Number((1 + baseFocus * accMult).toFixed(2));
           battle.focusMult = battle.focusMeasures > 0 ? Math.max(battle.focusMult || 1, newFocus) : newFocus;
           battle.focusMeasures = Math.max(battle.focusMeasures, addM);
           battle.focusMaxMeasures = Math.max(addM, battle.focusMeasures);
@@ -8303,7 +8454,7 @@
           addPopup(0.76, 0.28, `🪨 地割れ -${Math.round(battle.enemyQuakeReduce * 100)}%!`, "#fbbf24");
         }
         if (def.type === "drain") {
-          const baseHeal = 24 + (spellState.level - 1) * 6;
+          const baseHeal = calcDrainHeal(spellState.level);
           const heal = Math.round(baseHeal * accMult);
           run.hp = Math.min(run.maxHp, run.hp + heal);
           addPopup(0.24, 0.42, `+${heal} HP`, "#c084fc");
@@ -8582,23 +8733,46 @@
         });
       }
 
+      function getNextMeasureBeat1(curAbsBeat) {
+        return Math.max(0, Math.ceil((curAbsBeat + 0.14) / 4) * 4);
+      }
+
+      function syncBattleDemoChipTags() {
+        if (!el.commandStrip) return;
+        const activeId = (battle && battle.demoPlay) ? battle.demoPlay.spellId : null;
+        const en = settings.lang === "en";
+        el.commandStrip.querySelectorAll(".cmd-chip").forEach(c => {
+          const isAct = c.dataset.spellId === activeId;
+          c.classList.toggle("demo-playing", isAct);
+          const tag = c.querySelector(".demo-play-tag");
+          if (tag) tag.textContent = isAct ? (en ? "⏹ Stop" : "⏹ 停止") : (en ? "▶ Demo" : "▶ お手本");
+        });
+      }
+
       function cancelBattleSpellDemo() {
         if (!battle) return;
         battle.demoPlay = null;
-        if (el.commandStrip) {
-          el.commandStrip.querySelectorAll(".cmd-chip.demo-playing").forEach(c => c.classList.remove("demo-playing"));
-        }
+        syncBattleDemoChipTags();
       }
 
       function startBattleSpellDemo(spellId) {
         if (!battle || battle.finished || !run || (!run.isPractice && !run.isTutorial)) return;
+        // Re-tap same spell toggles continuous demo OFF
+        if (battle.demoPlay && battle.demoPlay.spellId === spellId) {
+          cancelBattleSpellDemo();
+          battle.inputLog = [];
+          battle.castAnchorBeat = null;
+          updateCommandStripHighlights();
+          showToast(settings.lang === "en" ? "⏹ Demo stopped" : "⏹ お手本デモを停止しました");
+          return;
+        }
         const def = SPELL_DB[spellId];
         const spellState = run.spells.find(s => s.id === spellId);
         if (!def || !spellState) return;
         audio.init();
         const now = audio.getOutputAudioTime() - (settings.offsetMs / 1000);
         const curAbsBeat = getCurrentAbsBeat(now);
-        const startAbsBeat = Math.max(0, Math.ceil(curAbsBeat + 0.14));
+        const startAbsBeat = getNextMeasureBeat1(curAbsBeat);
 
         battle.inputLog = [];
         battle.castAnchorBeat = null;
@@ -8615,12 +8789,10 @@
             done: false
           }))
         };
-        if (el.commandStrip) {
-          el.commandStrip.querySelectorAll(".cmd-chip").forEach(c => {
-            c.classList.toggle("demo-playing", c.dataset.spellId === spellId);
-          });
-        }
-        const label = settings.lang === "en" ? `🎬 Demo: ${def.icon}${def.name}` : `🎬 お手本デモ: ${def.icon}${def.name}`;
+        syncBattleDemoChipTags();
+        const label = settings.lang === "en"
+          ? `🎬 Loop Demo ON: ${def.icon}${def.name} (Beat 1)`
+          : `🎬 連続お手本ON: ${def.icon}${def.name}（1拍目から）`;
         addPopup(0.5, 0.28, label, "#fde047");
         updateCommandStripHighlights();
       }
@@ -8657,7 +8829,16 @@
               executeSpell(demo.spellState, { isDemo: true });
               battle.inputLog = [];
               battle.castAnchorBeat = null;
-              cancelBattleSpellDemo();
+              // Continuously schedule next loop strictly from Beat 1 of the next measure!
+              const def = SPELL_DB[demo.spellId];
+              const nextStart = Math.max(4, Math.ceil((st.absBeat + 0.15) / 4) * 4);
+              demo.startAbsBeat = nextStart;
+              demo.steps = def.pattern.map(ps => ({
+                absBeat: nextStart + ps.beat,
+                relBeat: ps.beat,
+                act: ps.act,
+                done: false
+              }));
             }
             updateCommandStripHighlights();
             updateBattleHud();
@@ -8761,7 +8942,13 @@
         el.enemyHpBar.style.width = `${ePct}%`;
         el.enemyHpText.textContent = run.isPractice ? "HP ∞" : `HP ${battle.enemyHp}/${battle.enemyMaxHp}`;
         el.enemyWeakText.textContent = battle.enemyDef.weakLabel;
-        el.enemyStatusTag.textContent = battle.enemyStunMeasures > 0 ? `💫STUN(${battle.enemyStunMeasures})` : "";
+        const eTags = [];
+        if (battle.enemyStunMeasures > 0) eTags.push(`<span class="buff-pill enemy-stun">💫 STUN 残${battle.enemyStunMeasures}</span>`);
+        if (battle.enemyAtkUpMeasures > 0) eTags.push(`<span class="buff-pill enemy-atk">🔥 ATK+35% 残${battle.enemyAtkUpMeasures}</span>`);
+        if (battle.enemyShieldMeasures > 0) eTags.push(`<span class="buff-pill enemy-shield">🛡️ 障壁-30% 残${battle.enemyShieldMeasures}</span>`);
+        if (battle.enemyFrostDebuff) eTags.push(`<span class="buff-pill enemy-debuff">❄️ 火力-${Math.round((battle.enemyFrostReduce || 0.35) * 100)}%</span>`);
+        if (battle.enemyQuakeDebuff) eTags.push(`<span class="buff-pill enemy-debuff">🪨 火力-${Math.round((battle.enemyQuakeReduce || 0.25) * 100)}%</span>`);
+        el.enemyStatusTag.innerHTML = eTags.join(" ");
         const btnPracAtk = document.getElementById("btnPracticeAtkToggle");
         if (btnPracAtk) {
           const showToggle = Boolean(run && run.isPractice && !run.isTutorial);
@@ -8792,7 +8979,9 @@
 
       function addPopup(nx, ny, text, color) {
         if (!battle) return;
-        battle.popups.push({ nx, ny, text, color, life: 0.72, maxLife: 0.72 });
+        const isBig = /[-+]\d+|ATK|結界|会心|弱体|プロテクト|攻撃力|地割れ|完全ガード|ガード|CRIT|WEAK|ブレイク|スタン|HP/.test(String(text));
+        const dur = isBig ? 1.05 : 0.78;
+        battle.popups.push({ nx, ny, text: String(text), color, isBig, life: dur, maxLife: dur });
       }
 
       function spawnSpellVfx(spellId) {
@@ -10232,7 +10421,7 @@
             ctx.fillText(n.num, n.x, n.y + 0.5);
           });
 
-          if (battle.castAnchorBeat !== null && battle.inputLog.length > 0) {
+          if (settings.showCircleGuide !== false && battle.castAnchorBeat !== null && battle.inputLog.length > 0) {
             const nextCands = getActiveSpellCandidates();
             nextCands.forEach(sp => {
               const nextStep = SPELL_DB[sp.id].pattern[battle.inputLog.length];
@@ -10647,6 +10836,43 @@
         }
         ctx.globalAlpha = 1;
 
+        // Large on-stage buff/debuff badges directly above player & enemy for instant legibility
+        const drawStageStatusStack = (x, yStart, items) => {
+          if (!items.length) return;
+          const fSize = Math.max(12, Math.min(16, Math.round(h * 0.068)));
+          ctx.font = `900 ${fSize}px system-ui, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          items.forEach((it, idx) => {
+            const yy = yStart - idx * (fSize + 9);
+            const tw = ctx.measureText(it.text).width + 16;
+            const th = fSize + 7;
+            ctx.fillStyle = it.bg;
+            ctx.strokeStyle = it.bd;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x - tw / 2, yy - th / 2, tw, th, 999);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = it.fg;
+            ctx.fillText(it.text, x, yy + 0.5);
+          });
+        };
+        const pStageBadges = [];
+        if (battle.buffMeasures > 0) pStageBadges.push({ text: `⚡ATK ${(battle.buffMult || 1.5).toFixed(2)}x (${battle.buffMeasures})`, bg: "rgba(120,53,15,0.92)", bd: "#fbbf24", fg: "#fef08a" });
+        if (battle.focusMeasures > 0) pStageBadges.push({ text: `🎯会心 ${(battle.focusMult || 1.4).toFixed(2)}x (${battle.focusMeasures})`, bg: "rgba(88,28,135,0.92)", bd: "#e879f9", fg: "#fae8ff" });
+        if (battle.barrierMeasures > 0) pStageBadges.push({ text: `🛡️結界 -${Math.round((battle.barrierReduce || 0.5)*100)}% (${battle.barrierMeasures})`, bg: "rgba(12,74,110,0.92)", bd: "#38bdf8", fg: "#e0f2fe" });
+        if (battle.playerWeakMeasures > 0) pStageBadges.push({ text: `⬇️弱体 -25% (${battle.playerWeakMeasures})`, bg: "rgba(76,29,149,0.94)", bd: "#c084fc", fg: "#f3e8ff" });
+        drawStageStatusStack(w * 0.21, h * 0.24, pStageBadges);
+
+        const eStageBadges = [];
+        if (battle.enemyStunMeasures > 0) eStageBadges.push({ text: `💫STUN (${battle.enemyStunMeasures})`, bg: "rgba(113,63,18,0.94)", bd: "#fde047", fg: "#fef9c3" });
+        if (battle.enemyAtkUpMeasures > 0) eStageBadges.push({ text: `🔥ATK +35% (${battle.enemyAtkUpMeasures})`, bg: "rgba(154,52,18,0.94)", bd: "#fb923c", fg: "#ffedd5" });
+        if (battle.enemyShieldMeasures > 0) eStageBadges.push({ text: `🛡️障壁 -30% (${battle.enemyShieldMeasures})`, bg: "rgba(12,74,110,0.94)", bd: "#38bdf8", fg: "#e0f2fe" });
+        if (battle.enemyFrostDebuff) eStageBadges.push({ text: `❄️火力 -${Math.round((battle.enemyFrostReduce || 0.35)*100)}%`, bg: "rgba(6,78,59,0.92)", bd: "#34d399", fg: "#d1fae5" });
+        if (battle.enemyQuakeDebuff) eStageBadges.push({ text: `🪨火力 -${Math.round((battle.enemyQuakeReduce || 0.25)*100)}%`, bg: "rgba(6,78,59,0.92)", bd: "#34d399", fg: "#d1fae5" });
+        drawStageStatusStack(w * 0.80, h * 0.24, eStageBadges);
+
         for (let i = battle.popups.length - 1; i >= 0; i--) {
           const pop = battle.popups[i];
           pop.life -= dt;
@@ -10655,10 +10881,26 @@
             continue;
           }
           const progress = 1 - pop.life / pop.maxLife;
-          ctx.globalAlpha = Math.min(1, pop.life * 2.4);
+          const popScale = progress < 0.16 ? (0.85 + (progress / 0.16) * 0.45) : (progress < 0.32 ? (1.30 - ((progress - 0.16) / 0.16) * 0.30) : 1.0);
+          const basePx = pop.isBig
+            ? Math.max(24, Math.min(36, Math.round(h * 0.15)))
+            : Math.max(20, Math.min(28, Math.round(h * 0.115)));
+          const px = Math.max(14, Math.min(w - 14, pop.nx * w));
+          const py = Math.max(24, pop.ny * h - progress * 34);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, pop.life * 2.8);
+          ctx.translate(px, py);
+          ctx.scale(popScale, popScale);
+          ctx.font = `900 ${basePx}px system-ui, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = pop.isBig ? 6 : 5;
+          ctx.strokeStyle = "rgba(7, 10, 22, 0.96)";
+          ctx.strokeText(pop.text, 0, 0);
           ctx.fillStyle = pop.color;
-          ctx.font = "900 15px sans-serif";
-          ctx.fillText(pop.text, pop.nx * w, pop.ny * h - progress * 24);
+          ctx.fillText(pop.text, 0, 0);
+          ctx.restore();
         }
         ctx.globalAlpha = 1;
 
@@ -11891,12 +12133,18 @@
                   hubPrac.lastFiredTimer = 0.45;
                   if (def) audio.playSpellSe(def.type);
                   el.hubPracticeFeedback.textContent = settings.lang === "en"
-                    ? `🎬 Demo Complete: ${def.icon}${def.name}`
-                    : `🎬 お手本完了: ${def.icon}${def.name}`;
+                    ? `🎬 Loop Demo: ${def.icon}${def.name} (tap card to stop)`
+                    : `🎬 連続お手本中: ${def.icon}${def.name}（再タップで停止）`;
                   hubPrac.inputLog = [];
                   hubPrac.castAnchorBeat = null;
-                  hubPrac.demoPlay = null;
-                  el.hubSpells.querySelectorAll(".spell-mini-card.demo-playing").forEach(c => c.classList.remove("demo-playing"));
+                  const nextStart = Math.max(4, Math.ceil((st.absBeat + 0.15) / 4) * 4);
+                  demo.startAbsBeat = nextStart;
+                  demo.steps = def.pattern.map(ps => ({
+                    absBeat: nextStart + ps.beat,
+                    relBeat: ps.beat,
+                    act: ps.act,
+                    done: false
+                  }));
                 }
                 updateHubSpellHighlights();
               }
@@ -11929,13 +12177,36 @@
         hubPrac.rafId = requestAnimationFrame(tickHub);
       }
 
+      function syncHubDemoTags() {
+        if (!el.hubSpells) return;
+        const activeId = hubPrac.demoPlay ? hubPrac.demoPlay.spellId : null;
+        const en = settings.lang === "en";
+        el.hubSpells.querySelectorAll(".spell-mini-card").forEach(c => {
+          const isAct = c.dataset.spellId === activeId;
+          c.classList.toggle("demo-playing", isAct);
+          const tag = c.querySelector(".demo-play-tag");
+          if (tag) tag.textContent = isAct ? (en ? "⏹ Stop" : "⏹ 停止") : (en ? "▶ Demo" : "▶ お手本");
+        });
+      }
+
       function startHubSpellDemo(spellId) {
+        if (hubPrac.demoPlay && hubPrac.demoPlay.spellId === spellId) {
+          hubPrac.demoPlay = null;
+          hubPrac.inputLog = [];
+          hubPrac.castAnchorBeat = null;
+          syncHubDemoTags();
+          el.hubPracticeFeedback.textContent = settings.lang === "en"
+            ? "⏹ Demo stopped"
+            : "⏹ お手本デモを停止しました";
+          updateHubSpellHighlights();
+          return;
+        }
         const def = SPELL_DB[spellId];
         if (!def) return;
         if (!hubPrac.running) startHubPractice();
         const beatSec = 60 / hubPrac.bpm;
         const curAbs = (audio.getOutputAudioTime() - (settings.offsetMs / 1000) - hubPrac.startTime) / beatSec;
-        const startAbsBeat = Math.max(0, Math.ceil(curAbs + 0.14));
+        const startAbsBeat = getNextMeasureBeat1(curAbs);
         hubPrac.inputLog = [];
         hubPrac.castAnchorBeat = null;
         hubPrac.lastFiredTimer = 0;
@@ -11949,12 +12220,10 @@
             done: false
           }))
         };
-        el.hubSpells.querySelectorAll(".spell-mini-card").forEach(c => {
-          c.classList.toggle("demo-playing", c.dataset.spellId === spellId);
-        });
+        syncHubDemoTags();
         el.hubPracticeFeedback.textContent = settings.lang === "en"
-          ? `🎬 Demo Playing: ${def.icon}${def.name}...`
-          : `🎬 お手本デモ再生中: ${def.icon}${def.name}...`;
+          ? `🎬 Loop Demo ON: ${def.icon}${def.name} (from Beat 1)`
+          : `🎬 連続お手本ON: ${def.icon}${def.name}（1拍目から・再タップで停止）`;
         updateHubSpellHighlights();
       }
 
@@ -12471,8 +12740,28 @@
         if (btnCast) btnCast.addEventListener("click", () => { audio.init(); audio.playInputSe("CAST", true); });
         if (btnGuard) btnGuard.addEventListener("click", () => { audio.init(); audio.playInputSe("GUARD", true); });
 
-        window._syncTapSeUI = syncTapSeUI;
+        const btnCircleGuide = document.getElementById("btnToggleCircleGuide");
+        function syncCircleGuideUI() {
+          if (!btnCircleGuide) return;
+          const on = settings.showCircleGuide !== false;
+          const en = settings.lang === "en";
+          btnCircleGuide.textContent = on ? (en ? "ON" : "表示 ON") : (en ? "OFF" : "表示 OFF");
+          btnCircleGuide.classList.toggle("active", on);
+        }
+        if (btnCircleGuide) {
+          btnCircleGuide.addEventListener("click", () => {
+            settings.showCircleGuide = !(settings.showCircleGuide !== false);
+            saveSettings();
+            syncCircleGuideUI();
+          });
+        }
+
+        window._syncTapSeUI = () => {
+          syncTapSeUI();
+          syncCircleGuideUI();
+        };
         syncTapSeUI();
+        syncCircleGuideUI();
       })();
 
       // One-Touch Japanese / English Language Engine (JP <-> EN)
@@ -12525,6 +12814,13 @@
         if (tabs[0]) tabs[0].textContent = en ? "🎵 Music & BPM" : "🎵 曲の読込・BPM調整";
         if (tabs[1]) tabs[1].textContent = en ? "🎭 Enemy & Scene BGM" : "🎭 敵・シーン曲割当";
         if (tabs[2]) tabs[2].textContent = en ? "⚙️ SE, Timing & Export" : "⚙️ 判定・書出";
+
+        const lblCircleTitle = document.getElementById("lblCircleGuideTitle");
+        if (lblCircleTitle) lblCircleTitle.textContent = en ? "Magic Circle Next-Beat Guide" : "魔法陣の次拍タイミングガイド";
+        const lblCircleHint = document.getElementById("lblCircleGuideHint");
+        if (lblCircleHint) lblCircleHint.textContent = en
+          ? "Show upcoming spell-timing markers on the magic circle after STEP (OFF for manual)"
+          : "STEP後に発動可能な魔法の次拍位置を魔法陣へ表示します（OFFで自力入力）";
 
         const lblTapSeTitle = document.getElementById("lblTapSeTitle");
         if (lblTapSeTitle) lblTapSeTitle.innerHTML = en ? "<b>🥁 Battle Tap SE</b>" : "<b>🥁 戦闘タップSE設定</b>";
