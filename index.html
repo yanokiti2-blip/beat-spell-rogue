@@ -11406,7 +11406,49 @@
             ctx.fillText(n.num, n.x, n.y + 0.5);
           });
 
-          if (settings.showCircleGuide !== false && battle.castAnchorBeat !== null && battle.inputLog.length > 0) {
+          if (battle.demoPlay && battle.demoPlay.steps && battle.demoPlay.steps.length > 0) {
+            // Always show the demo spell's timing guide on the magic circle, regardless of showCircleGuide setting
+            const nextIdx = battle.demoPlay.steps.findIndex(st => !st.done);
+            battle.demoPlay.steps.forEach((st, idx) => {
+              const targetModBeat = ((st.absBeat % 4) + 4) % 4;
+              const pt = getDiamondPoint(cx, cy, rad, targetModBeat);
+              const isCast = st.act === "CAST";
+              const isNext = idx === nextIdx;
+              const color = isCast ? "251, 146, 60" : "56, 189, 248";
+
+              ctx.save();
+              if (st.done) {
+                ctx.strokeStyle = `rgba(${color}, 0.28)`;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+                ctx.stroke();
+              } else {
+                // Base marker ring for all remaining demo beats
+                ctx.fillStyle = `rgba(${color}, ${isNext ? 0.28 : 0.14})`;
+                ctx.strokeStyle = `rgba(${color}, ${isNext ? 0.98 : 0.62})`;
+                ctx.lineWidth = isNext ? 3.0 : 2.0;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, isNext ? 14 : 11.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Approaching shrinking timing ring on the immediate next demo beat
+                if (isNext) {
+                  const beatsUntil = st.absBeat - curAbsBeat;
+                  if (beatsUntil > -0.15 && beatsUntil <= 2.2) {
+                    const apprR = Math.max(14, 14 + Math.max(0, beatsUntil) * 11);
+                    ctx.strokeStyle = `rgba(${color}, 0.78)`;
+                    ctx.lineWidth = 2.0;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, apprR, 0, Math.PI * 2);
+                    ctx.stroke();
+                  }
+                }
+              }
+              ctx.restore();
+            });
+          } else if (settings.showCircleGuide !== false && battle.castAnchorBeat !== null && battle.inputLog.length > 0) {
             const nextCands = getActiveSpellCandidates();
             nextCands.forEach(sp => {
               const nextStep = SPELL_DB[sp.id].pattern[battle.inputLog.length];
