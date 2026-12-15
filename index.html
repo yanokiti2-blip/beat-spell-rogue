@@ -3376,6 +3376,107 @@
       font-weight: 900;
     }
 
+
+    /* ============================================================
+     * COMPACT 2-COLUMN VICTORY POPUP — ZERO SCROLL ON LANDSCAPE (v40)
+     * ============================================================ */
+    .battle-result-overlay {
+      padding: 6px 12px !important;
+    }
+    .battle-result-card {
+      max-width: 630px !important;
+      width: min(630px, 96%) !important;
+      padding: 10px 14px !important;
+      gap: 7px !important;
+      overflow-y: auto !important;
+    }
+    .br-header-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .br-header-row .br-rank-badge {
+      padding: 2px 10px !important;
+      font-size: 0.72rem !important;
+    }
+    .br-header-row .br-title {
+      font-size: 1.04rem !important;
+      line-height: 1.2 !important;
+    }
+    .br-header-row .br-sub {
+      font-size: 0.72rem !important;
+      line-height: 1.2 !important;
+    }
+    .br-main-cols {
+      display: grid;
+      grid-template-columns: 1.22fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+      width: 100%;
+    }
+    .br-main-cols.single-col {
+      grid-template-columns: 1fr;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+    .br-right-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+    }
+    .battle-result-card .br-score-banner {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 0 !important;
+      padding: 8px 10px !important;
+    }
+    .battle-result-card .br-score-total {
+      font-size: 1.68rem !important;
+      margin: 1px 0 3px !important;
+    }
+    .battle-result-card .br-score-held-bar {
+      padding: 2px 10px !important;
+      font-size: 0.78rem !important;
+      margin-bottom: 5px !important;
+    }
+    .battle-result-card .br-score-held-bar .held-num {
+      font-size: 0.90rem !important;
+    }
+    .battle-result-card .br-score-chips {
+      gap: 4px !important;
+      margin-top: 2px !important;
+    }
+    .battle-result-card .br-score-chip {
+      font-size: 0.65rem !important;
+      padding: 1px 6px !important;
+    }
+    .battle-result-card .br-grid {
+      padding: 6px 6px !important;
+      gap: 5px !important;
+      flex: 1;
+      align-content: center;
+    }
+    .battle-result-card .br-cell-label {
+      font-size: 0.62rem !important;
+    }
+    .battle-result-card .br-cell-val {
+      font-size: 0.88rem !important;
+    }
+    .battle-result-card #btnBattleResultNext {
+      padding: 8px 12px !important;
+      font-size: 0.84rem !important;
+      width: 100%;
+    }
+    @media (max-width: 520px) {
+      .br-main-cols {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3561,15 +3662,21 @@
 
       </div>
 
-      <!-- BATTLE VICTORY RESULT OVERLAY (covers full battle screen) -->
+      <!-- BATTLE VICTORY RESULT OVERLAY (covers full battle screen, 2-col landscape zero-scroll) -->
       <div class="battle-result-overlay" id="battleResultOverlay">
         <div class="battle-result-card">
-          <div class="br-rank-badge" id="brRankBadge">🏆 RANK S</div>
-          <h3 class="br-title" id="brTitle">敵を撃破！</h3>
-          <p class="br-sub" id="brSub">見事なリズムで勝利した！</p>
-          <div class="br-score-banner" id="brScoreBanner" style="display:none;"></div>
-          <div class="br-grid" id="brStatsGrid"></div>
-          <button class="primary-btn" id="btnBattleResultNext" type="button">報酬画面へ進む ➔</button>
+          <div class="br-header-row">
+            <div class="br-rank-badge" id="brRankBadge">🏆 RANK S</div>
+            <h3 class="br-title" id="brTitle">敵を撃破！</h3>
+            <p class="br-sub" id="brSub">見事なリズムで勝利した！</p>
+          </div>
+          <div class="br-main-cols" id="brMainCols">
+            <div class="br-score-banner" id="brScoreBanner" style="display:none;"></div>
+            <div class="br-right-col">
+              <div class="br-grid" id="brStatsGrid"></div>
+              <button class="primary-btn" id="btnBattleResultNext" type="button">報酬画面へ進む ➔</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -9234,7 +9341,7 @@
           if (bScoreLive) bScoreLive.textContent = `🏆 ${run.score.toLocaleString()} pt`;
 
           if (bannerEl) {
-            bannerEl.style.display = "block";
+            bannerEl.style.display = "flex";
             const enemyKind = battle.isBoss ? "魔王撃破" : (battle.isElite ? "エリート撃破" : "通常撃破");
             const prevBestList = loadScoreBoard();
             const prevBestVal = prevBestList.length > 0 ? prevBestList[0].score : 0;
@@ -9275,6 +9382,8 @@
         } else if (bannerEl) {
           bannerEl.style.display = "none";
         }
+        const brColsEl = document.getElementById("brMainCols");
+        if (brColsEl) brColsEl.classList.toggle("single-col", Boolean(run.isPractice));
 
         el.brRankBadge.textContent = `🏆 VICTORY • RANK ${rank} • Lv.${battle.diff.level} ${battle.diff.name}`;
         el.brTitle.textContent = `${battle.enemyDef.emoji} ${battle.isElite ? "[ELITE] " : ""}${battle.enemyDef.name} を撃破！`;
@@ -13867,10 +13976,374 @@
       })();
 
       // ============================================================
-      // COMPLETE 100% JP <-> EN LOCALIZATION ENGINE (v39)
+      // COMPLETE 100% JP <-> EN LOCALIZATION ENGINE (v40)
       // ============================================================
       (function wireFullBilingualEngine() {
         const EXACT_MAP = {
+          "⚔️ もう一度挑戦": "⚔️ Try Again",
+          "🎁 クリア・縛りボーナス内訳": "🎁 Clear & Challenge Bonuses",
+          "🏆 ハイスコアランキング (TOP 5)": "🏆 High Score Ranking (TOP 5)",
+          "敵を撃破！": "Enemy Defeated!",
+          "スライム": "Slime",
+          "見事なリズムで勝利した！": "Victory with awesome rhythm!",
+          "見事リズムで魔王を打ち倒した！": "You defeated the Demon Lord with rhythm!",
+          // Difficulties
+          "アダージョ": "Adagio",
+          "モデラート": "Moderato",
+          "アレグロ": "Allegro",
+          "ヴィヴァーチェ": "Vivace",
+          "プレスト": "Presto",
+          "ゆるやか・入門": "Relaxed / Intro",
+          "標準（基準）": "Standard (Base)",
+          "快活・中級": "Lively / Intermediate",
+          "疾走・上級": "Fast / Advanced",
+          "極速・最難関": "Ultra / Master",
+          // Spells
+          "ファイア": "Fire",
+          "ヒール": "Heal",
+          "アタップ": "AttUp",
+          "ボルト": "Bolt",
+          "フロスト": "Frost",
+          "エクソス": "Exos",
+          "ドレイン": "Drain",
+          "バリア": "Barrier",
+          "ゲイル": "Gale",
+          "フォーカス": "Focus",
+          "クエイク": "Quake",
+          "メテオ": "Meteor",
+          // Relics
+          "背水の指輪": "Ring of Resolve",
+          "鉄壁の羽根": "Iron Feather",
+          "紅蓮のペンダント": "Crimson Pendant",
+          "雷鳴のブローチ": "Thunder Brooch",
+          "守護の護符": "Guardian Charm",
+          "メトロノームの心": "Metronome Heart",
+          "魔力増幅器": "Mana Amplifier",
+          "戦士の秘薬": "Warrior's Elixir",
+          "パッシブレリック": "Passive Relic",
+          "レリックなし": "No Relics",
+          // Enemies
+          "ビートスライム": "Beat Slime",
+          "マーチング・スプラウト": "Marching Sprout",
+          "ホライズン・グリフォン": "Horizon Griffin",
+          "鋼花のくノ一・ナナハ": "Steel Kunoichi Nanaha",
+          "ブレイズ・オーガ": "Blaze Ogre",
+          "タイタン・ゴーレム": "Titan Golem",
+          "サンセット・マタドール": "Sunset Matador",
+          "ゲートキーパー・ナイト": "Gatekeeper Knight",
+          "アーケード・キング": "Arcade King",
+          "アイボリー・マンモス": "Ivory Mammoth",
+          "アペックス・ファントム": "Apex Phantom",
+          "魔王クロノ・ロード": "Chrono Lord",
+          "魔王アルカディア": "Demon Lord Arcadia",
+          "道場カカシ（練習）": "Dojo Scarecrow (Practice)",
+          // Enemy Actions (Canvas)
+          "3拍目 アタック": "Beat 3 Attack",
+          "4拍目 バウンス": "Beat 4 Bounce",
+          "2・4拍 マーチ連打": "Beat 2&4 March",
+          "3拍目 ドラム強打": "Beat 3 Drum Slam",
+          "3拍目 翼撃": "Beat 3 Wing Slash",
+          "3拍裏 急降下": "Beat 3& Dive",
+          "4拍目 秘剣・七花": "Beat 4 Seven Petals",
+          "3・4拍 鋼花二連": "Beat 3&4 Twin Petals",
+          "裏拍 桜吹雪": "Off-Beat Petal Storm",
+          "3拍目 溶岩拳": "Beat 3 Magma Fist",
+          "4拍目 爆炎スマッシュ": "Beat 4 Flame Smash",
+          "3・4拍 剛腕連撃": "Beat 3&4 Heavy Combo",
+          "4拍目 タイタンハンマー": "Beat 4 Titan Hammer",
+          "4拍目 巨腕スタンプ": "Beat 4 Giant Stomp",
+          "2・4拍 地鳴らし": "Beat 2&4 Tremor",
+          "3・4拍 振動波": "Beat 3&4 Shockwave",
+          "夕陽の裏拍ステップ": "Sunset Off-Beat",
+          "クラーベ裏拍連撃": "Clave Off-Beat Combo",
+          "華麗なるバフ消し": "Grand Dispel",
+          "2・3・4拍 クイック連突": "Beat 2-3-4 Quick Thrust",
+          "変則ステップ突き": "Syncopated Thrust",
+          "封鍵のバフ消し": "Key-Seal Dispel",
+          "2・4拍 ピクセル弾": "Beat 2&4 Pixel Shot",
+          "3・4拍 コンボビーム": "Beat 3&4 Combo Beam",
+          "裏拍チップ連射": "Off-Beat Chip Barrage",
+          "裏拍オーバードライブ": "Off-Beat Overdrive",
+          "3・4拍 象牙ラッシュ": "Beat 3&4 Ivory Rush",
+          "4拍目 白亜の大突進": "Beat 4 Ivory Charge",
+          "指揮棒の裏拍斬撃": "Conductor Off-Beat",
+          "高速フォルテ連撃": "Fast Forte Combo",
+          "不協和音のバフ消し": "Dissonant Dispel",
+          "3・4拍 刻限の双撃": "Beat 3&4 Twin Chrono",
+          "4拍目 時空崩壊": "Beat 4 Time Collapse",
+          "裏拍クロノスラッシュ": "Off-Beat Chrono Slash",
+          "時戻しのバフ消し": "Rewind Dispel",
+          "紅蓮の時空剥奪": "Crimson Time Strip",
+          "覚醒3連クロック撃": "Awakened Triple Clock",
+          "終焉のギア・バースト": "Final Gear Burst",
+          "3拍 弱体呪詛(火力↓)": "Beat 3 Curse (ATK↓)",
+          "3拍裏 弱体呪詛": "Beat 3& Curse",
+          "裏拍・4拍 弱体連撃": "Off-Beat & 4 Curse",
+          "3拍 練習攻撃": "Beat 3 Practice",
+          "3拍 追撃": "Beat 3 Follow-Up",
+          "3・4拍 猛追撃": "Beat 3&4 Fierce Combo",
+          "敵：開戦咆哮(ATK↑)": "Enemy: Battle Roar (ATK↑)",
+          "敵：闘気集中(ATK↑)": "Enemy: Focus Aura (ATK↑)",
+          "敵：魔力障壁(被ダメ↓)": "Enemy: Magic Barrier (DEF↑)",
+          "様子見": "Observing",
+          // Battle Pads, HUD & Core Labels
+          "魔法使い": "Wizard",
+          "ステップ": "STEP",
+          "キャスト": "CAST",
+          "● ステップ": "● STEP",
+          "◆ キャスト": "◆ CAST",
+          "休符": "Rest",
+          "上段＝裏拍": "Top = Off-beat",
+          "🛡️ガード": "🛡️GUARD",
+          "ガード": "GUARD",
+          "ガード空振り": "Guard Whiff",
+          "ギリギリ耐えた!": "Barely Survived!",
+          "バフ解除!": "Buff Dispelled!",
+          "反撃": "Counter",
+          "待機中": "Ready",
+          "練習中": "Practice",
+          "練習モード": "Practice Mode",
+          "道場": "Dojo",
+          "攻撃OFF": "Attack OFF",
+          "次攻撃": "Next",
+          "戻る": "Quit",
+          "閉じる": "Close",
+          "閉じる ✕": "Close ✕",
+          "タイトルへ": "Title",
+          "もう一度遊ぶ": "Play Again",
+          "⚔️ もう一度遊ぶ": "⚔️ Play Again",
+          "🏠 タイトルへ": "🏠 Title",
+          "📋 スコアをコピー": "📋 Copy Score",
+          "🏆 ランキング": "🏆 Ranking",
+          "🎵 曲・設定": "🎵 Music & Settings",
+          "⚔️ 冒険を始める": "⚔️ Start Adventure",
+          "🎓 チュートリアル": "🎓 Tutorial",
+          "🎵 道場練習": "🎵 Dojo Practice",
+          "📖 操作説明": "📖 How to Play",
+          "📖 操作説明・遊び方": "📖 How to Play",
+          "📖 所持魔法・練習": "📖 Spells & Practice",
+          "このマスへ進む ➔": "Enter Node ➔",
+          "報酬画面へ進む ➔": "Continue to Rewards ➔",
+          "最終リザルトを見る ➔": "View Final Result ➔",
+          "次のルートを選択": "Choose Your Next Route",
+          "進みたいマスを選んでください": "Select a glowing node on the map",
+          "光っているマスをタップして選択": "Tap a glowing node to preview",
+          "光っているマスをタップしてルートを決めよう": "Tap a glowing node to choose your route",
+          "光っているマスから進むルートを選択（2回タップまたはボタンで突入）": "Choose a glowing node (double-tap or press Enter)",
+          "進むマスを選択してください": "Select a node to proceed",
+          "次のマスへ進む": "Proceed to Next Node",
+          "敵の弱点・専用BGMやイベントを確認してから進めます": "Check enemy weakness, BGM, and event details before entering",
+          "マップ選択画面": "Map Screen",
+          "序盤": "Early",
+          "中盤": "Mid",
+          "終盤": "Late",
+          "🏆 獲得ポイント": "🏆 BATTLE SCORE",
+          "所持ポイント": "TOTAL SCORE",
+          "🔥 自己ベスト更新中!": "🔥 NEW BEST PACE!",
+          "リズム精度": "ACCURACY",
+          "詠唱 / 小節": "CASTS / BARS",
+          "被弾あり +0": "Took Hit +0",
+          "🗑️ 記録をリセット": "🗑️ Reset Records",
+          "🏆 記録をクリア": "🗑️ Clear Records",
+          "ハイスコア記録をリセットしました": "Leaderboard reset",
+          "🏆 ハイスコアランキング（TOP 10）": "🏆 High Score Leaderboard (TOP 10)",
+          "通常/エリート/ボス撃破・被弾なし・撃破タイム・難易度倍率（Lv.1 ×0.8 〜 Lv.5 ×2.25）と、クリア時の縛りボーナス（魔法未取得・LvUP未取得・レリック未取得など）の合計スコアを競えます。": "Compete for the highest total score from battle kills, no-damage & speed bonuses, difficulty multiplier (Lv.1 ×0.8 to Lv.5 ×2.25), and clear challenge bonuses (No New Spells, No Upgrades, No Relics, etc.).",
+          "まだスコア記録がありません。冒険をクリアしてハイスコアを残しましょう！": "No records yet. Complete a run to post your high score!",
+          "ダンジョンクリアで難易度に応じたボーナス（魔法未取得・LvUP未取得・レリック未取得など）を獲得できます！": "Clear the dungeon to earn difficulty-scaled challenge bonuses (No New Spells, No Upgrades, No Relics, etc.)!",
+          "見事なビートとビルドで魔王アルカディアを撃破した！": "You conquered the dungeon with flawless rhythm and buildcraft!",
+          "次はジャストガードやレリックの組み合わせを変えて再挑戦しよう。": "Try mastering Just Guard and experimenting with new relic synergies!",
+          "ついに最終決戦を制した！": "You triumphed in the final battle!",
+          "クリアボーナス内訳": "Clear Bonus Breakdown",
+          "ランキング (TOP 5)": "Leaderboard (TOP 5)",
+          "ハイスコアランキング (TOP 10)": "High Score Leaderboard (TOP 10)",
+          // Skip / Reward / Shop / Event / Camp
+          "⏭️ 見送って進む（縛りボーナス維持）": "⏭️ Skip & Continue (Keep Challenge Bonus)",
+          "レベルアップを見送る": "Skip Upgrade",
+          "レベルアップを見送って進んだ": "Skipped spell upgrade",
+          "レリックを見送る": "Skip Relic",
+          "レリックを見送って進んだ": "Skipped relic",
+          "習得せずに見送る": "Skip Learning",
+          "魔法の習得を見送った": "Skipped learning new spell",
+          "入れ替えずに見送る": "Skip Replacement",
+          "現在の魔法を維持": "Keep Current Spells",
+          "現在の魔法構成を維持した": "Kept current spell deck",
+          "ショップを出てマップへ戻る": "Leave Shop & Return to Map",
+          "戦闘勝利！魔法をレベルアップ": "Victory! Upgrade a Spell",
+          "強化前後の数値を見比べて、強化する魔法を1つ選択しよう": "Compare before/after stats and choose 1 spell to upgrade",
+          "譜面と性能値を確認して、新しく習得する魔法を1つ選ぼう": "Check rhythm charts and stats to learn 1 new spell",
+          "所持上限のため、選んだ魔法は手持ちと入れ替え（レベル引き継ぎ）になります": "Deck is full — chosen spell will replace an existing one (keeping its level)",
+          "パッシブ効果を持つレリックを1つ選ぼう": "Choose 1 passive relic",
+          "ゴールドを使ってビルドを強化しよう。買い物が終わったらマップへ戻れます": "Spend Gold to strengthen your build, then return to the map",
+          "魔法レベル強化": "Spell Level Up",
+          "回復ポーション": "Healing Potion",
+          "ハートの修復": "Restore Heart",
+          "命の器（最大HP+15）": "Vessel of Life (Max HP +15)",
+          "失ったハートを1つ修復する。": "Restore 1 lost Heart.",
+          "最大HPを15増やし、HPも15回復する。": "Increase Max HP by 15 and heal 15 HP.",
+          "HPを45回復する。": "Restore 45 HP.",
+          "所持している魔法から1つ選んでLv+1する。": "Choose 1 owned spell for Lv +1.",
+          "買い物を終えてダンジョンマップに戻る。": "Finish shopping and return to the dungeon map.",
+          "HPが45回復した！": "Restored 45 HP!",
+          "ハートが1つ回復した！": "Restored 1 Heart!",
+          "HP全快＆ハートを修復した！": "Full HP & Hearts restored!",
+          "最大HPが15上がった！": "Max HP increased by 15!",
+          "最大HPが20上がった！": "Max HP increased by 20!",
+          "HPを22捧げた！": "Sacrificed 22 HP!",
+          "大当たり！90Gを手に入れた！": "Jackpot! Got 90G!",
+          "45G を手に入れた！": "Got 45G!",
+          "55G を手に入れた！": "Got 55G!",
+          "罠が発動！HP-20 だが 45G を回収した！": "Trap sprung! Lost 20 HP, but recovered 45G!",
+          "安全に通過し、HPが15回復した": "Passed safely and recovered 15 HP",
+          "ゴールドが足りない！": "Not enough Gold!",
+          "🎁 宝箱を開けた！": "🎁 Opened Relic Chest!",
+          "❓ さすらいの吟遊詩人": "❓ Wandering Bard",
+          "❓ 古の楽譜庫": "❓ Ancient Score Archive",
+          "❓ 呪われたメトロノーム": "❓ Cursed Metronome",
+          "❓ 癒しの音泉": "❓ Healing Sound Spring",
+          "❓ 黄金の宝箱（罠の気配…）": "❓ Golden Chest (Looks Trapped...)",
+          "「いいリズムを刻んでるね！一曲セッションしないかい？」": "\"Nice groove! Care for a quick jam session?\"",
+          "埃をかぶった古代の魔法楽譜が並んでいる。": "Dusty rows of ancient magical sheet music line the shelves.",
+          "怪しく光る真鍮のメトロノームが、代償と引き換えに力を差し出している。": "An eerie brass metronome offers power in exchange for a price.",
+          "澄んだハーモニーが湧き出る泉を見つけた。どうする？": "You found a spring bubbling with pure harmony. What will you do?",
+          "通路の奥に豪華な宝箱があるが、かすかに仕掛けの音がする。": "An ornate chest sits at the end of the hall, ticking faintly like a trap.",
+          // SpellBook & Practice
+          "▶ 試し打ちメトロノーム": "▶ Practice Metronome",
+          "⏹ メトロノーム停止": "⏹ Stop Metronome",
+          "メトロノームONで所持魔法を試し打ちできます": "Turn on the metronome to practice your spells",
+          "試し打ち4拍表示": "4-Beat Practice Display",
+          "試し打ちBPM": "Practice BPM",
+          "テスト用ビート（サニー・ポップ）": "Test Beat (Sunny Pop)",
+          "ポップス": "Pop",
+          "⚔️ かかし攻撃: OFF": "⚔️ Scarecrow ATK: OFF",
+          "⚔️ かかし攻撃: ON": "⚔️ Scarecrow ATK: ON",
+          "かかし攻撃をOFFにしました": "Scarecrow attacks: OFF",
+          "かかし攻撃をONにしました（次の小節から攻撃）": "Scarecrow attacks: ON (starts next bar)",
+          "⏹ お手本デモを停止しました": "⏹ Demo stopped",
+          "🎉 チュートリアル完了！ダンジョンへ出発しよう！": "🎉 Tutorial Complete! Ready for the dungeon!",
+          // Settings Modal (ALL Tabs 1, 2, 3)
+          "🎛️ 楽曲・敵カスタマイザー": "🎛️ Music & Settings Customizer",
+          "🎵 曲ライブラリ": "🎵 Music Library",
+          "👾 敵×曲 紐付け": "👾 Enemy & Scene BGM",
+          "⚙️ 判定・書出": "⚙️ SE, Timing & Export",
+          "再生モード": "Playback Mode",
+          "ステージ自動（敵ごとの割当曲）": "Stage Auto (Per-Enemy BGM)",
+          "📂 曲を追加 (複数可)": "📂 Add Tracks (Multi)",
+          "📁 フォルダ一括読込": "📁 Load Folder",
+          "曲を追加するとファイル名のまま登録＆BPM自動解析されます（ブラウザ内に自動保存）": "Added tracks are auto-analyzed for BPM and saved locally in your browser.",
+          "同期調整:": "Sync Tune:",
+          "🔄 再解析": "🔄 Re-Analyze",
+          "👆 TAP計測": "👆 Tap BPM",
+          "👆 続けてタップ...": "👆 Keep tapping...",
+          "曲の1拍目位置": "Beat 1 Offset",
+          "+1拍ずらす": "+1 Beat Shift",
+          "🎯 今が1拍目！": "🎯 Set Beat 1 Now!",
+          "安定区間ループ": "Stable Section Loop",
+          "全曲ループ": "Full Track Loop",
+          "8小節ループ": "8-Bar Loop",
+          "16小節ループ": "16-Bar Loop",
+          "32小節ループ": "32-Bar Loop",
+          "開始小節:": "Start Bar:",
+          "AI生成曲で後半テンポが揺らぐ場合は、安定した8〜16小節だけをループ指定すると長時間でもズレません。": "If an AI track drifts in tempo later on, loop a stable 8–16 bar section to stay perfectly in sync.",
+          "▶ 同期テスト再生": "▶ Sync Test Play",
+          "⏹ テスト停止": "⏹ Stop Test",
+          "ガイド音 ON": "Click Guide ON",
+          "ガイド音 OFF": "Click Guide OFF",
+          "▶ 内蔵曲を試聴": "▶ Preview Built-in",
+          "⏹ 試聴停止": "⏹ Stop Preview",
+          "⏭ 次の曲": "⏭ Next Track",
+          "内蔵8曲を試聴できます": "Preview all 8 built-in tracks",
+          "🎬 シーン別BGM割当": "🎬 Scene BGM Mapping",
+          "↺ シーン初期割当に戻す": "↺ Reset Scene BGM",
+          "タイトル・マップ・勝利・敗北・ゲームクリアの各画面で流れるBGMを自由に設定できます。": "Customize BGM for Title, Map, Victory, Defeat, and Dungeon Clear screens.",
+          "🎲 取り込んだ曲を全敵へ自動割当": "🎲 Auto-Assign Tracks to Enemies",
+          "↺ 敵の初期割当に戻す": "↺ Reset Enemy BGM",
+          "各敵と戦うときに流れる曲を自由に紐付けできます（再生モードが「ステージ自動」のときに反映されます）。": "Assign a custom track to each enemy (active when Playback Mode is set to Stage Auto).",
+          "🥁 戦闘タップSE設定": "🥁 Battle Tap SE",
+          "🎹 標準（クリア電子音）": "🎹 Standard (Clear Synth)",
+          "🪵 ウッドブロック（拍子木風）": "🪵 Woodblock (Clave)",
+          "👏 ハンドクラップ（パーカッション）": "👏 Handclap (Percussion)",
+          "🔔 クリスタル（魔法チャイム）": "🔔 Crystal Chime (Magic)",
+          "タップSE音量": "Tap SE Volume",
+          "判定タイミング補正": "Input Timing Offset",
+          "入力が「遅い」と感じる場合はプラス側へ調整": "Increase (+) if your taps feel late",
+          "ビートガイド（目印リング）": "Beat Guide Ring",
+          "表示 ON": "ON",
+          "表示 OFF": "OFF",
+          "非表示 OFF": "OFF",
+          "OFFにすると耳だけで戦う上級モードになります": "Turn OFF for audio-only expert mode",
+          "魔法陣の次拍タイミングガイド": "Magic Circle Next-Beat Guide",
+          "STEP後に発動可能な魔法の次拍位置を魔法陣へ表示します（OFFで自力入力）": "Show upcoming spell-timing markers on the magic circle after STEP (OFF for manual)",
+          "左右ボタン列の上下位置": "Side Pad Vertical Position",
+          "上寄り": "High",
+          "やや上": "Upper-Mid",
+          "中央": "Center",
+          "やや下": "Lower-Mid",
+          "下寄り": "Low",
+          "⬆️ 上寄せ": "⬆️ High",
+          "⏺️ 中央": "⏺️ Center",
+          "⬇️ 下寄せ": "⬇️ Low",
+          "親指が届きやすい高さへ自由に調整できます（戦闘中でも変更可）": "Adjust pad height to fit your thumbs comfortably (works mid-battle)",
+          "Web公開用データ書出": "Web Deploy Export",
+          "💾 tracks.json 書出": "💾 Export tracks.json",
+          "通常プレイ時はHTML編集不要です。GitHub Pages等へ公開して全員に同じ曲＋敵割当を配信したい場合のみ、このJSONと曲ファイルを同じ": "No HTML editing needed for normal play. Only for web hosting: place this JSON and audio files in the same",
+          "フォルダへ置けば自動読込されます。": "folder for automatic loading.",
+          "内蔵曲": "Built-in",
+          "内蔵曲 (8ジャンル)": "Built-in (8 Genres)",
+          "取り込んだ曲": "Imported Tracks",
+          "登録済みの曲": "Registered Tracks",
+          "サーバー": "Server",
+          "保存済": "Saved",
+          "自動解析": "Auto",
+          "BPM未解析": "BPM Unanalyzed",
+          "BPM自動解析": "Auto BPM",
+          "試聴": "Preview",
+          "無題トラック": "Untitled Track",
+          "先に「▶ 同期テスト再生」を押してから1拍目でタップしてください": "Press '▶ Sync Test Play' first, then tap on Beat 1",
+          "先に「🎵 曲ライブラリ」から曲を追加してください": "Add tracks in '🎵 Music Library' first",
+          "先に曲ファイルを追加してください": "Add audio files first",
+          "音声ファイル (MP3/WAV等) が見つかりませんでした": "No audio files (MP3/WAV) found",
+          "音源のデコードに失敗しました": "Failed to decode audio",
+          "音源の読み込みに失敗しました": "Failed to load audio",
+          "音源を読込めなかったため内蔵曲で再生します": "Could not load track; falling back to built-in BGM",
+          "敵の楽曲割り当てを初期設定に戻しました": "Reset enemy BGM assignments to default",
+          "シーン別BGMを初期設定に戻しました": "Reset scene BGM assignments to default",
+          "tracks.json を書き出しました（audio/ フォルダへ配置してください）": "Exported tracks.json (place it in your audio/ folder)",
+          "コピーに失敗しました": "Failed to copy",
+          "スコアをクリップボードにコピーしました！": "Score copied to clipboard!",
+          "スコア結果をクリップボードにコピーしました！": "Score result copied to clipboard!",
+          "スコア記録を初期化しました": "Leaderboard cleared",
+          "言語を日本語に切り替えました": "Switched language to Japanese",
+          "横画面専用モード": "Landscape Mode Only",
+          "このまま確認する": "Continue anyway",
+          "⛶ 全画面": "⛶ Fullscreen",
+          "✕ 全画面終了": "✕ Exit Full",
+          "🎵 BGM: ステージ自動": "🎵 BGM: Stage Auto",
+          "🎵 BGM: 敵専用曲（未読込時はテスト曲）": "🎵 BGM: Per-Enemy (Fallback: Test)",
+          "💥 敵障壁ブレイク!": "💥 ENEMY SHIELD BREAK!",
+          "🛡️ 結界ガード!": "🛡️ BARRIER GUARD!",
+          "🛡️ 障壁 -30%": "🛡️ ARMOR -30%",
+          "スタン中！(1.5倍)": "STUNNED! (1.5x)",
+          "攻撃頻度 低": "Low Atk Rate",
+          "攻撃頻度 標準": "Normal Atk Rate",
+          "頻度↑・敵バフ/デバフ解禁": "High Rate + Enemy Buffs/Debuffs",
+          "頻度↑↑・連撃&バフ強化": "Very High Rate + Strong Buffs",
+          "頻度MAX・猛攻&バフ乱舞": "MAX Rate + Relentless Assault",
+          // Elements
+          "🔥炎": "🔥Fire",
+          "🌩️雷": "🌩️Thunder",
+          "⚡雷": "⚡Thunder",
+          "❄️氷": "❄️Ice",
+          "🌪️風": "🌪️Wind",
+          "🪨地": "🪨Earth",
+          "✨光": "✨Holy",
+          "🩸闇": "🩸Dark",
+          "⚡強化": "⚡Buff",
+          "弱点:🔥炎": "Weak: 🔥Fire",
+          "弱点:🌩️雷": "Weak: 🌩️Thunder",
+          "弱点:❄️氷": "Weak: ❄️Ice",
+          "弱点:🌪️風": "Weak: 🌪️Wind",
+          "弱点:🪨地": "Weak: 🪨Earth",
+          "弱点:✨光": "Weak: ✨Holy",
           // Full Spell, Relic, Enemy, Map, Event & Skip Descriptions
           "基本の表2拍炎魔法。どの表拍からでも素早く連発できる。": "Basic 2-beat fire spell. Rapid-cast from any on-beat.",
           "表3拍の回復魔法。HP1以上を維持しよう。": "3-beat healing spell. Keep your HP above 0.",
@@ -13923,116 +14396,85 @@
           "心地よい演奏で体力を大きく回復する。": "Enjoy a soothing melody to recover lots of HP.",
           "ハイリスク・ハイリターンの賭けに出る。": "Take a high-risk, high-reward gamble.",
           "無理をせず体力を整えて先へ進む。": "Rest safely and continue onward.",
-          "HPを45回復する。": "Restore 45 HP.",
-          "所持している魔法から1つ選んでLv+1する。": "Choose 1 owned spell for Lv +1.",
-          "買い物を終えてダンジョンマップに戻る。": "Finish shopping and return to the map.",
           "魔法を強化せずに次へ進む（全魔法Lv.1クリアで大型クリアボーナス！）": "Skip upgrading (clear with all Lv.1 spells for a huge Challenge Bonus!)",
           "新しい魔法を習得せずに進む（初期魔法のみクリアで大型クリアボーナス！）": "Skip learning (clear with starter spells only for a huge Challenge Bonus!)",
-          "レリックを取らずに進む（レリック未取得クリアで大型クリアボーナス！）": "Skip relic (clear with 0 relics for a huge Challenge Bonus!)",
-          "アダージョ": "Adagio",
-          "モデラート": "Moderato",
-          "アレグロ": "Allegro",
-          "ヴィヴァーチェ": "Vivace",
-          "プレスト": "Presto",
-          "ファイア": "Fire",
-          "ヒール": "Heal",
-          "アタップ": "AttUp",
-          "ボルト": "Bolt",
-          "フロスト": "Frost",
-          "エクソス": "Exos",
-          "ドレイン": "Drain",
-          "バリア": "Barrier",
-          "ゲイル": "Gale",
-          "フォーカス": "Focus",
-          "クエイク": "Quake",
-          "メテオ": "Meteor",
-          "背水の指輪": "Ring of Resolve",
-          "鉄壁の羽根": "Iron Feather",
-          "紅蓮のペンダント": "Crimson Pendant",
-          "雷鳴のブローチ": "Thunder Brooch",
-          "守護の護符": "Guardian Charm",
-          "メトロノームの心": "Metronome Heart",
-          "魔力増幅器": "Mana Amplifier",
-          "戦士の秘薬": "Warrior's Elixir",
-          "ビートスライム": "Beat Slime",
-          "マーチング・スプラウト": "Marching Sprout",
-          "ホライズン・グリフォン": "Horizon Griffin",
-          "鋼花のくノ一・ナナハ": "Steel Kunoichi Nanaha",
-          "ブレイズ・オーガ": "Blaze Ogre",
-          "タイタン・ゴーレム": "Titan Golem",
-          "サンセット・マタドール": "Sunset Matador",
-          "ゲートキーパー・ナイト": "Gatekeeper Knight",
-          "アーケード・キング": "Arcade King",
-          "アイボリー・マンモス": "Ivory Mammoth",
-          "アペックス・ファントム": "Apex Phantom",
-          "魔王クロノ・ロード": "Chrono Lord",
-          "魔王アルカディア": "Demon Lord Arcadia",
-          "道場カカシ（練習）": "Dojo Scarecrow (Practice)",
-          "魔法使い": "Wizard",
-          "ステップ": "STEP",
-          "キャスト": "CAST",
-          "🛡️ガード": "🛡️GUARD",
-          "ガード": "GUARD",
-          "待機中": "Ready",
-          "練習中": "Practice",
-          "攻撃OFF": "Attack OFF",
-          "次攻撃": "Next",
-          "戻る": "Quit",
-          "閉じる": "Close",
-          "閉じる ✕": "Close ✕",
-          "タイトルへ": "Title",
-          "もう一度遊ぶ": "Play Again",
-          "⚔️ もう一度遊ぶ": "⚔️ Play Again",
-          "🏠 タイトルへ": "🏠 Title",
-          "📋 スコアをコピー": "📋 Copy Score",
-          "🏆 ランキング": "🏆 Ranking",
-          "🎵 曲・設定": "🎵 Music & Settings",
-          "⚔️ 冒険を始める": "⚔️ Start Adventure",
-          "🎓 チュートリアル": "🎓 Tutorial",
-          "🎵 道場練習": "🎵 Dojo Practice",
-          "📖 操作説明": "📖 How to Play",
-          "📖 所持魔法・練習": "📖 Spells & Practice",
-          "このマスへ進む ➔": "Enter Node ➔",
-          "報酬画面へ進む ➔": "Continue to Rewards ➔",
-          "最終リザルトを見る ➔": "View Final Result ➔",
-          "次のルートを選択": "Choose Your Next Route",
-          "進みたいマスを選んでください": "Select a glowing node on the map",
-          "光っているマスをタップして選択": "Tap a glowing node to preview",
-          "敵の弱点・専用BGMやイベントを確認してから進めます": "Check enemy weakness, BGM, and event details before entering",
-          "🏆 獲得ポイント": "🏆 BATTLE SCORE",
-          "所持ポイント": "TOTAL SCORE",
-          "🔥 自己ベスト更新中!": "🔥 NEW BEST PACE!",
-          "リズム精度": "ACCURACY",
-          "詠唱 / 小節": "CASTS / BARS",
-          "被弾あり +0": "Took Hit +0",
-          "🏆 記録をクリア": "🗑️ Clear Records",
-          "まだスコア記録がありません。冒険をクリアしてハイスコアを残しましょう！": "No records yet. Complete a run to post your high score!",
-          "ダンジョンクリアで難易度に応じたボーナス（魔法未取得・LvUP未取得・レリック未取得など）を獲得できます！": "Clear the dungeon to earn difficulty-scaled challenge bonuses (No New Spells, No Upgrades, No Relics, etc.)!",
-          "見事なビートとビルドで魔王アルカディアを撃破した！": "You conquered the dungeon with flawless rhythm and buildcraft!",
-          "次はジャストガードやレリックの組み合わせを変えて再挑戦しよう。": "Try mastering Just Guard and experimenting with new relic synergies!",
-          "ついに最終決戦を制した！": "You triumphed in the final battle!",
-          "⏭️ 見送って進む（縛りボーナス維持）": "⏭️ Skip & Continue (Keep Challenge Bonus)",
-          "▶ 同期テスト再生": "▶ Sync Test Play",
-          "⏹ テスト停止": "⏹ Stop Test",
-          "▶ 内蔵曲を試聴": "▶ Preview Built-in",
-          "⏹ 試聴停止": "⏹ Stop Preview",
-          "内蔵8曲を試聴できます": "Preview all 8 built-in tracks",
-          "敵の曲割当をリセット": "Reset Enemy BGM",
-          "シーンBGMをリセット": "Reset Scene BGM",
-          "スコアをクリップボードにコピーしました！": "Score copied to clipboard!",
-          "スコア記録を初期化しました": "Leaderboard cleared",
-          "クリアボーナス内訳": "Clear Bonus Breakdown",
-          "ランキング (TOP 5)": "Leaderboard (TOP 5)",
-          "ハイスコアランキング (TOP 10)": "High Score Leaderboard (TOP 10)"
+          "レリックを取らずに進む（レリック未取得クリアで大型クリアボーナス！）": "Skip relic (clear with 0 relics for a huge Challenge Bonus!)"
         };
 
         const PHRASE_REPLACEMENTS = [
+          // Dynamic sentence templates (must come BEFORE short tokens!)
           [/^次小節:\s*(.+)$/, (_, s) => `Next: ${translateStringToEn(s)}`],
           [/^(.+?)\s*を倒した！$/, (_, s) => `Defeated ${translateStringToEn(s)}!`],
           [/^(.+?)\s*を撃破！$/, (_, s) => `Defeated ${translateStringToEn(s)}!`],
           [/^FLOOR\s*(\d+)\s*で力尽きた…$/, (_, n) => `Fell on Floor ${n}...`],
           [/^FLOOR\s*(\d+)\s*クリア！獲得ゴールド：💰\+(\d+)G(.*)$/, (_, f, g, rest) =>
             `Floor ${f} Clear! Gold: +${g}G${rest.includes("エリート") ? " (Elite: Upgrade + Relic)" : ""}`],
+          [/^🗺️\s*ダンジョンマップ（次：FLOOR\s*(\d+)\/(\d+)）$/, "🗺️ Dungeon Map (Next: FLOOR $1/$2)"],
+          [/^🛒\s*魔法ショップ（所持金：(\d+)G）$/, "🛒 Magic Shop (Gold: $1G)"],
+          [/^🔮\s*古代の魔法陣（所持\s*(\d+)\/(\d+)）$/, "🔮 Ancient Spell Shrine ($1/$2 Spells)"],
+          [/^🔮\s*古代の魔法陣（所持上限\s*(\d+)\/(\d+)・入替可）$/, "🔮 Ancient Spell Shrine (Full $1/$2 - Replace)"],
+          [/^🔄\s*魔法の入れ替え（上限\s*(\d+)\/(\d+)）$/, "🔄 Replace Spell (Max $1/$2)"],
+          [/^📖\s*習得中の魔法（(\d+)\/(\d+)）$/, "📖 Owned Spells ($1/$2)"],
+          [/^習得中の魔法（(\d+)\/(\d+)・どの表拍からでも開始可）$/, "Owned Spells ($1/$2 - Start on any on-beat)"],
+          [/^🎬\s*連続お手本ON:\s*(.+?)（1拍目から・再タップで停止）$/, (_, s) => `🎬 Demo ON: ${translateStringToEn(s)} (Beat 1, tap to stop)`],
+          [/^🎬\s*連続お手本ON:\s*(.+?)（1拍目から）$/, (_, s) => `🎬 Demo ON: ${translateStringToEn(s)} (from Beat 1)`],
+          [/^🎬\s*連続お手本中:\s*(.+?)（再タップで停止）$/, (_, s) => `🎬 Demo Playing: ${translateStringToEn(s)} (tap to stop)`],
+          [/^✨\s*(PERFECT|GOOD)\s*（続きを入力！）$/, "✨ $1 (Keep going!)"],
+          [/^✨\s*(PERFECT|GOOD)\s*（詠唱中\.\.\.）$/, "✨ $1 (Casting...)"],
+          [/^❌\s*MISS（タイミングかボタンが違います）$/, "❌ MISS (Wrong beat or button)"],
+          [/^❌\s*MISS（表拍に合わせてスタート）$/, "❌ MISS (Start on an on-beat)"],
+          [/^♪\s*(\d+)\s*BPM\s*試し打ち中（表拍から開始）$/, "♪ $1 BPM Practice (Start on any on-beat)"],
+          [/^♪\s*(.+?)\s*を準備中\.\.\.$/, "♪ Preparing $1..."],
+          [/^♪\s*試聴中:\s*(.+?)\s*\((.+?)・(.+?)\)$/, (_, a, b, c) => `♪ Playing: ${a} (${b} / ${translateStringToEn(c)})`],
+          [/^待機中:\s*(.+?)\s*\((.+?)・(.+?)\)$/, (_, a, b, c) => `Ready: ${a} (${b} / ${translateStringToEn(c)})`],
+          [/^試聴対象:\s*(.+?)\s*\((.+?)・(.+?)\)$/, (_, a, b, c) => `Selected: ${a} (${b} / ${translateStringToEn(c)})`],
+          [/^登録済みの曲:\s*(\d+)曲（タップで同期調整・試聴できます）$/, "Registered Tracks: $1 (tap to tune sync & preview)"],
+          [/^取り込んだ曲\s*\((\d+)曲\)$/, "Imported Tracks ($1)"],
+          [/^🎵\s*BGM:\s*ステージ自動（登録曲\s*(\d+)曲＋テスト曲1曲）$/, "🎵 BGM: Stage Auto ($1 tracks + 1 test)"],
+          [/^🎵\s*BGM固定:\s*(.+?)\s*\((.+?)\s*BPM\)$/, (_, t, b) => `🎵 BGM Locked: ${t} (${translateStringToEn(b)} BPM)`],
+          [/^(\d+)曲を読み込み・BPM自動解析中\.\.\.$/, "Loading & analyzing BPM for $1 track(s)..."],
+          [/^(\d+)曲を登録＆自動解析しました！（敵×曲タブで紐付け可能）$/, "Added & analyzed $1 track(s)! (Assign in Enemy & Scene BGM tab)"],
+          [/^登録曲\((\d+)曲\)を全敵へ自動割り当てしました！$/, "Auto-assigned $1 tracks to all enemies!"],
+          [/^解析完了:\s*(.+?)\s*→\s*BPM\s*([0-9.]+)\s*\/\s*1拍目\s*(\d+)ms\s*\(信頼度(\d+)%\)$/, "Analyzed: $1 -> BPM $2 / Beat 1: $3ms (Conf $4%)"],
+          [/^信頼度\s*(\d+)%$/, "Conf $1%"],
+          [/^候補\s*([0-9.]+)\s*BPM\s*で1拍目を再同期しました$/, "Resynced Beat 1 at $1 BPM"],
+          [/^1拍目を\+1拍ずらしました\s*\((\d+)ms\)$/, "Shifted Beat 1 by +1 beat ($1ms)"],
+          [/^1拍目位置を\s*(\d+)ms\s*に合わせました！$/, "Set Beat 1 offset to $1ms!"],
+          [/^全曲ループ（開始\+(\d+)小節）に設定$/, "Set to Full Track Loop (Start +$1 bars)"],
+          [/^安定区間ループ:\s*(\d+)小節目から(\d+)小節に設定$/, "Loop set: $2 bars starting from Bar $1"],
+          [/^\/\s*開始\+(\d+)小節$/, "/ Start +$1 bars"],
+          [/^\/\s*🔁(\d+)小節〜(\d+)小節$/, "/ 🔁 Bars $1-$2"],
+          [/^「(.+?)」のBPMを\s*([0-9.]+)\s*に設定しました$/, "Set BPM of \"$1\" to $2"],
+          [/^「(.+?)」を削除しました$/, "Deleted \"$1\""],
+          [/^(.+?)\s*の曲を「(.*?)」に設定しました$/, (_, e, t) => `Set ${translateStringToEn(e)}'s BGM to "${t}"`],
+          [/^(.+?)\s*のBGMを「なし」に設定しました$/, (_, s) => `Muted ${translateStringToEn(s)} BGM`],
+          [/^(.+?)\s*のBGMを「(.*?)」に設定しました$/, (_, s, t) => `Set ${translateStringToEn(s)} BGM to "${t}"`],
+          [/^(.+?)\s*のBGMを初期設定に戻しました$/, (_, s) => `Reset ${translateStringToEn(s)} BGM to default`],
+          [/^新魔法「(.+?)」を習得！$/, (_, s) => `Learned new spell "${translateStringToEn(s)}"!`],
+          [/^新魔法「(.+?)」を購入＆習得！$/, (_, s) => `Bought & learned "${translateStringToEn(s)}"!`],
+          [/^「(.+?)」を手に入れた！$/, (_, s) => `Obtained "${translateStringToEn(s)}"!`],
+          [/^「(.+?)」を購入した！$/, (_, s) => `Purchased "${translateStringToEn(s)}"!`],
+          [/^(.+?)\s*が\s*Lv\.(\d+)\s*になった！$/, (_, s, lv) => `${translateStringToEn(s)} reached Lv.${lv}!`],
+          [/^(.+?)がLv\.(\d+)になった！$/, (_, s, lv) => `${translateStringToEn(s)} reached Lv.${lv}!`],
+          [/^「(.+?)」と入替！「(.+?)\s*Lv\.(\d+)」を習得！$/, (_, o, n, lv) => `Replaced "${translateStringToEn(o)}" with "${translateStringToEn(n)} Lv.${lv}"!`],
+          [/^「(.+?)」を外し、Lv\.(\d+)を引き継いで「(.+?)」を習得する。$/, (_, o, lv, n) => `Replace "${translateStringToEn(o)}" and learn "${translateStringToEn(n)}" at Lv.${lv}.`],
+          [/^「(.+?)」の習得を見送り、今の5つの魔法のまま次へ進む。$/, (_, n) => `Skip "${translateStringToEn(n)}" and keep your current 5 spells.`],
+          [/^外す魔法を選ぶと「(.+?)」に入れ替わり、元の魔法のレベルを引き継ぎます$/, (_, n) => `Pick a spell to replace with "${translateStringToEn(n)}" (keeps level)`],
+          [/^ゴールドが足りません（必要：(\d+)G）$/, "Not enough Gold (Need: $1G)"],
+          [/^(.+?)（Lv引継で入替）$/, (_, s) => `${translateStringToEn(s)} (Replace & Keep Lv)`],
+          [/^(.+?)（まだ進めません）$/, (_, s) => `${translateStringToEn(s)} (Locked)`],
+          [/^レリック：(.+)$/, (_, s) => `Relic: ${translateStringToEn(s)}`],
+          [/^魔法：(.+)$/, (_, s) => `Spell: ${translateStringToEn(s)}`],
+          [/^⚔️\s*戦闘：(.+)$/, (_, s) => `⚔️ Battle: ${translateStringToEn(s)}`],
+          [/^💀\s*エリート：(.+)$/, (_, s) => `💀 Elite: ${translateStringToEn(s)}`],
+          [/^👑\s*最終決戦：(.+)$/, (_, s) => `👑 Final Boss: ${translateStringToEn(s)}`],
+          [/^👑\s*FINAL FLOOR：魔王の間へ$/, "👑 FINAL FLOOR: Demon Lord's Throne"],
+          [/^(.+?)・猛連撃$/, (_, s) => `${translateStringToEn(s)} (Fierce)`],
+          [/^(.+?)・連撃$/, (_, s) => `${translateStringToEn(s)} (Combo)`],
+          [/^(.+?)\s*発動成功！（(PERFECT|GOOD)）$/, (_, s, g) => `${translateStringToEn(s)} Cast! (${g})`],
+          [/^🎯\s*精度:\s*(\d+)%\s*\/\s*🛡️\s*JG:\s*(\d+)回\s*\/\s*ノーダメ勝利:\s*(\d+)戦$/, "🎯 Acc: $1% / 🛡️ JG: $2 / No-Dmg Wins: $3"],
+          [/^🎁\s*ボーナス:\s*(.+)$/, (_, s) => `🎁 Bonus: ${translateStringToEn(s)}`],
+          [/^音楽の拍に合わせて「STEP」を2回タップしよう！（(\d+)\/2）$/, "Tap STEP twice on the beat! ($1/2)"],
           [/⚠️\s*敵攻撃\s*あと(\d+)拍/g, "⚠️ Attack in $1!"],
           [/🔥\s*次でガード!\s*\((\d+)拍(裏)?\)/g, (_, b, off) => `🔥 GUARD NEXT! (Beat ${b}${off ? "&" : ""})`],
           [/難易度倍率\s*×([0-9.]+)\s*\(Lv\.(\d+)\)/g, "Diff ×$1 (Lv.$2)"],
@@ -14053,13 +14495,17 @@
           [/精度\/JG/g, "Acc/JG"],
           [/(\d+(?:\.\d+)?)秒/g, "$1s"],
           [/(\d+)小節/g, "$1 bar"],
-          [/(\d+)回/g, "$1x"],
+          [/(\d+)回(?!復)/g, "$1x"],
           [/⬇️魔力弱体-25%/g, "⬇️WEAK -25%"],
           [/⬇️弱体/g, "⬇️WEAK"],
-          [/🎯会心/g, "🎯CRIT "],
-          [/🛡️結界/g, "🛡️SHIELD"],
-          [/🔥敵ATK/g, "🔥ENEMY ATK"],
-          [/🛡️障壁/g, "🛡️ARMOR"],
+          [/🎯\s*会心/g, "🎯CRIT "],
+          [/🛡️\s*結界/g, "🛡️SHIELD"],
+          [/🔥\s*敵ATK/g, "🔥ENEMY ATK"],
+          [/🛡️\s*障壁/g, "🛡️ARMOR"],
+          [/🛡️\s*被ダメ-/g, "🛡️DMG -"],
+          [/⚡\s*火力/g, "⚡ATK "],
+          [/❄️\s*火力-/g, "❄️ATK -"],
+          [/🪨\s*火力-/g, "🪨ATK -"],
           [/❄️攻撃-/g, "❄️ATK-"],
           [/🪨攻撃-/g, "🪨ATK-"],
           [/3拍 かかし攻撃/g, "Beat 3 Attack"],
@@ -14067,10 +14513,11 @@
           [/ガード!/g, "GUARD!"],
           [/弱点!/g, "WEAK!"],
           [/会心!/g, "CRIT!"],
-          [/回復/g, "HEAL"],
           [/魔力弱体/g, "WEAKENED"],
           [/敵攻撃力UP/g, "ENEMY ATK UP"],
           [/敵障壁/g, "ENEMY SHIELD"],
+          [/撃破で魔法強化＋レリック確定！/g, "Guaranteed Spell Upgrade + Relic!"],
+          [/（エリート報酬：魔法強化＋レリック）/g, " (Elite: Upgrade + Relic)"],
           [/魔法を強化しよう/g, "Upgrade a Spell"],
           [/強化したい魔法を1つ選択（縛りボーナスを狙う場合は見送り可）/g, "Choose 1 spell to upgrade (or skip for Challenge Bonus)"],
           [/魔法陣で新たな魔法を習得/g, "Learn a New Spell"],
@@ -14078,9 +14525,7 @@
           [/宝箱からレリックを獲得/g, "Open Relic Chest"],
           [/獲得するレリックを選択（縛りボーナスを狙う場合は見送り可）/g, "Choose a relic (or skip for Challenge Bonus)"],
           [/魔法ショップ/g, "Magic Shop"],
-          [/ゴールドを使って強化やレリックを購入できます/g, "Spend Gold on spells, upgrades, and relics"],
           [/休憩所（キャンプ）/g, "Rest Camp"],
-          [/HPを回復するか、魔法を1つ強化できます/g, "Restore HP/Hearts or upgrade a spell"],
           [/HP全回復/g, "Full HP Heal"],
           [/ハート\+1回復/g, "Restore +1 Heart"],
           [/ランダム強化/g, "Random Upgrade"],
@@ -14102,9 +14547,6 @@
           [/弱点：/g, "Weak: "],
           [/弱点:/g, "Weak:"],
           [/専用BGM：/g, "BGM: "],
-          [/曲の読込・BPM調整/g, "Music & BPM"],
-          [/敵・シーン曲割当/g, "Enemy & Scene BGM"],
-          [/判定・書出/g, "SE, Timing & Export"],
           [/タイトルBGM/g, "Title BGM"],
           [/マップ・探索BGM/g, "Map / Hub BGM"],
           [/戦闘勝利BGM/g, "Victory BGM"],
@@ -14127,6 +14569,11 @@
           [/やや狭い/g, "Tight"],
           [/狭い/g, "Strict"],
           [/極狭/g, "Razor"],
+          [/上寄り/g, "High"],
+          [/やや上/g, "Upper-Mid"],
+          [/中央/g, "Center"],
+          [/やや下/g, "Lower-Mid"],
+          [/下寄り/g, "Low"],
           [/魔法使い/g, "Wizard"],
           [/ビートスライム/g, "Beat Slime"],
           [/マーチング・スプラウト/g, "Marching Sprout"],
@@ -14173,10 +14620,19 @@
           [/風属性/g, "Wind"],
           [/土属性/g, "Earth"],
           [/聖属性/g, "Holy"],
+          [/🔥炎/g, "🔥Fire"],
+          [/🌩️雷/g, "🌩️Thunder"],
+          [/⚡雷/g, "⚡Thunder"],
+          [/❄️氷/g, "❄️Ice"],
+          [/🌪️風/g, "🌪️Wind"],
+          [/🪨地/g, "🪨Earth"],
+          [/✨光/g, "✨Holy"],
+          [/🩸闇/g, "🩸Dark"],
           [/攻撃力/g, "ATK"],
           [/ダメージ/g, "DMG"],
           [/軽減/g, "Reduce"],
-          [/スタン/g, "STUN"],
+          [/スタン(?!プ)/g, "STUN"],
+          [/回復/g, "HEAL"],
           [/威力/g, "Power"],
           [/効果/g, "Effect"],
           [/解説/g, "Info"],
@@ -14194,8 +14650,6 @@
           [/リセット/g, "Reset"],
           [/設定/g, "Settings"],
           [/音量/g, "Volume"],
-          [/判定タイミング調整/g, "Timing Offset"],
-          [/リズムガイド/g, "Rhythm Guide"],
           [/自動/g, "Auto"],
           [/手動/g, "Manual"],
           [/クリア/g, "Clear"],
