@@ -2799,6 +2799,132 @@
       gap: 6px;
       flex-shrink: 0;
     }
+
+    /* ============================================================
+     * TITLE BALANCE, FORCED LANDSCAPE, SPELL DEMO & PRACTICE TOGGLE (v35)
+     * ============================================================ */
+    .title-clean-wrap {
+      width: 100% !important;
+      max-width: 740px !important;
+      margin: auto !important;
+      align-items: center !important;
+    }
+    .title-buttons {
+      display: grid !important;
+      grid-template-columns: 1.28fr 1fr 1fr 1fr !important;
+      gap: 10px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      justify-items: stretch !important;
+    }
+    #screenResult .title-buttons {
+      grid-template-columns: 1fr 1fr !important;
+      max-width: 380px !important;
+    }
+    .title-buttons .primary-btn,
+    .title-buttons .secondary-btn {
+      width: 100% !important;
+      min-width: 0 !important;
+      padding: 10px 8px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+    }
+    @media (max-width: 680px) {
+      .title-buttons {
+        gap: 6px !important;
+      }
+      .title-buttons .primary-btn,
+      .title-buttons .secondary-btn {
+        font-size: 0.76rem !important;
+        padding: 9px 5px !important;
+      }
+    }
+
+    /* Forced Landscape Mode (overrides OS portrait lock via Fullscreen+Orientation API or CSS 90deg fallback) */
+    #portraitGuard {
+      display: none !important;
+    }
+    body.force-landscape {
+      overflow: hidden !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+    }
+    body.force-landscape #app {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 100dvh !important;
+      height: 100vw !important;
+      max-width: none !important;
+      margin: 0 !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      transform-origin: center center !important;
+    }
+
+    /* Spell Demo Play affordance & active flash */
+    .cmd-chip.demo-clickable {
+      cursor: pointer !important;
+      transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .cmd-chip.demo-clickable:hover {
+      border-color: rgba(56, 189, 248, 0.75) !important;
+    }
+    .cmd-chip.demo-clickable:active {
+      transform: scale(0.97);
+    }
+    .cmd-chip.demo-playing,
+    .spell-mini-card.demo-playing {
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.55) !important;
+      background: rgba(251, 191, 36, 0.14) !important;
+    }
+    .demo-play-tag {
+      font-size: 0.56rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .spell-mini-card.demo-clickable {
+      cursor: pointer !important;
+    }
+    .pad-btn.demo-hit,
+    .hub-pad-btn.demo-hit {
+      transform: scale(0.94) !important;
+      filter: brightness(1.38) !important;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.9) !important;
+      border-color: #fde047 !important;
+    }
+
+    /* Practice Scarecrow Attack Toggle in Battle HUD */
+    .practice-atk-btn {
+      display: none;
+      margin-top: 2px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(30, 41, 59, 0.88);
+      color: #cbd5e1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .practice-atk-btn.atk-on {
+      border-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.26);
+      color: #fecdd3;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.4);
+    }
   </style>
 </head>
 <body>
@@ -2908,6 +3034,7 @@
         <div class="center-hud">
           <div class="combo-val" id="comboText">0 COMBO</div>
           <div class="bpm-label" id="bpmText">♪ 草原のビート (112)</div>
+          <button class="practice-atk-btn" id="btnPracticeAtkToggle" type="button">⚔️ かかし攻撃: OFF</button>
         </div>
 
         <div class="unit-box enemy">
@@ -6275,16 +6402,19 @@
           const def = SPELL_DB[sp.id];
           const statInfo = getOwnedSpellValueInfo(sp, false);
           const card = document.createElement("div");
-          card.className = "spell-mini-card";
+          card.className = "spell-mini-card demo-clickable";
           card.dataset.spellId = sp.id;
+          const demoLbl = settings.lang === "en" ? "▶ Demo" : "▶ お手本";
           card.innerHTML = `
             <div class="spell-mini-name">
               <span>${def.icon} ${def.name}</span>
               <span style="color:var(--gold);">Lv.${sp.level}</span>
+              <span class="demo-play-tag">${demoLbl}</span>
             </div>
             <div class="hub-spell-stat">${statInfo.hubText}</div>
             <div class="hub-spell-diagram">${renderSpellDiagramSVG(def, 0, false)}</div>
           `;
+          card.addEventListener("click", () => startHubSpellDemo(sp.id));
           el.hubSpells.appendChild(card);
         });
       }
@@ -7239,7 +7369,9 @@
           enemyHitAnim: 0,
           enemyBuffAnim: 0,
           screenShake: 0,
-          finished: false
+          finished: false,
+          practiceEnemyAttack: false,
+          demoPlay: null
         };
 
         battle.nextAction = getScriptedAction(0);
@@ -7295,7 +7427,18 @@
           label: item.label || ""
         };
 
-        if (run && run.isPractice) return act;
+        if (run && run.isTutorial) {
+          if (!tutState.active || tutState.step !== 2) {
+            return { type: "idle", beats: [], dmg: 0, label: settings.lang === "en" ? "Practice" : "練習中" };
+          }
+          return { type: "attack", beats: [2], dmg: 20, label: settings.lang === "en" ? "Beat 3 Attack" : "3拍 かかし攻撃" };
+        }
+        if (run && run.isPractice) {
+          if (!battle || !battle.practiceEnemyAttack) {
+            return { type: "idle", beats: [], dmg: 0, label: settings.lang === "en" ? "Attack OFF" : "攻撃OFF" };
+          }
+          return act;
+        }
 
         // Lv.1 (Adagio): Lower attack frequency (some attack measures become idle)
         if (lv === 1 && act.type === "attack" && measureIdx > 0 && measureIdx % 4 === 3) {
@@ -7818,6 +7961,9 @@
        * ======================== */
       function handleActionInput(act, eventTimeStamp) {
         if (!battle || battle.finished) return;
+        if (battle.demoPlay) {
+          cancelBattleSpellDemo();
+        }
         audio.init();
 
         const now = audio.getEventAudioTime(eventTimeStamp) - (settings.offsetMs / 1000);
@@ -8042,7 +8188,7 @@
         updateBattleHud();
       }
 
-      function executeSpell(spellState) {
+      function executeSpell(spellState, opts = {}) {
         const def = SPELL_DB[spellState.id];
         const logLen = battle.inputLog.length;
         const perfectCnt = battle.inputLog.filter(x => x.grade === "PERFECT").length;
@@ -8056,7 +8202,7 @@
         battle.battleStats.spellsCast++;
         audio.playSpellSe(def.type);
         battle.playerCastAnim = 1;
-        if (typeof onTutorialEvent === "function") onTutorialEvent("cast");
+        if (!opts.isDemo && typeof onTutorialEvent === "function") onTutorialEvent("cast");
         const elemColors = {
           fire: "#f97316", thunder: "#38bdf8", ice: "#7dd3fc", light: "#fde047",
           dark: "#c084fc", earth: "#f59e0b", wind: "#34d399", shield: "#38bdf8",
@@ -8395,10 +8541,12 @@
        * ======================== */
       function buildCommandStrip() {
         el.commandStrip.innerHTML = "";
+        const canDemo = Boolean(run && (run.isPractice || run.isTutorial));
+        const demoTag = settings.lang === "en" ? "▶ Demo" : "▶ お手本";
         run.spells.forEach(sp => {
           const def = SPELL_DB[sp.id];
           const chip = document.createElement("div");
-          chip.className = "cmd-chip";
+          chip.className = "cmd-chip" + (canDemo ? " demo-clickable" : "");
           chip.dataset.spellId = sp.id;
           const sv = getOwnedSpellValueInfo(sp, true);
           chip.innerHTML = `
@@ -8406,11 +8554,116 @@
               <span>${def.icon}${def.name}</span>
               <span style="color:var(--gold); font-size:0.6rem;">Lv${sp.level}</span>
               <span class="cmd-val ${sv.state === "boosted" ? "boosted" : (sv.state === "nerfed" ? "nerfed" : "")}">${sv.battleText}</span>
+              ${canDemo ? `<span class="demo-play-tag">${demoTag}</span>` : ""}
             </div>
             <div class="cmd-diagram">${renderSpellDiagramSVG(def, 0, true)}</div>
           `;
+          if (canDemo) {
+            chip.addEventListener("click", (e) => {
+              e.stopPropagation();
+              startBattleSpellDemo(sp.id);
+            });
+          }
           el.commandStrip.appendChild(chip);
         });
+      }
+
+      function flashBattlePadsForAct(act) {
+        const ids = act === "CAST"
+          ? ["padCAST_L", "padCAST_R"]
+          : (act === "GUARD" ? ["padGUARD_L", "padGUARD_R"] : ["padSTEP_L", "padSTEP_R"]);
+        ids.forEach(id => {
+          const btn = document.getElementById(id);
+          if (!btn) return;
+          btn.classList.remove("demo-hit");
+          void btn.offsetWidth;
+          btn.classList.add("demo-hit");
+          setTimeout(() => btn.classList.remove("demo-hit"), 190);
+        });
+      }
+
+      function cancelBattleSpellDemo() {
+        if (!battle) return;
+        battle.demoPlay = null;
+        if (el.commandStrip) {
+          el.commandStrip.querySelectorAll(".cmd-chip.demo-playing").forEach(c => c.classList.remove("demo-playing"));
+        }
+      }
+
+      function startBattleSpellDemo(spellId) {
+        if (!battle || battle.finished || !run || (!run.isPractice && !run.isTutorial)) return;
+        const def = SPELL_DB[spellId];
+        const spellState = run.spells.find(s => s.id === spellId);
+        if (!def || !spellState) return;
+        audio.init();
+        const now = audio.getOutputAudioTime() - (settings.offsetMs / 1000);
+        const curAbsBeat = getCurrentAbsBeat(now);
+        const startAbsBeat = Math.max(0, Math.ceil(curAbsBeat + 0.14));
+
+        battle.inputLog = [];
+        battle.castAnchorBeat = null;
+        battle.lastFiredTimer = 0;
+        battle.lastFiredSpellId = null;
+        battle.demoPlay = {
+          spellId,
+          spellState,
+          startAbsBeat,
+          steps: def.pattern.map(st => ({
+            absBeat: startAbsBeat + st.beat,
+            relBeat: st.beat,
+            act: st.act,
+            done: false
+          }))
+        };
+        if (el.commandStrip) {
+          el.commandStrip.querySelectorAll(".cmd-chip").forEach(c => {
+            c.classList.toggle("demo-playing", c.dataset.spellId === spellId);
+          });
+        }
+        const label = settings.lang === "en" ? `🎬 Demo: ${def.icon}${def.name}` : `🎬 お手本デモ: ${def.icon}${def.name}`;
+        addPopup(0.5, 0.28, label, "#fde047");
+        updateCommandStripHighlights();
+      }
+
+      function updateBattleSpellDemo(visualNow) {
+        if (!battle || !battle.demoPlay || battle.finished) return;
+        const demo = battle.demoPlay;
+        const curAbsBeat = getCurrentAbsBeat(visualNow);
+        for (let i = 0; i < demo.steps.length; i++) {
+          const st = demo.steps[i];
+          if (st.done) continue;
+          if (curAbsBeat >= st.absBeat - 0.025) {
+            st.done = true;
+            audio.playInputSe(st.act, true);
+            flashBattlePadsForAct(st.act);
+            if (i === 0) {
+              battle.castAnchorBeat = demo.startAbsBeat;
+              battle.inputLog = [];
+            }
+            battle.inputLog.push({ beat: st.relBeat, act: st.act, grade: "PERFECT" });
+            battle.playerAnim = 1;
+            battle.playerStepAnim = 1;
+            addPopup(
+              0.5,
+              0.42,
+              st.act === "CAST" ? "🎬 CAST!" : "🎬 STEP",
+              st.act === "CAST" ? "#fb923c" : "#38bdf8"
+            );
+            const isLast = (i === demo.steps.length - 1);
+            if (isLast) {
+              battle.lastConsumedAbsBeat = st.absBeat;
+              battle.lastFiredSpellId = demo.spellId;
+              battle.lastFiredTimer = 0.42;
+              executeSpell(demo.spellState, { isDemo: true });
+              battle.inputLog = [];
+              battle.castAnchorBeat = null;
+              cancelBattleSpellDemo();
+            }
+            updateCommandStripHighlights();
+            updateBattleHud();
+          }
+          break;
+        }
       }
 
       function updateCommandStripHighlights() {
@@ -8509,16 +8762,31 @@
         el.enemyHpText.textContent = run.isPractice ? "HP ∞" : `HP ${battle.enemyHp}/${battle.enemyMaxHp}`;
         el.enemyWeakText.textContent = battle.enemyDef.weakLabel;
         el.enemyStatusTag.textContent = battle.enemyStunMeasures > 0 ? `💫STUN(${battle.enemyStunMeasures})` : "";
+        const btnPracAtk = document.getElementById("btnPracticeAtkToggle");
+        if (btnPracAtk) {
+          const showToggle = Boolean(run && run.isPractice && !run.isTutorial);
+          btnPracAtk.style.display = showToggle ? "inline-block" : "none";
+          if (showToggle) {
+            const on = Boolean(battle.practiceEnemyAttack);
+            const en = settings.lang === "en";
+            btnPracAtk.textContent = on
+              ? (en ? "⚔️ Dummy Atk: ON" : "⚔️ かかし攻撃: ON")
+              : (en ? "⚔️ Dummy Atk: OFF" : "⚔️ かかし攻撃: OFF");
+            btnPracAtk.classList.toggle("atk-on", on);
+          }
+        }
       }
 
       /* ========================
        * CANVAS VISUALS
        * ======================== */
       function resizeCanvas() {
-        const rect = el.stageWrap.getBoundingClientRect();
+        if (!el.stageWrap) return;
+        const w = el.stageWrap.clientWidth || el.stageWrap.offsetWidth || 320;
+        const h = el.stageWrap.clientHeight || el.stageWrap.offsetHeight || 180;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        el.canvas.width = Math.max(200, Math.floor(rect.width * dpr));
-        el.canvas.height = Math.max(130, Math.floor(rect.height * dpr));
+        el.canvas.width = Math.max(200, Math.floor(w * dpr));
+        el.canvas.height = Math.max(130, Math.floor(h * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
@@ -9835,8 +10103,9 @@
 
         const audioOutNow = audio.getOutputAudioTime();
         const visualNow = audioOutNow - (settings.offsetMs / 1000);
+        updateBattleSpellDemo(visualNow);
         checkEnemyAttacks(visualNow);
-        checkCastTimeout(visualNow);
+        if (!battle.demoPlay) checkCastTimeout(visualNow);
 
         if (battle.lastFiredTimer > 0) {
           battle.lastFiredTimer -= dt;
@@ -9846,9 +10115,8 @@
           }
         }
 
-        const rect = el.stageWrap.getBoundingClientRect();
-        const w = rect.width;
-        const h = rect.height;
+        const w = el.stageWrap.clientWidth || el.stageWrap.offsetWidth || 320;
+        const h = el.stageWrap.clientHeight || el.stageWrap.offsetHeight || 180;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const targetW = Math.max(200, Math.floor(w * dpr));
         const targetH = Math.max(130, Math.floor(h * dpr));
@@ -11596,7 +11864,47 @@
           const dots = el.hubBeatDots.querySelectorAll(".beat-dot");
           dots.forEach((d, i) => d.classList.toggle("on", curAbs >= 0 && i === bMod));
 
-          if (hubPrac.inputLog.length > 0 && hubPrac.castAnchorBeat !== null) {
+          if (hubPrac.demoPlay) {
+            const demo = hubPrac.demoPlay;
+            for (let i = 0; i < demo.steps.length; i++) {
+              const st = demo.steps[i];
+              if (st.done) continue;
+              if (curAbs >= st.absBeat - 0.025) {
+                st.done = true;
+                audio.playInputSe(st.act, true);
+                const padBtn = st.act === "CAST" ? el.hubPadCAST : el.hubPadSTEP;
+                if (padBtn) {
+                  padBtn.classList.remove("demo-hit");
+                  void padBtn.offsetWidth;
+                  padBtn.classList.add("demo-hit");
+                  setTimeout(() => padBtn.classList.remove("demo-hit"), 180);
+                }
+                if (i === 0) {
+                  hubPrac.castAnchorBeat = demo.startAbsBeat;
+                  hubPrac.inputLog = [];
+                }
+                hubPrac.inputLog.push({ beat: st.relBeat, act: st.act });
+                const isLast = (i === demo.steps.length - 1);
+                if (isLast) {
+                  const def = SPELL_DB[demo.spellId];
+                  hubPrac.lastFiredSpellId = demo.spellId;
+                  hubPrac.lastFiredTimer = 0.45;
+                  if (def) audio.playSpellSe(def.type);
+                  el.hubPracticeFeedback.textContent = settings.lang === "en"
+                    ? `🎬 Demo Complete: ${def.icon}${def.name}`
+                    : `🎬 お手本完了: ${def.icon}${def.name}`;
+                  hubPrac.inputLog = [];
+                  hubPrac.castAnchorBeat = null;
+                  hubPrac.demoPlay = null;
+                  el.hubSpells.querySelectorAll(".spell-mini-card.demo-playing").forEach(c => c.classList.remove("demo-playing"));
+                }
+                updateHubSpellHighlights();
+              }
+              break;
+            }
+          }
+
+          if (!hubPrac.demoPlay && hubPrac.inputLog.length > 0 && hubPrac.castAnchorBeat !== null) {
             const ids = getHubPracticeSpells();
             const len = hubPrac.inputLog.length;
             const cands = ids.filter(id => {
@@ -11621,8 +11929,39 @@
         hubPrac.rafId = requestAnimationFrame(tickHub);
       }
 
+      function startHubSpellDemo(spellId) {
+        const def = SPELL_DB[spellId];
+        if (!def) return;
+        if (!hubPrac.running) startHubPractice();
+        const beatSec = 60 / hubPrac.bpm;
+        const curAbs = (audio.getOutputAudioTime() - (settings.offsetMs / 1000) - hubPrac.startTime) / beatSec;
+        const startAbsBeat = Math.max(0, Math.ceil(curAbs + 0.14));
+        hubPrac.inputLog = [];
+        hubPrac.castAnchorBeat = null;
+        hubPrac.lastFiredTimer = 0;
+        hubPrac.demoPlay = {
+          spellId,
+          startAbsBeat,
+          steps: def.pattern.map(st => ({
+            absBeat: startAbsBeat + st.beat,
+            relBeat: st.beat,
+            act: st.act,
+            done: false
+          }))
+        };
+        el.hubSpells.querySelectorAll(".spell-mini-card").forEach(c => {
+          c.classList.toggle("demo-playing", c.dataset.spellId === spellId);
+        });
+        el.hubPracticeFeedback.textContent = settings.lang === "en"
+          ? `🎬 Demo Playing: ${def.icon}${def.name}...`
+          : `🎬 お手本デモ再生中: ${def.icon}${def.name}...`;
+        updateHubSpellHighlights();
+      }
+
       function stopHubPractice() {
         hubPrac.running = false;
+        hubPrac.demoPlay = null;
+        if (el.hubSpells) el.hubSpells.querySelectorAll(".spell-mini-card.demo-playing").forEach(c => c.classList.remove("demo-playing"));
         if (hubPrac.timerId) { clearInterval(hubPrac.timerId); hubPrac.timerId = null; }
         if (hubPrac.rafId) { cancelAnimationFrame(hubPrac.rafId); hubPrac.rafId = null; }
         hubPrac.inputLog = [];
@@ -11634,6 +11973,10 @@
       }
 
       function handleHubPracticeInput(act, eventTimeStamp) {
+        if (hubPrac.demoPlay) {
+          hubPrac.demoPlay = null;
+          if (el.hubSpells) el.hubSpells.querySelectorAll(".spell-mini-card.demo-playing").forEach(c => c.classList.remove("demo-playing"));
+        }
         if (!hubPrac.running) startHubPractice();
         audio.playInputSe(act);
         const now = audio.getEventAudioTime(eventTimeStamp) - (settings.offsetMs / 1000);
@@ -11820,27 +12163,60 @@
         function isLandscape() {
           return window.innerWidth > window.innerHeight;
         }
+        function lockLandscapeOrientation() {
+          try {
+            if (screen.orientation && typeof screen.orientation.lock === "function") {
+              const lp = screen.orientation.lock("landscape");
+              if (lp && lp.catch) lp.catch(() => {});
+            }
+          } catch (e) {}
+        }
+        function syncForcedLandscape() {
+          const isPort = window.innerHeight > window.innerWidth;
+          document.body.classList.toggle("force-landscape", isPort);
+          if (typeof resizeCanvas === "function" && battle) {
+            requestAnimationFrame(() => resizeCanvas());
+          }
+        }
         function syncFsBtn() {
           if (!btnFs) return;
           const active = isFs();
-          btnFs.textContent = active ? "✕ 全画面終了" : "⛶ 全画面";
+          const en = typeof settings !== "undefined" && settings.lang === "en";
+          btnFs.textContent = active ? (en ? "✕ Exit Full" : "✕ 全画面終了") : (en ? "⛶ Fullscreen" : "⛶ 全画面");
           btnFs.classList.toggle("fs-active", active);
         }
         function enterFs() {
-          if (isFs()) return;
+          if (isFs()) {
+            lockLandscapeOrientation();
+            return;
+          }
           const elRoot = document.documentElement;
           try {
             if (elRoot.requestFullscreen) {
               const p = elRoot.requestFullscreen({ navigationUI: "hide" });
-              if (p && p.catch) p.catch(() => {});
+              if (p && p.then) {
+                p.then(() => {
+                  lockLandscapeOrientation();
+                  syncForcedLandscape();
+                }).catch(() => {});
+              } else {
+                lockLandscapeOrientation();
+              }
             } else if (elRoot.webkitRequestFullscreen) {
               elRoot.webkitRequestFullscreen();
+              lockLandscapeOrientation();
             } else if (elRoot.msRequestFullscreen) {
               elRoot.msRequestFullscreen();
+              lockLandscapeOrientation();
             }
           } catch (e) {}
         }
         function exitFs() {
+          try {
+            if (screen.orientation && typeof screen.orientation.unlock === "function") {
+              screen.orientation.unlock();
+            }
+          } catch (e) {}
           try {
             if (document.exitFullscreen) {
               const p = document.exitFullscreen();
@@ -11866,12 +12242,14 @@
           });
         }
 
-        // Automatically enter fullscreen on first user gesture while in landscape
+        // Automatically force fullscreen + landscape lock on first user gesture (even if device is locked in portrait)
         ["pointerdown", "click"].forEach(ev => {
           window.addEventListener(ev, (e) => {
             if (btnFs && (e.target === btnFs || btnFs.contains(e.target))) return;
-            if (isLandscape() && !isFs() && !fsUserExited) {
+            if (!isFs() && !fsUserExited) {
               enterFs();
+            } else if (isFs()) {
+              lockLandscapeOrientation();
             }
           }, { passive: true });
         });
@@ -11879,13 +12257,17 @@
         ["fullscreenchange", "webkitfullscreenchange", "msfullscreenchange", "resize", "orientationchange"].forEach(ev => {
           window.addEventListener(ev, () => {
             syncFsBtn();
-            if ((ev === "orientationchange" || ev === "resize") && isLandscape() && !isFs() && !fsUserExited) {
+            syncForcedLandscape();
+            if (isFs()) {
+              lockLandscapeOrientation();
+            } else if ((ev === "orientationchange" || ev === "resize") && isLandscape() && !fsUserExited) {
               enterFs();
             }
           });
         });
 
         syncFsBtn();
+        syncForcedLandscape();
       })();
 
     
@@ -11949,10 +12331,23 @@
         } else if (tutState.step === 1 && kind === "cast") {
           tutState.step = 2;
           audio.playVictorySe();
+          if (battle) {
+            const curM = Math.max(0, battle.measureIndex);
+            for (const m of Array.from(battle.queuedAttackMeasures)) {
+              if (m >= curM + 1) battle.queuedAttackMeasures.delete(m);
+            }
+            enqueueMeasureAttacks(curM + 1);
+            battle.nextAction = getScriptedAction(curM + 1);
+          }
           renderTutorialBanner();
         } else if (tutState.step === 2 && kind === "guard") {
           tutState.step = 3;
           audio.playVictorySe();
+          if (battle) {
+            battle.attackStates = battle.attackStates.filter(a => a.resolved);
+            battle.currentAction = { type: "idle", beats: [], dmg: 0, label: "CLEAR!" };
+            battle.nextAction = { type: "idle", beats: [], dmg: 0, label: "CLEAR!" };
+          }
           renderTutorialBanner();
         }
       }
@@ -11977,6 +12372,30 @@
         }
         return _origSwitchScreenV33(name);
       };
+
+      const btnPracticeAtkToggleEl = document.getElementById("btnPracticeAtkToggle");
+      if (btnPracticeAtkToggleEl) {
+        btnPracticeAtkToggleEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!battle || !run || !run.isPractice || run.isTutorial) return;
+          battle.practiceEnemyAttack = !battle.practiceEnemyAttack;
+          const curM = Math.max(0, battle.measureIndex);
+          if (!battle.practiceEnemyAttack) {
+            battle.attackStates = battle.attackStates.filter(a => a.resolved);
+            battle.currentAction = { type: "idle", beats: [], dmg: 0, label: "攻撃OFF" };
+            battle.nextAction = { type: "idle", beats: [], dmg: 0, label: "攻撃OFF" };
+            showToast(settings.lang === "en" ? "Scarecrow attacks: OFF" : "かかし攻撃をOFFにしました");
+          } else {
+            for (const m of Array.from(battle.queuedAttackMeasures)) {
+              if (m >= curM + 1) battle.queuedAttackMeasures.delete(m);
+            }
+            enqueueMeasureAttacks(curM + 1);
+            battle.nextAction = getScriptedAction(curM + 1);
+            showToast(settings.lang === "en" ? "Scarecrow attacks: ON" : "かかし攻撃をONにしました（次の小節から攻撃）");
+          }
+          updateBattleHud();
+        });
+      }
 
       const btnTutorialEl = document.getElementById("btnTutorial");
       if (btnTutorialEl) btnTutorialEl.addEventListener("click", startInteractiveTutorial);
