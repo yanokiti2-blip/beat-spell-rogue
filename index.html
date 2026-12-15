@@ -8081,15 +8081,17 @@
           battle.enemyAtkUpMeasures = 2;
           battle.enemyAtkUpMaxMeasures = 2;
           audio.playSpellSe("buff");
-          addPopup(0.76, 0.36, "🔥 敵ATK +35%!", "#fb923c");
-          spawnParticles(0.80, 0.56, "#fb923c", 14);
+          spawnSpellVfx("enemy_buff_atk");
+          addPopup(0.83, 0.32, "🔥 ATK +35%", "#fb923c", "status");
+          spawnParticles(0.81, 0.56, "#fb923c", 26);
         } else if (!isStunned && battle.currentAction.type === "enemy_buff_shield") {
           battle.enemyBuffAnim = 1;
           battle.enemyShieldMeasures = 2;
           battle.enemyShieldMaxMeasures = 2;
           audio.playSpellSe("barrier");
-          addPopup(0.76, 0.36, "🛡️ 敵プロテクト(-30%)!", "#38bdf8");
-          spawnParticles(0.80, 0.56, "#38bdf8", 14);
+          spawnSpellVfx("enemy_buff_shield");
+          addPopup(0.83, 0.32, "🛡️ 障壁 -30%", "#38bdf8", "status");
+          spawnParticles(0.81, 0.56, "#38bdf8", 26);
         }
 
         battle.nextAction = (battle.measureIndex + 1 < battle.stunUntilMeasure)
@@ -8231,7 +8233,7 @@
             run.stats.miss++;
             battle.battleStats.miss++;
             audio.playHitSe(true);
-            addPopup(0.5, 0.48, "MISS", "#f43f5e");
+            addPopup(0.5, 0.14, "MISS", "#f43f5e", "judge");
             updateCommandStripHighlights();
             updateBattleHud();
             return;
@@ -8249,11 +8251,11 @@
           if (grade === "PERFECT") {
             run.stats.perfect++;
             battle.battleStats.perfect++;
-            addPopup(0.5, 0.44, "PERFECT", "#38bdf8");
+            addPopup(0.5, 0.14, "PERFECT", "#38bdf8", "judge");
           } else {
             run.stats.good++;
             battle.battleStats.good++;
-            addPopup(0.5, 0.44, "GOOD", "#fbbf24");
+            addPopup(0.5, 0.14, "GOOD", "#fbbf24", "judge");
           }
 
           updateCommandStripHighlights();
@@ -8287,7 +8289,7 @@
           run.stats.miss++;
           battle.battleStats.miss++;
           audio.playHitSe(true);
-          addPopup(0.5, 0.48, "MISS", "#f43f5e");
+          addPopup(0.5, 0.14, "MISS", "#f43f5e", "judge");
           updateCommandStripHighlights();
           updateBattleHud();
           return;
@@ -8311,11 +8313,11 @@
         if (grade === "PERFECT") {
           run.stats.perfect++;
           battle.battleStats.perfect++;
-          addPopup(0.5, 0.44, "PERFECT", "#38bdf8");
+          addPopup(0.5, 0.14, "PERFECT", "#38bdf8", "judge");
         } else {
           run.stats.good++;
           battle.battleStats.good++;
-          addPopup(0.5, 0.44, "GOOD", "#fbbf24");
+          addPopup(0.5, 0.14, "GOOD", "#fbbf24", "judge");
         }
 
         const completed = candidates.find(sp =>
@@ -8365,8 +8367,9 @@
         if (def.type === "heal") {
           const healAmt = Math.round(baseVal * accMult);
           run.hp = Math.min(run.maxHp, run.hp + healAmt);
-          addPopup(0.24, 0.32, `+${healAmt} HP`, "#34d399");
-          spawnParticles(0.22, 0.48, "#34d399", 12);
+          addPopup(0.18, 0.40, `+${healAmt}`, "#34d399", "num");
+          addPopup(0.18, 0.29, "💚 ヒール", "#a7f3d0", "label");
+          spawnParticles(0.20, 0.52, "#34d399", 24);
           return;
         }
 
@@ -8377,8 +8380,8 @@
           battle.buffMult = battle.buffMeasures > 0 ? Math.max(battle.buffMult || 1, newMult) : newMult;
           battle.buffMeasures = Math.max(battle.buffMeasures, addM);
           battle.buffMaxMeasures = Math.max(addM, battle.buffMeasures);
-          addPopup(0.24, 0.30, `⚡ ATK ${battle.buffMult.toFixed(2)}x (${battle.buffMeasures}小節)`, "#fbbf24");
-          spawnParticles(0.20, 0.48, "#fbbf24", 18);
+          addPopup(0.18, 0.34, `⚡ ATK ${battle.buffMult.toFixed(2)}x`, "#fbbf24", "status");
+          spawnParticles(0.20, 0.52, "#fbbf24", 28);
           return;
         }
 
@@ -8389,8 +8392,8 @@
           battle.barrierReduce = battle.barrierMeasures > 0 ? Math.max(battle.barrierReduce || 0, newRed) : newRed;
           battle.barrierMeasures = Math.max(battle.barrierMeasures, addM);
           battle.barrierMaxMeasures = Math.max(addM, battle.barrierMeasures);
-          addPopup(0.24, 0.30, `🛡️ 結界 -${Math.round(battle.barrierReduce * 100)}% (${battle.barrierMeasures}小節)`, "#38bdf8");
-          spawnParticles(0.20, 0.48, "#38bdf8", 18);
+          addPopup(0.18, 0.34, `🛡️ 結界 -${Math.round(battle.barrierReduce * 100)}%`, "#38bdf8", "status");
+          spawnParticles(0.20, 0.52, "#38bdf8", 28);
           return;
         }
 
@@ -8401,8 +8404,8 @@
           battle.focusMult = battle.focusMeasures > 0 ? Math.max(battle.focusMult || 1, newFocus) : newFocus;
           battle.focusMeasures = Math.max(battle.focusMeasures, addM);
           battle.focusMaxMeasures = Math.max(addM, battle.focusMeasures);
-          addPopup(0.24, 0.30, `🎯 会心 ${battle.focusMult.toFixed(2)}x (${battle.focusMeasures}小節)`, "#e879f9");
-          spawnParticles(0.20, 0.48, "#e879f9", 18);
+          addPopup(0.18, 0.34, `🎯 会心 ${battle.focusMult.toFixed(2)}x`, "#e879f9", "status");
+          spawnParticles(0.20, 0.52, "#e879f9", 28);
           return;
         }
 
@@ -8445,19 +8448,19 @@
           const red = Number((0.35 * accMult).toFixed(2));
           battle.enemyFrostDebuff = true;
           battle.enemyFrostReduce = Math.max(battle.enemyFrostReduce || 0, red);
-          addPopup(0.76, 0.28, `❄️ 攻撃力 -${Math.round(battle.enemyFrostReduce * 100)}%!`, "#38bdf8");
+          addPopup(0.83, 0.26, `❄️ 火力-${Math.round(battle.enemyFrostReduce * 100)}%`, "#7dd3fc", "status");
         }
         if (def.id === "quake") {
           const red = Number((0.25 * accMult).toFixed(2));
           battle.enemyQuakeDebuff = true;
           battle.enemyQuakeReduce = Math.max(battle.enemyQuakeReduce || 0, red);
-          addPopup(0.76, 0.28, `🪨 地割れ -${Math.round(battle.enemyQuakeReduce * 100)}%!`, "#fbbf24");
+          addPopup(0.83, 0.26, `🪨 火力-${Math.round(battle.enemyQuakeReduce * 100)}%`, "#fde047", "status");
         }
         if (def.type === "drain") {
           const baseHeal = calcDrainHeal(spellState.level);
           const heal = Math.round(baseHeal * accMult);
           run.hp = Math.min(run.maxHp, run.hp + heal);
-          addPopup(0.24, 0.42, `+${heal} HP`, "#c084fc");
+          addPopup(0.18, 0.42, `+${heal}`, "#c084fc", "num");
         }
       }
 
@@ -8502,8 +8505,9 @@
           bRef.enemyHp = Math.max(0, bRef.enemyHp - dmg);
           bRef.enemyHitAnim = 1;
           bRef.screenShake = Math.max(bRef.screenShake || 0, isLethal ? 12 : 7);
-          addPopup(0.76, 0.40, `-${dmg} ${label}`, isLethal ? "#fde047" : "#fb923c");
-          spawnParticles(0.79, 0.56, isLethal ? "#fde047" : "#fb923c", isLethal ? 20 : 14);
+          addPopup(0.83, 0.43, `-${dmg}`, isLethal ? "#fde047" : "#fb923c", "num");
+          addPopup(0.83, 0.31, label, "#f8fafc", "label");
+          spawnParticles(0.81, 0.56, isLethal ? "#fde047" : "#fb923c", isLethal ? 32 : 22);
 
           if (run.isPractice && bRef.enemyHp <= 0) {
             bRef.enemyHp = bRef.enemyMaxHp;
@@ -8570,30 +8574,37 @@
             audio.playHitSe(false);
 
             const hitType = atk.type || battle.currentAction.type;
+            spawnSpellVfx(hitType === "curse" || hitType === "debuff" ? "enemy_curse" : "enemy_hit");
+            spawnParticles(0.20, 0.54, hitType === "curse" || hitType === "debuff" ? "#c084fc" : "#f43f5e", 24);
             if (hitType === "debuff" && (battle.buffMeasures > 0 || battle.barrierMeasures > 0 || battle.focusMeasures > 0)) {
               battle.buffMeasures = 0;
               battle.barrierMeasures = 0;
               battle.focusMeasures = 0;
-              addPopup(0.25, 0.34, "バフ解除!", "#c084fc");
+              addPopup(0.18, 0.28, "バフ解除!", "#c084fc", "status");
             }
             if (hitType === "curse") {
               battle.playerWeakMeasures = 2;
               battle.playerWeakMaxMeasures = 2;
-              addPopup(0.25, 0.34, "⬇️ 魔力弱体 (-25%)!", "#f43f5e");
+              addPopup(0.18, 0.28, "⬇️ 魔力弱体 -25%", "#e879f9", "status");
             }
 
             if (run.hp > 0) {
               run.hp = Math.max(0, run.hp - dmg);
-              addPopup(0.24, 0.45, run.hp === 0 ? `-${dmg} ギリギリ耐えた!` : (battle.barrierMeasures > 0 ? `-${dmg} 🛡️軽減` : `-${dmg}`), "#f43f5e");
+              addPopup(0.18, 0.44, `-${dmg}`, "#f43f5e", "num");
+              if (run.hp === 0) {
+                addPopup(0.18, 0.33, "ギリギリ耐えた!", "#fde047", "label");
+              } else if (battle.barrierMeasures > 0) {
+                addPopup(0.18, 0.33, "🛡️結界軽減", "#7dd3fc", "label");
+              }
             } else if (battle.barrierMeasures > 0) {
               battle.barrierMeasures = 0;
-              addPopup(0.24, 0.45, "🛡️ 結界がハートを守った!", "#38bdf8");
-              spawnParticles(0.20, 0.56, "#38bdf8", 16);
+              addPopup(0.18, 0.40, "🛡️ 結界ガード!", "#38bdf8", "status");
+              spawnParticles(0.20, 0.56, "#38bdf8", 24);
             } else {
               if (!run.isPractice) {
                 run.hearts = Math.max(0, run.hearts - 1);
               }
-              addPopup(0.24, 0.45, "💔 ハート喪失!", "#f43f5e");
+              addPopup(0.18, 0.42, "💔 -1 HEART", "#f43f5e", "num");
               if (!run.isPractice && run.hearts <= 0) {
                 battle.finished = true;
                 setTimeout(() => showResult(false), 650);
@@ -8793,7 +8804,7 @@
         const label = settings.lang === "en"
           ? `🎬 Loop Demo ON: ${def.icon}${def.name} (Beat 1)`
           : `🎬 連続お手本ON: ${def.icon}${def.name}（1拍目から）`;
-        addPopup(0.5, 0.28, label, "#fde047");
+        addPopup(0.5, 0.13, label, "#fde047", "judge");
         updateCommandStripHighlights();
       }
 
@@ -8817,9 +8828,10 @@
             battle.playerStepAnim = 1;
             addPopup(
               0.5,
-              0.42,
+              0.13,
               st.act === "CAST" ? "🎬 CAST!" : "🎬 STEP",
-              st.act === "CAST" ? "#fb923c" : "#38bdf8"
+              st.act === "CAST" ? "#fb923c" : "#38bdf8",
+              "judge"
             );
             const isLast = (i === demo.steps.length - 1);
             if (isLast) {
@@ -8977,28 +8989,54 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      function addPopup(nx, ny, text, color) {
+      function addPopup(nx, ny, text, color, kind = "auto") {
         if (!battle) return;
-        const isBig = /[-+]\d+|ATK|結界|会心|弱体|プロテクト|攻撃力|地割れ|完全ガード|ガード|CRIT|WEAK|ブレイク|スタン|HP/.test(String(text));
-        const dur = isBig ? 1.05 : 0.78;
-        battle.popups.push({ nx, ny, text: String(text), color, isBig, life: dur, maxLife: dur });
+        const txt = String(text);
+        let k = kind;
+        if (k === "auto") {
+          if (/^[-+]\d+/.test(txt)) k = "num";
+          else if (/ATK|結界|会心|弱体|プロテクト|障壁|火力|解除|ガード/.test(txt)) k = "status";
+          else if (/PERFECT|GOOD|MISS|STEP|CAST|BPM/.test(txt)) k = "judge";
+          else k = "label";
+        }
+        let x = nx;
+        let y = ny;
+        if (k === "judge" && x > 0.36 && x < 0.64 && y > 0.18 && y < 0.78) {
+          y = 0.14;
+        } else if (k !== "judge" && x > 0.34 && x < 0.66 && y > 0.22 && y < 0.78) {
+          y = 0.15;
+        }
+        if (k === "num" || k === "label") {
+          const recent = battle.popups.filter(p => p.kind === k && Math.abs(p.nx - x) < 0.12 && p.life > p.maxLife * 0.55).length;
+          if (recent > 0) {
+            const dx = ((recent % 2 === 0 ? 1 : -1) * 0.032 * Math.ceil(recent / 2));
+            x = Math.max(0.08, Math.min(0.92, x + dx));
+            y = Math.max(0.14, y - (recent % 3) * 0.055);
+          }
+        }
+        const dur = k === "num" ? 0.96 : (k === "status" ? 0.92 : (k === "label" ? 0.72 : 0.62));
+        battle.popups.push({ nx: x, ny: y, text: txt, color, kind: k, life: dur, maxLife: dur });
       }
 
       function spawnSpellVfx(spellId) {
         if (!battle) return;
         const durMap = {
-          fire: 0.62,
-          heal: 0.72,
-          attup: 0.68,
-          bolt: 0.56,
-          frost: 0.72,
-          exos: 0.78,
-          drain: 0.76,
-          barrier: 0.72,
-          gale: 0.58,
-          focus: 0.68,
-          quake: 0.76,
-          meteor: 0.86
+          fire: 0.68,
+          heal: 0.82,
+          attup: 0.82,
+          bolt: 0.65,
+          frost: 0.76,
+          exos: 0.82,
+          drain: 0.84,
+          barrier: 0.82,
+          gale: 0.66,
+          focus: 0.80,
+          quake: 0.80,
+          meteor: 0.92,
+          enemy_hit: 0.52,
+          enemy_curse: 0.78,
+          enemy_buff_atk: 0.82,
+          enemy_buff_shield: 0.82
         };
         const maxLife = durMap[spellId] || 0.65;
         const seed = Math.random() * 1000;
@@ -9033,138 +9071,143 @@
           const fadeOut = Math.max(0, 1 - Math.max(0, (p - 0.65) / 0.35));
 
           if (v.id === "fire") {
-            // Blazing fireball flying along arc + fiery explosion ring
-            if (p < 0.62) {
-              const t = p / 0.62;
+            if (p < 0.60) {
+              const t = p / 0.60;
               const fx = px + (ex - px) * t;
-              const fy = py + (ey - py) * t - Math.sin(t * Math.PI) * 34;
-              for (let tr = 1; tr <= 5; tr++) {
-                const tt = Math.max(0, t - tr * 0.055);
+              const fy = py + (ey - py) * t - Math.sin(t * Math.PI) * 44;
+              for (let tr = 1; tr <= 6; tr++) {
+                const tt = Math.max(0, t - tr * 0.05);
                 const tx = px + (ex - px) * tt;
-                const ty = py + (ey - py) * tt - Math.sin(tt * Math.PI) * 34;
-                ctx.fillStyle = `rgba(251, 146, 60, ${(0.55 - tr * 0.09)})`;
+                const ty = py + (ey - py) * tt - Math.sin(tt * Math.PI) * 44;
+                ctx.fillStyle = `rgba(251, 146, 60, ${(0.68 - tr * 0.09)})`;
                 ctx.beginPath();
-                ctx.arc(tx, ty, Math.max(3, 14 - tr * 2), 0, Math.PI * 2);
+                ctx.arc(tx, ty, Math.max(5, 24 - tr * 2.8), 0, Math.PI * 2);
                 ctx.fill();
               }
-              const grad = ctx.createRadialGradient(fx, fy, 2, fx, fy, 18);
-              grad.addColorStop(0, "#fef08a");
+              const grad = ctx.createRadialGradient(fx, fy, 4, fx, fy, 30);
+              grad.addColorStop(0, "#fef9c3");
               grad.addColorStop(0.5, "#f97316");
               grad.addColorStop(1, "rgba(239, 68, 68, 0)");
               ctx.fillStyle = grad;
               ctx.beginPath();
-              ctx.arc(fx, fy, 18, 0, Math.PI * 2);
+              ctx.arc(fx, fy, 30, 0, Math.PI * 2);
               ctx.fill();
             } else {
-              const ep = (p - 0.62) / 0.38;
-              ctx.strokeStyle = `rgba(251, 146, 60, ${1 - ep})`;
-              ctx.lineWidth = 4 * (1 - ep) + 1;
+              const ep = (p - 0.60) / 0.40;
+              ctx.strokeStyle = `rgba(254, 240, 138, ${1 - ep})`;
+              ctx.lineWidth = 7 * (1 - ep) + 1.5;
               ctx.beginPath();
-              ctx.arc(ex, ey, 14 + ep * 48, 0, Math.PI * 2);
+              ctx.arc(ex, ey, 22 + ep * 76, 0, Math.PI * 2);
               ctx.stroke();
-              const g2 = ctx.createRadialGradient(ex, ey, 2, ex, ey, 16 + ep * 36);
-              g2.addColorStop(0, `rgba(254, 240, 138, ${0.85 * (1 - ep)})`);
-              g2.addColorStop(0.6, `rgba(239, 68, 68, ${0.45 * (1 - ep)})`);
+              const g2 = ctx.createRadialGradient(ex, ey, 4, ex, ey, 28 + ep * 58);
+              g2.addColorStop(0, `rgba(254, 249, 195, ${0.95 * (1 - ep)})`);
+              g2.addColorStop(0.55, `rgba(249, 115, 22, ${0.65 * (1 - ep)})`);
               g2.addColorStop(1, "rgba(239, 68, 68, 0)");
               ctx.fillStyle = g2;
               ctx.beginPath();
-              ctx.arc(ex, ey, 16 + ep * 36, 0, Math.PI * 2);
+              ctx.arc(ex, ey, 28 + ep * 58, 0, Math.PI * 2);
               ctx.fill();
             }
           } else if (v.id === "heal") {
-            // Emerald light pillar + rising green crosses around wizard
             const alpha = Math.sin(p * Math.PI);
-            const grad = ctx.createLinearGradient(px, py + 26, px, py - 74);
-            grad.addColorStop(0, `rgba(16, 185, 129, ${0.42 * alpha})`);
+            const grad = ctx.createLinearGradient(px, py + 36, px, py - 125);
+            grad.addColorStop(0, `rgba(16, 185, 129, ${0.65 * alpha})`);
+            grad.addColorStop(0.6, `rgba(52, 211, 153, ${0.38 * alpha})`);
             grad.addColorStop(1, "rgba(52, 211, 153, 0)");
             ctx.fillStyle = grad;
-            ctx.fillRect(px - 26, py - 74, 52, 100);
-            ctx.strokeStyle = `rgba(110, 231, 183, ${0.85 * alpha})`;
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.ellipse(px, py + 18 - p * 46, 26 * (1 - p * 0.2), 7, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            for (let k = 0; k < 5; k++) {
-              const ang = k * 1.25 + p * 4;
-              const cxp = px + Math.cos(ang) * 24;
-              const cyp = py + 12 - p * 58 - k * 5;
-              ctx.strokeStyle = `rgba(167, 243, 208, ${alpha})`;
-              ctx.lineWidth = 2;
+            ctx.fillRect(px - 46, py - 125, 92, 162);
+            for (let r = 0; r < 2; r++) {
+              const rp = (p + r * 0.35) % 1;
+              ctx.strokeStyle = `rgba(110, 231, 183, ${0.95 * (1 - rp)})`;
+              ctx.lineWidth = 4;
               ctx.beginPath();
-              ctx.moveTo(cxp - 4, cyp); ctx.lineTo(cxp + 4, cyp);
-              ctx.moveTo(cxp, cyp - 4); ctx.lineTo(cxp, cyp + 4);
+              ctx.ellipse(px, py + 24 - rp * 82, 42 * (1 - rp * 0.15), 11, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            for (let k = 0; k < 7; k++) {
+              const ang = k * 0.95 + p * 4.5;
+              const cxp = px + Math.cos(ang) * 40;
+              const cyp = py + 20 - p * 92 - k * 6;
+              ctx.strokeStyle = `rgba(209, 250, 229, ${alpha})`;
+              ctx.lineWidth = 3.2;
+              ctx.beginPath();
+              ctx.moveTo(cxp - 7, cyp); ctx.lineTo(cxp + 7, cyp);
+              ctx.moveTo(cxp, cyp - 7); ctx.lineTo(cxp, cyp + 7);
               ctx.stroke();
             }
           } else if (v.id === "attup") {
-            // Rising crimson-gold power aura & upward chevrons
             const alpha = Math.sin(p * Math.PI);
-            ctx.strokeStyle = `rgba(251, 191, 36, ${0.9 * (1 - p)})`;
-            ctx.lineWidth = 3;
+            const pg = ctx.createLinearGradient(px, py + 34, px, py - 120);
+            pg.addColorStop(0, `rgba(249, 115, 22, ${0.58 * alpha})`);
+            pg.addColorStop(0.6, `rgba(251, 191, 36, ${0.32 * alpha})`);
+            pg.addColorStop(1, "rgba(251, 191, 36, 0)");
+            ctx.fillStyle = pg;
+            ctx.fillRect(px - 44, py - 120, 88, 154);
+            ctx.strokeStyle = `rgba(253, 224, 71, ${0.95 * (1 - p)})`;
+            ctx.lineWidth = 5;
             ctx.beginPath();
-            ctx.ellipse(px, py + 18, 16 + p * 38, 6 + p * 8, 0, 0, Math.PI * 2);
+            ctx.ellipse(px, py + 22, 24 + p * 64, 9 + p * 14, 0, 0, Math.PI * 2);
             ctx.stroke();
-            for (let k = 0; k < 3; k++) {
-              const cyv = py + 16 - ((p + k * 0.25) % 1) * 68;
-              ctx.strokeStyle = k % 2 === 0 ? `rgba(253, 224, 71, ${alpha})` : `rgba(249, 115, 22, ${alpha})`;
-              ctx.lineWidth = 3;
+            for (let k = 0; k < 4; k++) {
+              const cyv = py + 24 - ((p + k * 0.22) % 1) * 105;
+              ctx.strokeStyle = k % 2 === 0 ? `rgba(254, 240, 138, ${alpha})` : `rgba(249, 115, 22, ${alpha})`;
+              ctx.lineWidth = 5;
               ctx.beginPath();
-              ctx.moveTo(px - 18, cyv + 7);
-              ctx.lineTo(px, cyv - 5);
-              ctx.lineTo(px + 18, cyv + 7);
+              ctx.moveTo(px - 32, cyv + 12);
+              ctx.lineTo(px, cyv - 10);
+              ctx.lineTo(px + 32, cyv + 12);
               ctx.stroke();
             }
           } else if (v.id === "bolt") {
-            // Jagged lightning bolt from sky directly onto enemy
-            const flash = Math.max(0, 1 - p * 1.3);
+            const flash = Math.max(0, 1 - p * 1.25);
             if (p < 0.25) {
-              ctx.fillStyle = `rgba(186, 230, 253, ${(0.25 - p) * 0.9})`;
+              ctx.fillStyle = `rgba(186, 230, 253, ${(0.25 - p) * 1.1})`;
               ctx.fillRect(0, 0, w, h);
             }
             v.bolts.forEach((pts, idx) => {
-              ctx.strokeStyle = idx === 0 ? `rgba(224, 242, 254, ${flash})` : `rgba(56, 189, 248, ${flash * 0.85})`;
-              ctx.lineWidth = idx === 0 ? 5 : 2.5;
+              ctx.strokeStyle = idx === 0 ? `rgba(240, 249, 255, ${flash})` : `rgba(56, 189, 248, ${flash * 0.92})`;
+              ctx.lineWidth = idx === 0 ? 9 : 4.5;
               ctx.shadowColor = "#38bdf8";
-              ctx.shadowBlur = 14;
+              ctx.shadowBlur = 22;
               ctx.beginPath();
               pts.forEach((pt, s) => {
-                const bx = ex + pt.jitter * (idx === 0 ? 1 : 1.35);
-                const by = 4 + (ey - 4) * pt.t;
+                const bx = ex + pt.jitter * (idx === 0 ? 1.2 : 1.65);
+                const by = 0 + (ey + 8) * pt.t;
                 if (s === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
               });
               ctx.stroke();
             });
             ctx.shadowBlur = 0;
             ctx.strokeStyle = `rgba(125, 211, 252, ${flash})`;
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 5;
             ctx.beginPath();
-            ctx.arc(ex, ey, 12 + p * 38, 0, Math.PI * 2);
+            ctx.arc(ex, ey, 18 + p * 68, 0, Math.PI * 2);
             ctx.stroke();
           } else if (v.id === "frost") {
-            // Ice spears flying to enemy + hexagonal ice crystal encasement
-            if (p < 0.52) {
-              const t = p / 0.52;
+            if (p < 0.50) {
+              const t = p / 0.50;
               for (let k = -2; k <= 2; k++) {
-                const sx = px + (ex - px) * t - Math.abs(k) * 10;
-                const sy = py + (ey - py) * t + k * 11;
-                ctx.fillStyle = "rgba(186, 230, 253, 0.92)";
+                const sx = px + (ex - px) * t - Math.abs(k) * 14;
+                const sy = py + (ey - py) * t + k * 17;
+                ctx.fillStyle = "rgba(224, 242, 254, 0.95)";
                 ctx.strokeStyle = "#38bdf8";
-                ctx.lineWidth = 1.5;
+                ctx.lineWidth = 2.4;
                 ctx.beginPath();
-                ctx.moveTo(sx + 14, sy);
-                ctx.lineTo(sx - 6, sy - 4.5);
-                ctx.lineTo(sx - 10, sy);
-                ctx.lineTo(sx - 6, sy + 4.5);
+                ctx.moveTo(sx + 24, sy);
+                ctx.lineTo(sx - 10, sy - 8);
+                ctx.lineTo(sx - 16, sy);
+                ctx.lineTo(sx - 10, sy + 8);
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
               }
             } else {
-              const ep = (p - 0.52) / 0.48;
+              const ep = (p - 0.50) / 0.50;
               const alpha = 1 - ep;
-              ctx.fillStyle = `rgba(125, 211, 252, ${0.32 * alpha})`;
-              ctx.strokeStyle = `rgba(224, 242, 254, ${0.95 * alpha})`;
-              ctx.lineWidth = 2.4;
-              const r = 26 + ep * 12;
+              ctx.fillStyle = `rgba(125, 211, 252, ${0.42 * alpha})`;
+              ctx.strokeStyle = `rgba(240, 249, 255, ${alpha})`;
+              ctx.lineWidth = 4;
+              const r = 42 + ep * 32;
               ctx.beginPath();
               for (let s = 0; s < 6; s++) {
                 const a = (s * Math.PI) / 3 - Math.PI / 6;
@@ -9177,50 +9220,47 @@
               ctx.stroke();
             }
           } else if (v.id === "exos") {
-            // Heavenly golden judgment beam descending on enemy
-            const beamW = (p < 0.35 ? (p / 0.35) : (1 - (p - 0.35) / 0.65)) * 54;
+            const beamW = (p < 0.35 ? (p / 0.35) : (1 - (p - 0.35) / 0.65)) * 96;
             const alpha = Math.sin(p * Math.PI);
             const grad = ctx.createLinearGradient(ex - beamW / 2, 0, ex + beamW / 2, 0);
             grad.addColorStop(0, "rgba(251, 191, 36, 0)");
-            grad.addColorStop(0.5, `rgba(254, 249, 195, ${0.92 * alpha})`);
+            grad.addColorStop(0.5, `rgba(254, 252, 232, ${0.98 * alpha})`);
             grad.addColorStop(1, "rgba(251, 191, 36, 0)");
             ctx.fillStyle = grad;
-            ctx.fillRect(ex - beamW / 2, 0, beamW, ey + 28);
-            ctx.strokeStyle = `rgba(253, 224, 71, ${0.9 * alpha})`;
-            ctx.lineWidth = 2.5;
+            ctx.fillRect(ex - beamW / 2, 0, beamW, ey + 40);
+            ctx.strokeStyle = `rgba(253, 224, 71, ${0.95 * alpha})`;
+            ctx.lineWidth = 4.5;
             ctx.beginPath();
-            ctx.ellipse(ex, ey + 22, 34 + p * 18, 9, 0, 0, Math.PI * 2);
+            ctx.ellipse(ex, ey + 24, 52 + p * 34, 15, 0, 0, Math.PI * 2);
             ctx.stroke();
           } else if (v.id === "drain") {
-            // Violet-crimson soul orbs siphoned from enemy back into wizard
-            for (let k = 0; k < 5; k++) {
-              const t = Math.max(0, Math.min(1, (p - k * 0.08) / 0.62));
+            for (let k = 0; k < 7; k++) {
+              const t = Math.max(0, Math.min(1, (p - k * 0.06) / 0.62));
               if (t <= 0 || t >= 1) continue;
               const ox = ex + (px - ex) * t;
-              const oy = ey + (py - ey) * t - Math.sin(t * Math.PI) * (24 + (k % 3) * 14);
-              ctx.fillStyle = k % 2 === 0 ? "rgba(192, 132, 252, 0.92)" : "rgba(244, 63, 94, 0.88)";
+              const oy = ey + (py - ey) * t - Math.sin(t * Math.PI) * (34 + (k % 3) * 18);
+              ctx.fillStyle = k % 2 === 0 ? "rgba(192, 132, 252, 0.96)" : "rgba(244, 63, 94, 0.92)";
               ctx.shadowColor = "#c084fc";
-              ctx.shadowBlur = 10;
+              ctx.shadowBlur = 16;
               ctx.beginPath();
-              ctx.arc(ox, oy, 6.5 - t * 1.5, 0, Math.PI * 2);
+              ctx.arc(ox, oy, 11 - t * 2.5, 0, Math.PI * 2);
               ctx.fill();
             }
             ctx.shadowBlur = 0;
-            if (p > 0.55) {
-              const rp = (p - 0.55) / 0.45;
+            if (p > 0.50) {
+              const rp = (p - 0.50) / 0.50;
               ctx.strokeStyle = `rgba(52, 211, 153, ${1 - rp})`;
-              ctx.lineWidth = 3;
+              ctx.lineWidth = 5;
               ctx.beginPath();
-              ctx.arc(px, py, 14 + rp * 28, 0, Math.PI * 2);
+              ctx.arc(px, py, 22 + rp * 48, 0, Math.PI * 2);
               ctx.stroke();
             }
           } else if (v.id === "barrier") {
-            // Expanding cyan hexagonal shield dome around wizard
             const alpha = Math.sin(p * Math.PI);
-            const r = 18 + p * 26;
-            ctx.fillStyle = `rgba(56, 189, 248, ${0.22 * alpha})`;
-            ctx.strokeStyle = `rgba(125, 211, 252, ${0.95 * alpha})`;
-            ctx.lineWidth = 2.8;
+            const r = 34 + p * 42;
+            ctx.fillStyle = `rgba(56, 189, 248, ${0.34 * alpha})`;
+            ctx.strokeStyle = `rgba(186, 230, 253, ${alpha})`;
+            ctx.lineWidth = 4.5;
             ctx.beginPath();
             for (let s = 0; s < 6; s++) {
               const a = (s * Math.PI) / 3 + p * 1.1;
@@ -9231,122 +9271,216 @@
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.75 * alpha})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(px, py - 4, r * 1.18, 0, Math.PI * 2);
+            ctx.stroke();
           } else if (v.id === "gale") {
-            // 3 emerald wind crescent blades slicing across to enemy
             for (let k = 0; k < 3; k++) {
-              const t = Math.max(0, Math.min(1, (p - k * 0.11) / 0.68));
+              const t = Math.max(0, Math.min(1, (p - k * 0.10) / 0.68));
               if (t <= 0 || t >= 1) continue;
               const gx = px + (ex - px) * t;
-              const gy = py + (ey - py) * t + (k - 1) * 16;
+              const gy = py + (ey - py) * t + (k - 1) * 24;
               ctx.strokeStyle = `rgba(52, 211, 153, ${Math.sin(t * Math.PI)})`;
-              ctx.lineWidth = 4;
+              ctx.lineWidth = 7;
               ctx.beginPath();
-              ctx.arc(gx - 10, gy, 22, -Math.PI * 0.36, Math.PI * 0.36);
+              ctx.arc(gx - 12, gy, 36, -Math.PI * 0.40, Math.PI * 0.40);
               ctx.stroke();
-              ctx.strokeStyle = `rgba(167, 243, 208, ${Math.sin(t * Math.PI) * 0.8})`;
-              ctx.lineWidth = 1.6;
+              ctx.strokeStyle = `rgba(209, 250, 229, ${Math.sin(t * Math.PI) * 0.9})`;
+              ctx.lineWidth = 2.8;
               ctx.beginPath();
-              ctx.moveTo(gx - 38, gy);
-              ctx.lineTo(gx + 6, gy);
+              ctx.moveTo(gx - 56, gy);
+              ctx.lineTo(gx + 14, gy);
               ctx.stroke();
             }
           } else if (v.id === "focus") {
-            // Converging magenta-gold mana orbs + 4-point star flare on wizard
-            if (p < 0.65) {
-              const t = p / 0.65;
-              const r = 52 * (1 - t);
+            if (p < 0.60) {
+              const t = p / 0.60;
+              const r = 84 * (1 - t);
+              ctx.strokeStyle = `rgba(232, 121, 249, ${0.6 * t})`;
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.arc(px, py - 4, r, 0, Math.PI * 2);
+              ctx.stroke();
               for (let k = 0; k < 8; k++) {
-                const a = (k * Math.PI) / 4 + t * 2.4;
+                const a = (k * Math.PI) / 4 + t * 2.6;
                 ctx.fillStyle = k % 2 === 0 ? "#e879f9" : "#fde047";
                 ctx.beginPath();
-                ctx.arc(px + Math.cos(a) * r, py - 4 + Math.sin(a) * r, 4, 0, Math.PI * 2);
+                ctx.arc(px + Math.cos(a) * r, py - 4 + Math.sin(a) * r, 7, 0, Math.PI * 2);
                 ctx.fill();
               }
             } else {
-              const ep = (p - 0.65) / 0.35;
-              const len = 34 * (1 - ep * 0.4);
-              ctx.strokeStyle = `rgba(245, 208, 254, ${1 - ep})`;
-              ctx.lineWidth = 3;
+              const ep = (p - 0.60) / 0.40;
+              const len = 64 * (1 - ep * 0.35);
+              ctx.strokeStyle = `rgba(250, 232, 255, ${1 - ep})`;
+              ctx.lineWidth = 5.5;
               ctx.beginPath();
               ctx.moveTo(px - len, py - 4); ctx.lineTo(px + len, py - 4);
               ctx.moveTo(px, py - 4 - len); ctx.lineTo(px, py - 4 + len);
               ctx.stroke();
+              ctx.strokeStyle = `rgba(232, 121, 249, ${1 - ep})`;
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.arc(px, py - 4, 20 + ep * 54, 0, Math.PI * 2);
+              ctx.stroke();
             }
           } else if (v.id === "quake") {
-            // Ground fissure racing along floor -> jagged rock pillars erupting under enemy
-            const floorY = h * 0.78;
-            if (p < 0.5) {
-              const t = p / 0.5;
+            const floorY = h * 0.80;
+            if (p < 0.46) {
+              const t = p / 0.46;
               const curX = px + (ex - px) * t;
-              ctx.strokeStyle = "#f59e0b";
-              ctx.lineWidth = 3.5;
+              ctx.strokeStyle = "#fbbf24";
+              ctx.lineWidth = 6;
               ctx.beginPath();
               ctx.moveTo(px, floorY);
-              for (let s = 1; s <= 6; s++) {
-                const sx = px + (curX - px) * (s / 6);
-                const sy = floorY + (s % 2 === 0 ? -5 : 4);
+              for (let s = 1; s <= 7; s++) {
+                const sx = px + (curX - px) * (s / 7);
+                const sy = floorY + (s % 2 === 0 ? -9 : 7);
                 ctx.lineTo(sx, sy);
               }
               ctx.stroke();
             } else {
-              const ep = (p - 0.5) / 0.5;
+              const ep = (p - 0.46) / 0.54;
               const rise = Math.sin(ep * Math.PI);
               for (let k = -1; k <= 1; k++) {
-                const rx = ex + k * 20;
-                const rh = (k === 0 ? 64 : 44) * rise;
-                ctx.fillStyle = `rgba(180, 83, 9, ${0.9 * fadeOut + 0.1})`;
-                ctx.strokeStyle = `rgba(251, 191, 36, ${0.85 * fadeOut + 0.1})`;
-                ctx.lineWidth = 2;
+                const rx = ex + k * 28;
+                const rh = (k === 0 ? 105 : 74) * rise;
+                ctx.fillStyle = `rgba(180, 83, 9, ${0.95 * fadeOut + 0.05})`;
+                ctx.strokeStyle = `rgba(253, 224, 71, ${0.95 * fadeOut + 0.05})`;
+                ctx.lineWidth = 3.2;
                 ctx.beginPath();
-                ctx.moveTo(rx - 10, floorY);
+                ctx.moveTo(rx - 17, floorY);
                 ctx.lineTo(rx, floorY - rh);
-                ctx.lineTo(rx + 10, floorY);
+                ctx.lineTo(rx + 17, floorY);
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
               }
             }
           } else if (v.id === "meteor") {
-            // Massive diagonal blazing meteor + colossal double shockwave
-            if (p < 0.55) {
-              const t = p / 0.55;
-              const startX = Math.max(w * 0.45, ex - 120);
-              const startY = -28;
+            if (p < 0.52) {
+              const t = p / 0.52;
+              const startX = Math.max(w * 0.40, ex - 150);
+              const startY = -36;
               const mx = startX + (ex - startX) * t;
               const my = startY + (ey - startY) * t;
-              // Fiery wake
-              ctx.strokeStyle = "rgba(249, 115, 22, 0.55)";
-              ctx.lineWidth = 22;
+              ctx.strokeStyle = "rgba(249, 115, 22, 0.68)";
+              ctx.lineWidth = 36;
               ctx.lineCap = "round";
               ctx.beginPath();
-              ctx.moveTo(mx - (ex - startX) * 0.25, my - (ey - startY) * 0.25);
+              ctx.moveTo(mx - (ex - startX) * 0.28, my - (ey - startY) * 0.28);
               ctx.lineTo(mx, my);
               ctx.stroke();
-              // Meteor core
-              const mg = ctx.createRadialGradient(mx, my, 4, mx, my, 24);
+              const mg = ctx.createRadialGradient(mx, my, 6, mx, my, 36);
               mg.addColorStop(0, "#fef9c3");
               mg.addColorStop(0.55, "#ea580c");
               mg.addColorStop(1, "#7f1d1d");
               ctx.fillStyle = mg;
               ctx.beginPath();
-              ctx.arc(mx, my, 22, 0, Math.PI * 2);
+              ctx.arc(mx, my, 34, 0, Math.PI * 2);
               ctx.fill();
             } else {
-              const ep = (p - 0.55) / 0.45;
+              const ep = (p - 0.52) / 0.48;
               const alpha = 1 - ep;
-              ctx.fillStyle = `rgba(251, 146, 60, ${0.28 * alpha})`;
+              ctx.fillStyle = `rgba(251, 146, 60, ${0.36 * alpha})`;
               ctx.fillRect(0, 0, w, h);
               ctx.strokeStyle = `rgba(254, 240, 138, ${alpha})`;
-              ctx.lineWidth = 5 * alpha + 1;
+              ctx.lineWidth = 8 * alpha + 1.5;
               ctx.beginPath();
-              ctx.arc(ex, ey, 20 + ep * 74, 0, Math.PI * 2);
+              ctx.arc(ex, ey, 30 + ep * 112, 0, Math.PI * 2);
               ctx.stroke();
               ctx.strokeStyle = `rgba(239, 68, 68, ${alpha})`;
-              ctx.lineWidth = 3;
+              ctx.lineWidth = 5;
               ctx.beginPath();
-              ctx.arc(ex, ey, 10 + ep * 48, 0, Math.PI * 2);
+              ctx.arc(ex, ey, 16 + ep * 76, 0, Math.PI * 2);
               ctx.stroke();
             }
+          } else if (v.id === "enemy_hit") {
+            const alpha = 1 - p;
+            ctx.fillStyle = `rgba(244, 63, 94, ${0.22 * alpha})`;
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = `rgba(254, 205, 211, ${alpha})`;
+            ctx.lineWidth = 8 * alpha + 2;
+            ctx.lineCap = "round";
+            const sLen = 48 + p * 24;
+            ctx.beginPath();
+            ctx.moveTo(px - sLen, py - sLen * 0.7); ctx.lineTo(px + sLen, py + sLen * 0.7);
+            ctx.moveTo(px + sLen * 0.8, py - sLen * 0.8); ctx.lineTo(px - sLen * 0.8, py + sLen * 0.8);
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(244, 63, 94, ${alpha})`;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(px, py, 20 + p * 68, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (v.id === "enemy_curse") {
+            const alpha = Math.sin(p * Math.PI);
+            const cg = ctx.createRadialGradient(px, py, 6, px, py, 68 + p * 20);
+            cg.addColorStop(0, `rgba(168, 85, 247, ${0.55 * alpha})`);
+            cg.addColorStop(1, "rgba(88, 28, 135, 0)");
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(px, py, 68 + p * 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = `rgba(216, 180, 254, ${alpha})`;
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.arc(px, py, 24 + p * 54, 0, Math.PI * 2);
+            ctx.stroke();
+            for (let k = 0; k < 3; k++) {
+              const cyv = py - 58 + ((p + k * 0.28) % 1) * 96;
+              ctx.strokeStyle = `rgba(232, 121, 249, ${alpha})`;
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.moveTo(px - 28, cyv - 10);
+              ctx.lineTo(px, cyv + 12);
+              ctx.lineTo(px + 28, cyv - 10);
+              ctx.stroke();
+            }
+          } else if (v.id === "enemy_buff_atk") {
+            const alpha = Math.sin(p * Math.PI);
+            const pg = ctx.createLinearGradient(ex, ey + 34, ex, ey - 125);
+            pg.addColorStop(0, `rgba(239, 68, 68, ${0.65 * alpha})`);
+            pg.addColorStop(0.6, `rgba(249, 115, 22, ${0.38 * alpha})`);
+            pg.addColorStop(1, "rgba(251, 191, 36, 0)");
+            ctx.fillStyle = pg;
+            ctx.fillRect(ex - 48, ey - 125, 96, 159);
+            ctx.strokeStyle = `rgba(251, 146, 60, ${1 - p})`;
+            ctx.lineWidth = 5.5;
+            ctx.beginPath();
+            ctx.ellipse(ex, ey + 24, 24 + p * 68, 10 + p * 14, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            for (let k = 0; k < 4; k++) {
+              const cyv = ey + 24 - ((p + k * 0.22) % 1) * 105;
+              ctx.strokeStyle = k % 2 === 0 ? `rgba(254, 202, 202, ${alpha})` : `rgba(249, 115, 22, ${alpha})`;
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.moveTo(ex - 32, cyv + 12);
+              ctx.lineTo(ex, cyv - 10);
+              ctx.lineTo(ex + 32, cyv + 12);
+              ctx.stroke();
+            }
+          } else if (v.id === "enemy_buff_shield") {
+            const alpha = Math.sin(p * Math.PI);
+            const r = 38 + p * 44;
+            ctx.fillStyle = `rgba(56, 189, 248, ${0.36 * alpha})`;
+            ctx.strokeStyle = `rgba(186, 230, 253, ${alpha})`;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            for (let s = 0; s < 6; s++) {
+              const a = (s * Math.PI) / 3 - p * 1.1;
+              const hx = ex + Math.cos(a) * r;
+              const hy = ey - 4 + Math.sin(a) * r;
+              if (s === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.8 * alpha})`;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(ex, ey - 4, r * 1.18, 0, Math.PI * 2);
+            ctx.stroke();
           }
         }
         ctx.restore();
@@ -9356,13 +9490,13 @@
         if (!battle) return;
         for (let i = 0; i < count; i++) {
           const ang = Math.random() * Math.PI * 2;
-          const spd = 40 + Math.random() * 110;
+          const spd = 55 + Math.random() * 145;
           battle.particles.push({
             nx, ny,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd,
             color,
-            size: 2.5 + Math.random() * 3.5,
+            size: 4.0 + Math.random() * 5.0,
             life: 0.45 + Math.random() * 0.25,
             maxLife: 0.7
           });
@@ -10836,20 +10970,20 @@
         }
         ctx.globalAlpha = 1;
 
-        // Large on-stage buff/debuff badges directly above player & enemy for instant legibility
+        // Clean on-stage buff/debuff badges pinned to outer edges (never overlapping central magic circle)
         const drawStageStatusStack = (x, yStart, items) => {
           if (!items.length) return;
-          const fSize = Math.max(12, Math.min(16, Math.round(h * 0.068)));
+          const fSize = Math.max(11, Math.min(13.5, Math.round(h * 0.056)));
           ctx.font = `900 ${fSize}px system-ui, sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           items.forEach((it, idx) => {
-            const yy = yStart - idx * (fSize + 9);
-            const tw = ctx.measureText(it.text).width + 16;
-            const th = fSize + 7;
+            const yy = yStart + idx * (fSize + 7);
+            const tw = ctx.measureText(it.text).width + 12;
+            const th = fSize + 5;
             ctx.fillStyle = it.bg;
             ctx.strokeStyle = it.bd;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.roundRect(x - tw / 2, yy - th / 2, tw, th, 999);
             ctx.fill();
@@ -10859,19 +10993,19 @@
           });
         };
         const pStageBadges = [];
-        if (battle.buffMeasures > 0) pStageBadges.push({ text: `⚡ATK ${(battle.buffMult || 1.5).toFixed(2)}x (${battle.buffMeasures})`, bg: "rgba(120,53,15,0.92)", bd: "#fbbf24", fg: "#fef08a" });
-        if (battle.focusMeasures > 0) pStageBadges.push({ text: `🎯会心 ${(battle.focusMult || 1.4).toFixed(2)}x (${battle.focusMeasures})`, bg: "rgba(88,28,135,0.92)", bd: "#e879f9", fg: "#fae8ff" });
-        if (battle.barrierMeasures > 0) pStageBadges.push({ text: `🛡️結界 -${Math.round((battle.barrierReduce || 0.5)*100)}% (${battle.barrierMeasures})`, bg: "rgba(12,74,110,0.92)", bd: "#38bdf8", fg: "#e0f2fe" });
-        if (battle.playerWeakMeasures > 0) pStageBadges.push({ text: `⬇️弱体 -25% (${battle.playerWeakMeasures})`, bg: "rgba(76,29,149,0.94)", bd: "#c084fc", fg: "#f3e8ff" });
-        drawStageStatusStack(w * 0.21, h * 0.24, pStageBadges);
+        if (battle.buffMeasures > 0) pStageBadges.push({ text: `⚡ATK ${(battle.buffMult || 1.5).toFixed(2)}x (${battle.buffMeasures})`, bg: "rgba(120,53,15,0.90)", bd: "#fbbf24", fg: "#fef08a" });
+        if (battle.focusMeasures > 0) pStageBadges.push({ text: `🎯会心 ${(battle.focusMult || 1.4).toFixed(2)}x (${battle.focusMeasures})`, bg: "rgba(88,28,135,0.90)", bd: "#e879f9", fg: "#fae8ff" });
+        if (battle.barrierMeasures > 0) pStageBadges.push({ text: `🛡️結界 -${Math.round((battle.barrierReduce || 0.5)*100)}% (${battle.barrierMeasures})`, bg: "rgba(12,74,110,0.90)", bd: "#38bdf8", fg: "#e0f2fe" });
+        if (battle.playerWeakMeasures > 0) pStageBadges.push({ text: `⬇️弱体 -25% (${battle.playerWeakMeasures})`, bg: "rgba(76,29,149,0.92)", bd: "#c084fc", fg: "#f3e8ff" });
+        drawStageStatusStack(w * 0.15, h * 0.11, pStageBadges);
 
         const eStageBadges = [];
-        if (battle.enemyStunMeasures > 0) eStageBadges.push({ text: `💫STUN (${battle.enemyStunMeasures})`, bg: "rgba(113,63,18,0.94)", bd: "#fde047", fg: "#fef9c3" });
-        if (battle.enemyAtkUpMeasures > 0) eStageBadges.push({ text: `🔥ATK +35% (${battle.enemyAtkUpMeasures})`, bg: "rgba(154,52,18,0.94)", bd: "#fb923c", fg: "#ffedd5" });
-        if (battle.enemyShieldMeasures > 0) eStageBadges.push({ text: `🛡️障壁 -30% (${battle.enemyShieldMeasures})`, bg: "rgba(12,74,110,0.94)", bd: "#38bdf8", fg: "#e0f2fe" });
-        if (battle.enemyFrostDebuff) eStageBadges.push({ text: `❄️火力 -${Math.round((battle.enemyFrostReduce || 0.35)*100)}%`, bg: "rgba(6,78,59,0.92)", bd: "#34d399", fg: "#d1fae5" });
-        if (battle.enemyQuakeDebuff) eStageBadges.push({ text: `🪨火力 -${Math.round((battle.enemyQuakeReduce || 0.25)*100)}%`, bg: "rgba(6,78,59,0.92)", bd: "#34d399", fg: "#d1fae5" });
-        drawStageStatusStack(w * 0.80, h * 0.24, eStageBadges);
+        if (battle.enemyStunMeasures > 0) eStageBadges.push({ text: `💫STUN (${battle.enemyStunMeasures})`, bg: "rgba(113,63,18,0.92)", bd: "#fde047", fg: "#fef9c3" });
+        if (battle.enemyAtkUpMeasures > 0) eStageBadges.push({ text: `🔥ATK +35% (${battle.enemyAtkUpMeasures})`, bg: "rgba(154,52,18,0.92)", bd: "#fb923c", fg: "#ffedd5" });
+        if (battle.enemyShieldMeasures > 0) eStageBadges.push({ text: `🛡️障壁 -30% (${battle.enemyShieldMeasures})`, bg: "rgba(12,74,110,0.92)", bd: "#38bdf8", fg: "#e0f2fe" });
+        if (battle.enemyFrostDebuff) eStageBadges.push({ text: `❄️火力 -${Math.round((battle.enemyFrostReduce || 0.35)*100)}%`, bg: "rgba(6,78,59,0.90)", bd: "#34d399", fg: "#d1fae5" });
+        if (battle.enemyQuakeDebuff) eStageBadges.push({ text: `🪨火力 -${Math.round((battle.enemyQuakeReduce || 0.25)*100)}%`, bg: "rgba(6,78,59,0.90)", bd: "#34d399", fg: "#d1fae5" });
+        drawStageStatusStack(w * 0.85, h * 0.11, eStageBadges);
 
         for (let i = battle.popups.length - 1; i >= 0; i--) {
           const pop = battle.popups[i];
@@ -10881,12 +11015,19 @@
             continue;
           }
           const progress = 1 - pop.life / pop.maxLife;
-          const popScale = progress < 0.16 ? (0.85 + (progress / 0.16) * 0.45) : (progress < 0.32 ? (1.30 - ((progress - 0.16) / 0.16) * 0.30) : 1.0);
-          const basePx = pop.isBig
-            ? Math.max(24, Math.min(36, Math.round(h * 0.15)))
-            : Math.max(20, Math.min(28, Math.round(h * 0.115)));
-          const px = Math.max(14, Math.min(w - 14, pop.nx * w));
-          const py = Math.max(24, pop.ny * h - progress * 34);
+          const k = pop.kind || "label";
+          const popScale = k === "num"
+            ? (progress < 0.16 ? (0.82 + (progress / 0.16) * 0.48) : (progress < 0.32 ? (1.30 - ((progress - 0.16) / 0.16) * 0.30) : 1.0))
+            : (progress < 0.15 ? (0.9 + (progress / 0.15) * 0.18) : 1.0);
+          let basePx;
+          if (k === "num") basePx = Math.max(26, Math.min(36, Math.round(h * 0.145)));
+          else if (k === "status") basePx = Math.max(13, Math.min(17, Math.round(h * 0.068)));
+          else if (k === "judge") basePx = Math.max(14, Math.min(18, Math.round(h * 0.072)));
+          else basePx = Math.max(11, Math.min(14, Math.round(h * 0.056)));
+
+          const riseDist = k === "num" ? 30 : (k === "judge" ? 16 : 22);
+          const px = Math.max(18, Math.min(w - 18, pop.nx * w));
+          const py = Math.max(16, pop.ny * h - progress * riseDist);
           ctx.save();
           ctx.globalAlpha = Math.min(1, pop.life * 2.8);
           ctx.translate(px, py);
@@ -10895,7 +11036,7 @@
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.lineJoin = "round";
-          ctx.lineWidth = pop.isBig ? 6 : 5;
+          ctx.lineWidth = k === "num" ? 6 : 3.8;
           ctx.strokeStyle = "rgba(7, 10, 22, 0.96)";
           ctx.strokeText(pop.text, 0, 0);
           ctx.fillStyle = pop.color;
