@@ -3242,6 +3242,140 @@
       top: 52px !important;
     }
 
+
+    /* ============================================================
+     * PROMINENT SCORE UI & COMPETITIVE BADGES (v39)
+     * ============================================================ */
+    .title-best-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 4px auto 0;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(249, 115, 22, 0.20));
+      border: 1.5px solid rgba(251, 191, 36, 0.72);
+      color: #fef08a;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.15s;
+    }
+    .title-best-banner:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.42);
+    }
+    .score-pill {
+      padding: 3px 12px !important;
+      border-radius: 999px !important;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(245, 158, 11, 0.22)) !important;
+      border: 1.5px solid #fbbf24 !important;
+      color: #fef08a !important;
+      font-weight: 900 !important;
+      font-size: 0.92rem !important;
+      letter-spacing: 0.02em;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.32);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+    .score-pill .score-best-sub {
+      font-size: 0.68rem;
+      color: #fde68a;
+      opacity: 0.9;
+      margin-left: 5px;
+      font-weight: 700;
+    }
+    .center-hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+    }
+    .battle-score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.26), rgba(249, 115, 22, 0.20));
+      border: 1.5px solid rgba(251, 191, 36, 0.78);
+      color: #fef08a;
+      font-size: 0.74rem;
+      font-weight: 900;
+      line-height: 1.1;
+      white-space: nowrap;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.28);
+    }
+    .br-score-banner {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(249, 115, 22, 0.18), rgba(124, 58, 237, 0.18)) !important;
+      border: 2px solid #fbbf24 !important;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.28), inset 0 0 14px rgba(251, 191, 36, 0.12) !important;
+      border-radius: 14px !important;
+      padding: 10px 14px !important;
+      margin-bottom: 4px !important;
+      text-align: center;
+    }
+    .br-score-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #fde68a;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .br-score-diff-badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.35);
+      border: 1px solid #fb923c;
+      color: #ffedd5;
+      font-size: 0.68rem;
+      font-weight: 900;
+    }
+    .br-score-total {
+      font-size: 1.82rem !important;
+      font-weight: 900 !important;
+      color: #fef08a !important;
+      line-height: 1.15 !important;
+      margin: 2px 0 4px !important;
+      text-shadow: 0 2px 14px rgba(251, 191, 36, 0.65), 0 0 4px rgba(0, 0, 0, 0.9) !important;
+      letter-spacing: 0.02em;
+    }
+    .br-score-held-bar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      color: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .br-score-held-bar .held-num {
+      color: #fde047;
+      font-size: 0.96rem;
+    }
+    .br-score-pace-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f43f5e, #fb923c);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 900;
+    }
+
   </style>
 </head>
 <body>
@@ -3275,6 +3409,7 @@
         <div class="title-clean-head">
           <h1 class="title-h1">BEAT SPELL ROGUE</h1>
           <p class="title-sub">4拍のリズムで魔法を刻むローグライク（横画面専用）</p>
+          <button type="button" class="title-best-banner" id="titleBestBanner">🏆 BEST SCORE: ---</button>
         </div>
 
         <div class="diff-picker" id="diffPicker">
@@ -3351,7 +3486,10 @@
         </div>
 
         <div class="center-hud">
-          <div class="combo-val" id="comboText">0 COMBO</div>
+          <div class="center-hud-top">
+            <div class="combo-val" id="comboText">0 COMBO</div>
+            <div class="battle-score-pill" id="battleScorePill">🏆 0 pt</div>
+          </div>
           <div class="bpm-label" id="bpmText">♪ 草原のビート (112)</div>
         </div>
 
@@ -6567,6 +6705,10 @@
         activeSceneKey = sceneKey;
         nextA.muted = Boolean(audio.muted);
         try {
+          if (document.hidden || (typeof document.hasFocus === "function" && !document.hasFocus())) {
+            window._bgPausedSceneAudio = nextA;
+            return;
+          }
           if (nextA.paused) {
             nextA.currentTime = 0;
             nextA.volume = 0.02;
@@ -6789,7 +6931,23 @@
         el.hubHearts.textContent = "❤️".repeat(run.hearts) + "🖤".repeat(Math.max(0, run.maxHearts - run.hearts));
         if (el.hubGold) el.hubGold.textContent = `💰 ${run.gold}G`;
         const hubScoreEl = document.getElementById("hubScore");
-        if (hubScoreEl) hubScoreEl.textContent = `🏆 ${(run.score || 0).toLocaleString()} pt`;
+        const bestBoard = (typeof loadScoreBoard === "function") ? loadScoreBoard() : [];
+        const topBestScore = bestBoard.length > 0 ? bestBoard[0].score : 0;
+        if (hubScoreEl) {
+          const curSc = run.score || 0;
+          const bestSub = topBestScore > 0 ? `<span class="score-best-sub">BEST ${topBestScore.toLocaleString()}</span>` : "";
+          hubScoreEl.innerHTML = `🏆 ${curSc.toLocaleString()} pt${bestSub}`;
+        }
+        const battleScoreEl = document.getElementById("battleScorePill");
+        if (battleScoreEl) {
+          if (run.isPractice) {
+            battleScoreEl.style.display = "none";
+          } else {
+            battleScoreEl.style.display = "inline-flex";
+            battleScoreEl.textContent = `🏆 ${(run.score || 0).toLocaleString()} pt`;
+          }
+        }
+        if (typeof updateTitleBestBanner === "function") updateTitleBestBanner();
         if (el.hubDiffBadge) {
           const d = getDifficultyDef(run.difficulty);
           el.hubDiffBadge.textContent = `Lv.${d.level} ${d.name}`;
@@ -9067,24 +9225,52 @@
           const accPts = Math.round(acc * 4) + st.justGuard * 120;
           const totalBattlePts = Math.round((baseKillPts + noDmgPts + speedPts + accPts) * diffMult);
 
-          run.score = (run.score || 0) + totalBattlePts;
+          const prevScore = run.score || 0;
+          run.score = prevScore + totalBattlePts;
           run.battlesWon = (run.battlesWon || 0) + 1;
           if (noDmg) run.noDamageBattles = (run.noDamageBattles || 0) + 1;
           if (battle.isElite) run.elitesDefeated = (run.elitesDefeated || 0) + 1;
+          const bScoreLive = document.getElementById("battleScorePill");
+          if (bScoreLive) bScoreLive.textContent = `🏆 ${run.score.toLocaleString()} pt`;
 
           if (bannerEl) {
             bannerEl.style.display = "block";
             const enemyKind = battle.isBoss ? "魔王撃破" : (battle.isElite ? "エリート撃破" : "通常撃破");
+            const prevBestList = loadScoreBoard();
+            const prevBestVal = prevBestList.length > 0 ? prevBestList[0].score : 0;
+            const beatBest = prevBestVal > 0 && run.score > prevBestVal;
             bannerEl.innerHTML = `
-              <div class="br-score-total">🏆 +${totalBattlePts.toLocaleString()} pt <span style="font-size:0.78rem; color:#e2e8f0; font-weight:700;">（累計 ${run.score.toLocaleString()} pt）</span></div>
+              <div class="br-score-head">
+                <span>🏆 獲得ポイント</span>
+                <span class="br-score-diff-badge">難易度倍率 ×${diffMult} (Lv.${diffLv})</span>
+              </div>
+              <div class="br-score-total" id="brScoreEarnedAnim">+${totalBattlePts.toLocaleString()} pt</div>
+              <div class="br-score-held-bar">
+                <span>所持ポイント</span>
+                <span class="held-num" id="brScoreHeldAnim">${run.score.toLocaleString()} pt</span>
+                ${beatBest ? `<span class="br-score-pace-badge">🔥 自己ベスト更新中!</span>` : (prevBestVal > 0 ? `<span style="font-size:0.68rem; color:#cbd5e1;">(BEST ${prevBestVal.toLocaleString()})</span>` : "")}
+              </div>
               <div class="br-score-chips">
                 <span class="br-score-chip">${enemyKind} +${baseKillPts.toLocaleString()}</span>
                 ${noDmg ? `<span class="br-score-chip hi">🛡️ 被弾なし +${noDmgPts.toLocaleString()}</span>` : `<span class="br-score-chip">被弾あり +0</span>`}
                 <span class="br-score-chip hi">⏱️ ${clearSec.toFixed(1)}秒 +${speedPts.toLocaleString()}</span>
                 <span class="br-score-chip">🎵 精度/JG +${accPts.toLocaleString()}</span>
-                <span class="br-score-chip">×${diffMult} (Lv.${diffLv})</span>
               </div>
             `;
+            const earnedEl = document.getElementById("brScoreEarnedAnim");
+            const heldEl = document.getElementById("brScoreHeldAnim");
+            const animStart = performance.now();
+            const animDur = 560;
+            const stepScoreAnim = (nowTs) => {
+              const t = Math.min(1, (nowTs - animStart) / animDur);
+              const ease = 1 - Math.pow(1 - t, 3);
+              const curEarn = Math.round(totalBattlePts * ease);
+              const curHeld = Math.round(prevScore + totalBattlePts * ease);
+              if (earnedEl) earnedEl.textContent = `+${curEarn.toLocaleString()} pt`;
+              if (heldEl) heldEl.textContent = `${curHeld.toLocaleString()} pt`;
+              if (t < 1) requestAnimationFrame(stepScoreAnim);
+            };
+            requestAnimationFrame(stepScoreAnim);
           }
         } else if (bannerEl) {
           bannerEl.style.display = "none";
@@ -9494,6 +9680,15 @@
         });
 
         el.comboText.textContent = `${battle.combo} COMBO`;
+        const bScoreEl = document.getElementById("battleScorePill");
+        if (bScoreEl) {
+          if (run.isPractice) {
+            bScoreEl.style.display = "none";
+          } else {
+            bScoreEl.style.display = "inline-flex";
+            bScoreEl.textContent = `🏆 ${(run.score || 0).toLocaleString()} pt`;
+          }
+        }
         el.bpmText.textContent = `♪ ${battle.track.title} (${battle.bpm})`;
 
         el.enemyName.textContent = (battle.isElite ? "💀 [ELITE] " : "") + battle.enemyDef.name;
@@ -13573,27 +13768,64 @@
       applyLanguage();
 
     
-      // Background / Home-Screen Audio Auto-Suspend & Resume (v34)
-      (function wireBackgroundAudioGuard() {
-        let bgPausedSceneAudio = null;
+      // ============================================================
+      // TITLE BEST-SCORE BANNER (v39)
+      // ============================================================
+      function updateTitleBestBanner() {
+        const b = document.getElementById("titleBestBanner");
+        if (!b) return;
+        const list = (typeof loadScoreBoard === "function") ? loadScoreBoard() : [];
+        const en = settings.lang === "en";
+        if (list.length > 0) {
+          const top = list[0];
+          const clearMark = top.cleared ? (en ? "CLEAR" : "クリア") : `F${top.floor || 1}`;
+          b.textContent = en
+            ? `🏆 BEST SCORE: ${top.score.toLocaleString()} pt (Lv.${top.diff} ${clearMark})`
+            : `🏆 BEST SCORE: ${top.score.toLocaleString()} pt（Lv.${top.diff} ${clearMark}）`;
+        } else {
+          b.textContent = en
+            ? "🏆 HIGH SCORE CHALLENGE - Play to set a record!"
+            : "🏆 スコアアタックに挑戦して記録を残そう！";
+        }
+      }
+      const titleBestBtn = document.getElementById("titleBestBanner");
+      if (titleBestBtn) {
+        titleBestBtn.addEventListener("click", () => {
+          const rkBtn = document.getElementById("btnRanking");
+          if (rkBtn) rkBtn.click();
+        });
+      }
+      updateTitleBestBanner();
+
+      // ============================================================
+      // BULLETPROOF INACTIVE-BROWSER AUDIO AUTO-SUSPEND & RESUME (v39)
+      // ============================================================
+      (function wireStrictBackgroundAudioGuard() {
+        window._bgPausedSceneAudio = null;
+
+        function isAppActive() {
+          if (document.hidden) return false;
+          if (typeof document.hasFocus === "function" && !document.hasFocus()) return false;
+          return true;
+        }
 
         function suspendAllAudio() {
-          // Pause all HTMLAudioElement scene BGMs immediately
           if (activeSceneAudio && !activeSceneAudio.paused) {
-            bgPausedSceneAudio = activeSceneAudio;
+            window._bgPausedSceneAudio = activeSceneAudio;
             try { activeSceneAudio.pause(); } catch (e) {}
           }
           SCENE_AUDIO_POOL.forEach(a => {
             try { if (!a.paused) a.pause(); } catch (e) {}
           });
-          // Suspend Web Audio API (immediately silences battle music, synth, and SE)
+          try { if (typeof syncPreview !== "undefined" && syncPreview.active) stopSyncPreview(); } catch (e) {}
+          try { if (typeof builtinPreview !== "undefined" && builtinPreview.active) stopBuiltinPreview(); } catch (e) {}
           if (audio && audio.ctx && audio.ctx.state === "running") {
             try { audio.ctx.suspend(); } catch (e) {}
           }
         }
 
         function resumeAllAudio() {
-          if (document.hidden) return;
+          if (!isAppActive()) return;
           if (audio && audio.ctx && audio.ctx.state === "suspended") {
             try { audio.ctx.resume(); } catch (e) {}
           }
@@ -13602,16 +13834,16 @@
             (el.settingsModal && el.settingsModal.classList.contains("open")) ||
             (document.getElementById("spellBookModal") && document.getElementById("spellBookModal").classList.contains("open"))
           );
-          if (bgPausedSceneAudio && !inBattle && !inModal && desiredSceneBgm) {
-            const target = bgPausedSceneAudio;
-            bgPausedSceneAudio = null;
+          const target = window._bgPausedSceneAudio || (activeSceneAudio && activeSceneAudio.paused ? activeSceneAudio : null);
+          if (target && !inBattle && !inModal && desiredSceneBgm) {
+            window._bgPausedSceneAudio = null;
             target.muted = Boolean(audio.muted);
             try {
               const p = target.play();
               if (p && p.catch) p.catch(() => {});
             } catch (e) {}
           } else {
-            bgPausedSceneAudio = null;
+            window._bgPausedSceneAudio = null;
           }
         }
 
@@ -13619,12 +13851,464 @@
           if (document.hidden) suspendAllAudio();
           else resumeAllAudio();
         });
+        window.addEventListener("blur", suspendAllAudio);
+        window.addEventListener("focus", resumeAllAudio);
         window.addEventListener("pagehide", suspendAllAudio);
-        window.addEventListener("blur", () => {
-          if (document.hidden) suspendAllAudio();
-        });
         window.addEventListener("pageshow", resumeAllAudio);
+        document.addEventListener("freeze", suspendAllAudio);
+        document.addEventListener("resume", resumeAllAudio);
+        setInterval(() => {
+          if (!isAppActive()) {
+            const scenePlaying = activeSceneAudio && !activeSceneAudio.paused;
+            const ctxRunning = audio && audio.ctx && audio.ctx.state === "running";
+            if (scenePlaying || ctxRunning) suspendAllAudio();
+          }
+        }, 600);
       })();
+
+      // ============================================================
+      // COMPLETE 100% JP <-> EN LOCALIZATION ENGINE (v39)
+      // ============================================================
+      (function wireFullBilingualEngine() {
+        const EXACT_MAP = {
+          // Full Spell, Relic, Enemy, Map, Event & Skip Descriptions
+          "基本の表2拍炎魔法。どの表拍からでも素早く連発できる。": "Basic 2-beat fire spell. Rapid-cast from any on-beat.",
+          "表3拍の回復魔法。HP1以上を維持しよう。": "3-beat healing spell. Keep your HP above 0.",
+          "裏拍を刻む速攻バフ。数小節、火力1.5倍。": "Off-beat tempo buff. Boosts attack 1.5x for several bars.",
+          "1拍半後の裏拍から繋ぐ雷魔法。水・騎士系に特効。": "Off-beat thunder spell. Effective against water & knight foes.",
+          "キャスト始動の裏拍2連氷魔法。敵の次攻撃35%軽減。": "Cast-start double off-beat ice spell. Cuts enemy's next attack by 35%.",
+          "1拍休符を挟む光の大技。スタン中の敵に1.75倍！": "Holy blast with a 1-beat rest. Deals 1.75x to stunned foes!",
+          "裏拍を連続で繋ぐ4打吸収魔法。HPも24回復。": "4-hit off-beat drain combo. Also restores 24 HP.",
+          "表2拍キャスト連打の結界魔法。被ダメ50%減＆HP0でもハートを1回守る。": "2-beat barrier spell. Cuts damage 50% and protects 1 Heart at 0 HP.",
+          "キャスト始動の裏拍速攻風魔法。命中時にコンボが+2伸びる。": "Cast-start off-beat wind spell. Grants +2 bonus combo on hit.",
+          "キャスト始動の集中バフ。数小節、全攻撃が会心1.4倍＆PERFECT扱い。": "Cast-start focus buff. All hits become 1.4x CRIT & PERFECT for several bars.",
+          "1拍休符を挟む重撃の地魔法。敵の次攻撃ダメージも25%軽減。": "Heavy earth strike with a 1-beat rest. Cuts enemy's next attack by 25%.",
+          "5打の裏拍連打で放つ超高火力の炎大魔法。強敵を削る切り札！": "5-hit off-beat ultimate fire spell. Your trump card against bosses!",
+          "HPが0のとき、与えるダメージが1.6倍になる。": "Deal 1.6x damage while at 0 HP.",
+          "ジャストガードの受付幅+35ms＆成功時に35ダメージ反撃。": "Just Guard window +35ms & counter-attack for 35 DMG on success.",
+          "ファイア（炎属性）のダメージが+40%上昇。": "Fire spell damage +40%.",
+          "裏拍・休符魔法（ボルト・フロスト・ゲイル・クエイク・エクソス・ドレイン・メテオ）威力+45%。": "Off-beat & rest spells (Bolt, Frost, Gale, Quake, Exos, Drain, Meteor) +45% power.",
+          "敵から受けるダメージを25%軽減する。": "Reduce all incoming enemy damage by 25%.",
+          "PERFECT時の火力+25%。コンボ5以上で毎小節HP+4。": "PERFECT damage +25%. Recover +4 HP per bar at 5+ combo.",
+          "アタップの倍率1.75倍＆持続+2小節。": "AttUp becomes 1.75x power & lasts +2 extra bars.",
+          "最大HP+30。毎戦闘の開始時にHPを35回復。": "Max HP +30. Restore 35 HP at the start of every battle.",
+          "朝露の音符を載せた爽やかなスライム。基本の3・4拍攻撃。": "A breezy morning slime with basic Beat 3 & 4 attacks.",
+          "小太鼓を叩きながら途切れぬ行進ビートで迫る森の小精霊。": "A forest sprite marching relentlessly with snare drum beats.",
+          "黄金の地平線を駆ける仔幻獣。鋭い裏拍の急降下を仕掛ける。": "A young griffin diving sharply on off-beat rhythms.",
+          "7枚の鋼の桜花弁を操るくノ一。ゆったりした拍に鋭い連撃と裏拍を潜ませる。": "A kunoichi wielding 7 steel petals with sneaky off-beat strikes.",
+          "炎耐性を持つ紅蓮の突進鬼。溶岩の拳で重い連打を叩き込む。": "A fire-resistant crimson ogre unleashing heavy magma combos.",
+          "古代ルーンが光る巨兵。地響きのような4拍目の超重撃を放つ。": "An ancient rune colossus with earth-shaking Beat 4 slams.",
+          "黄金のクラーベで情熱的な裏拍を刻み、バフ消しを交える仮面の踊り手。": "A masked dancer weaving fiery off-beat claves and dispels.",
+          "鍵型の槍と大盾で軽快なクイックステップ連撃を繰り出す城門の番人。": "A gate guardian striking with nimble quickstep spear combos.",
+          "王冠を戴くレトロ魔導ロボ。ハイテンポなドット弾とコンボ攻撃を操る。": "A crowned retro mage-bot firing high-tempo pixel barrages.",
+          "巨大な象牙と黄金装甲で高速突進する白亜の巨獣。一撃が極めて重い。": "A golden-armored ivory colossus charging with crushing blows.",
+          "BPM156の超高速オーケストラ斬撃を操る仮面の指揮者。": "A masked conductor unleashing 156 BPM orchestral slashes.",
+          "巨大な黄金歯車と時計針を操る時空の魔王。HP半分以下で紅蓮覚醒！": "Lord of time & golden gears. Enters Crimson Awakening below 50% HP!",
+          "リズム詠唱とガードの練習用カカシ。": "Practice scarecrow for rhythm casting & guarding.",
+          "通常敵とバトル。勝利でゴールドと魔法Lvアップ獲得。": "Battle a regular enemy for Gold and a Spell Upgrade.",
+          "強化された強敵！撃破で大量ゴールド＋魔法強化＋レリック獲得。": "A fierce Elite! Win big Gold + Spell Upgrade + Relic.",
+          "何が起きるかわからない不思議な出来事。": "A mysterious random encounter.",
+          "未所持の魔法を3択から習得（5枠満タン時はLv引継で入替可）。": "Learn 1 of 3 new spells (replace existing & keep level if full).",
+          "ビルドを強化するパッシブレリックを3択から獲得。": "Choose 1 of 3 passive relics to empower your build.",
+          "ゴールドを使って回復・魔法強化・新魔法・レリックを購入。": "Spend Gold on healing, upgrades, new spells, and relics.",
+          "最終決戦！魔王アルカディアを打ち倒せ。": "Final Battle! Defeat the Demon Lord!",
+          "傷ついた体とリズムの乱れを完全に癒やす。": "Fully restore your wounded body and steady your rhythm.",
+          "器を広げ、これからの激戦に備える。": "Expand your vessel for the battles ahead.",
+          "40Gの奉納で手持ちの魔法から1つ選んでレベルアップ。": "Offer 40G to level up 1 of your spells.",
+          "どの魔法が強化されるかは運次第。": "Leave it to fate which spell gets upgraded.",
+          "めぼしい楽譜を換金して先へ急ぐ。": "Cash in rare sheet music and move on.",
+          "体力を削る代わりに強力なレリックを1つ選ぶ。": "Sacrifice HP to claim a powerful relic.",
+          "危険は冒さず、落ちているゴールドだけ回収する。": "Play it safe and grab the loose Gold.",
+          "50G払って未所持の魔法を3択から習得する。": "Pay 50G to learn 1 of 3 new spells.",
+          "心地よい演奏で体力を大きく回復する。": "Enjoy a soothing melody to recover lots of HP.",
+          "ハイリスク・ハイリターンの賭けに出る。": "Take a high-risk, high-reward gamble.",
+          "無理をせず体力を整えて先へ進む。": "Rest safely and continue onward.",
+          "HPを45回復する。": "Restore 45 HP.",
+          "所持している魔法から1つ選んでLv+1する。": "Choose 1 owned spell for Lv +1.",
+          "買い物を終えてダンジョンマップに戻る。": "Finish shopping and return to the map.",
+          "魔法を強化せずに次へ進む（全魔法Lv.1クリアで大型クリアボーナス！）": "Skip upgrading (clear with all Lv.1 spells for a huge Challenge Bonus!)",
+          "新しい魔法を習得せずに進む（初期魔法のみクリアで大型クリアボーナス！）": "Skip learning (clear with starter spells only for a huge Challenge Bonus!)",
+          "レリックを取らずに進む（レリック未取得クリアで大型クリアボーナス！）": "Skip relic (clear with 0 relics for a huge Challenge Bonus!)",
+          "アダージョ": "Adagio",
+          "モデラート": "Moderato",
+          "アレグロ": "Allegro",
+          "ヴィヴァーチェ": "Vivace",
+          "プレスト": "Presto",
+          "ファイア": "Fire",
+          "ヒール": "Heal",
+          "アタップ": "AttUp",
+          "ボルト": "Bolt",
+          "フロスト": "Frost",
+          "エクソス": "Exos",
+          "ドレイン": "Drain",
+          "バリア": "Barrier",
+          "ゲイル": "Gale",
+          "フォーカス": "Focus",
+          "クエイク": "Quake",
+          "メテオ": "Meteor",
+          "背水の指輪": "Ring of Resolve",
+          "鉄壁の羽根": "Iron Feather",
+          "紅蓮のペンダント": "Crimson Pendant",
+          "雷鳴のブローチ": "Thunder Brooch",
+          "守護の護符": "Guardian Charm",
+          "メトロノームの心": "Metronome Heart",
+          "魔力増幅器": "Mana Amplifier",
+          "戦士の秘薬": "Warrior's Elixir",
+          "ビートスライム": "Beat Slime",
+          "マーチング・スプラウト": "Marching Sprout",
+          "ホライズン・グリフォン": "Horizon Griffin",
+          "鋼花のくノ一・ナナハ": "Steel Kunoichi Nanaha",
+          "ブレイズ・オーガ": "Blaze Ogre",
+          "タイタン・ゴーレム": "Titan Golem",
+          "サンセット・マタドール": "Sunset Matador",
+          "ゲートキーパー・ナイト": "Gatekeeper Knight",
+          "アーケード・キング": "Arcade King",
+          "アイボリー・マンモス": "Ivory Mammoth",
+          "アペックス・ファントム": "Apex Phantom",
+          "魔王クロノ・ロード": "Chrono Lord",
+          "魔王アルカディア": "Demon Lord Arcadia",
+          "道場カカシ（練習）": "Dojo Scarecrow (Practice)",
+          "魔法使い": "Wizard",
+          "ステップ": "STEP",
+          "キャスト": "CAST",
+          "🛡️ガード": "🛡️GUARD",
+          "ガード": "GUARD",
+          "待機中": "Ready",
+          "練習中": "Practice",
+          "攻撃OFF": "Attack OFF",
+          "次攻撃": "Next",
+          "戻る": "Quit",
+          "閉じる": "Close",
+          "閉じる ✕": "Close ✕",
+          "タイトルへ": "Title",
+          "もう一度遊ぶ": "Play Again",
+          "⚔️ もう一度遊ぶ": "⚔️ Play Again",
+          "🏠 タイトルへ": "🏠 Title",
+          "📋 スコアをコピー": "📋 Copy Score",
+          "🏆 ランキング": "🏆 Ranking",
+          "🎵 曲・設定": "🎵 Music & Settings",
+          "⚔️ 冒険を始める": "⚔️ Start Adventure",
+          "🎓 チュートリアル": "🎓 Tutorial",
+          "🎵 道場練習": "🎵 Dojo Practice",
+          "📖 操作説明": "📖 How to Play",
+          "📖 所持魔法・練習": "📖 Spells & Practice",
+          "このマスへ進む ➔": "Enter Node ➔",
+          "報酬画面へ進む ➔": "Continue to Rewards ➔",
+          "最終リザルトを見る ➔": "View Final Result ➔",
+          "次のルートを選択": "Choose Your Next Route",
+          "進みたいマスを選んでください": "Select a glowing node on the map",
+          "光っているマスをタップして選択": "Tap a glowing node to preview",
+          "敵の弱点・専用BGMやイベントを確認してから進めます": "Check enemy weakness, BGM, and event details before entering",
+          "🏆 獲得ポイント": "🏆 BATTLE SCORE",
+          "所持ポイント": "TOTAL SCORE",
+          "🔥 自己ベスト更新中!": "🔥 NEW BEST PACE!",
+          "リズム精度": "ACCURACY",
+          "詠唱 / 小節": "CASTS / BARS",
+          "被弾あり +0": "Took Hit +0",
+          "🏆 記録をクリア": "🗑️ Clear Records",
+          "まだスコア記録がありません。冒険をクリアしてハイスコアを残しましょう！": "No records yet. Complete a run to post your high score!",
+          "ダンジョンクリアで難易度に応じたボーナス（魔法未取得・LvUP未取得・レリック未取得など）を獲得できます！": "Clear the dungeon to earn difficulty-scaled challenge bonuses (No New Spells, No Upgrades, No Relics, etc.)!",
+          "見事なビートとビルドで魔王アルカディアを撃破した！": "You conquered the dungeon with flawless rhythm and buildcraft!",
+          "次はジャストガードやレリックの組み合わせを変えて再挑戦しよう。": "Try mastering Just Guard and experimenting with new relic synergies!",
+          "ついに最終決戦を制した！": "You triumphed in the final battle!",
+          "⏭️ 見送って進む（縛りボーナス維持）": "⏭️ Skip & Continue (Keep Challenge Bonus)",
+          "▶ 同期テスト再生": "▶ Sync Test Play",
+          "⏹ テスト停止": "⏹ Stop Test",
+          "▶ 内蔵曲を試聴": "▶ Preview Built-in",
+          "⏹ 試聴停止": "⏹ Stop Preview",
+          "内蔵8曲を試聴できます": "Preview all 8 built-in tracks",
+          "敵の曲割当をリセット": "Reset Enemy BGM",
+          "シーンBGMをリセット": "Reset Scene BGM",
+          "スコアをクリップボードにコピーしました！": "Score copied to clipboard!",
+          "スコア記録を初期化しました": "Leaderboard cleared",
+          "クリアボーナス内訳": "Clear Bonus Breakdown",
+          "ランキング (TOP 5)": "Leaderboard (TOP 5)",
+          "ハイスコアランキング (TOP 10)": "High Score Leaderboard (TOP 10)"
+        };
+
+        const PHRASE_REPLACEMENTS = [
+          [/^次小節:\s*(.+)$/, (_, s) => `Next: ${translateStringToEn(s)}`],
+          [/^(.+?)\s*を倒した！$/, (_, s) => `Defeated ${translateStringToEn(s)}!`],
+          [/^(.+?)\s*を撃破！$/, (_, s) => `Defeated ${translateStringToEn(s)}!`],
+          [/^FLOOR\s*(\d+)\s*で力尽きた…$/, (_, n) => `Fell on Floor ${n}...`],
+          [/^FLOOR\s*(\d+)\s*クリア！獲得ゴールド：💰\+(\d+)G(.*)$/, (_, f, g, rest) =>
+            `Floor ${f} Clear! Gold: +${g}G${rest.includes("エリート") ? " (Elite: Upgrade + Relic)" : ""}`],
+          [/⚠️\s*敵攻撃\s*あと(\d+)拍/g, "⚠️ Attack in $1!"],
+          [/🔥\s*次でガード!\s*\((\d+)拍(裏)?\)/g, (_, b, off) => `🔥 GUARD NEXT! (Beat ${b}${off ? "&" : ""})`],
+          [/難易度倍率\s*×([0-9.]+)\s*\(Lv\.(\d+)\)/g, "Diff ×$1 (Lv.$2)"],
+          [/ダンジョンクリア基本/g, "Dungeon Clear Base"],
+          [/魔法未取得クリア/g, "No New Spells Clear"],
+          [/レベルアップ未取得クリア/g, "No Spell Upgrades Clear"],
+          [/レリック未取得クリア/g, "No Relics Clear"],
+          [/ハート満タン残存/g, "Full Hearts Remaining"],
+          [/全戦ノーダメージ制覇/g, "All Battles No-Damage"],
+          [/完全縛り制覇ボーナス/g, "Ultimate Challenge Clear"],
+          [/完全縛り制覇/g, "Ultimate Challenge"],
+          [/戦闘ポイント：/g, "Battle Score: "],
+          [/クリアボーナス：/g, "Clear Bonus: "],
+          [/魔王撃破/g, "Boss Kill"],
+          [/エリート撃破/g, "Elite Kill"],
+          [/通常撃破/g, "Enemy Kill"],
+          [/被弾なし/g, "No Damage"],
+          [/精度\/JG/g, "Acc/JG"],
+          [/(\d+(?:\.\d+)?)秒/g, "$1s"],
+          [/(\d+)小節/g, "$1 bar"],
+          [/(\d+)回/g, "$1x"],
+          [/⬇️魔力弱体-25%/g, "⬇️WEAK -25%"],
+          [/⬇️弱体/g, "⬇️WEAK"],
+          [/🎯会心/g, "🎯CRIT "],
+          [/🛡️結界/g, "🛡️SHIELD"],
+          [/🔥敵ATK/g, "🔥ENEMY ATK"],
+          [/🛡️障壁/g, "🛡️ARMOR"],
+          [/❄️攻撃-/g, "❄️ATK-"],
+          [/🪨攻撃-/g, "🪨ATK-"],
+          [/3拍 かかし攻撃/g, "Beat 3 Attack"],
+          [/完全ガード!/g, "JUST GUARD!"],
+          [/ガード!/g, "GUARD!"],
+          [/弱点!/g, "WEAK!"],
+          [/会心!/g, "CRIT!"],
+          [/回復/g, "HEAL"],
+          [/魔力弱体/g, "WEAKENED"],
+          [/敵攻撃力UP/g, "ENEMY ATK UP"],
+          [/敵障壁/g, "ENEMY SHIELD"],
+          [/魔法を強化しよう/g, "Upgrade a Spell"],
+          [/強化したい魔法を1つ選択（縛りボーナスを狙う場合は見送り可）/g, "Choose 1 spell to upgrade (or skip for Challenge Bonus)"],
+          [/魔法陣で新たな魔法を習得/g, "Learn a New Spell"],
+          [/習得したい魔法を選択（縛りボーナスを狙う場合は見送り可）/g, "Choose a new spell (or skip for Challenge Bonus)"],
+          [/宝箱からレリックを獲得/g, "Open Relic Chest"],
+          [/獲得するレリックを選択（縛りボーナスを狙う場合は見送り可）/g, "Choose a relic (or skip for Challenge Bonus)"],
+          [/魔法ショップ/g, "Magic Shop"],
+          [/ゴールドを使って強化やレリックを購入できます/g, "Spend Gold on spells, upgrades, and relics"],
+          [/休憩所（キャンプ）/g, "Rest Camp"],
+          [/HPを回復するか、魔法を1つ強化できます/g, "Restore HP/Hearts or upgrade a spell"],
+          [/HP全回復/g, "Full HP Heal"],
+          [/ハート\+1回復/g, "Restore +1 Heart"],
+          [/ランダム強化/g, "Random Upgrade"],
+          [/次のフロアへ進む/g, "Continue to Next Floor"],
+          [/ショップを出る/g, "Leave Shop"],
+          [/見送って進む/g, "Skip & Continue"],
+          [/縛りボーナス維持/g, "Keep Challenge Bonus"],
+          [/所持ゴールド不足/g, "Not enough Gold"],
+          [/購入する/g, "Buy"],
+          [/購入済/g, "Sold"],
+          [/エリート戦闘/g, "Elite Battle"],
+          [/ボス戦/g, "Boss Battle"],
+          [/通常戦闘/g, "Battle"],
+          [/魔法強化/g, "Spell Upgrade"],
+          [/魔法陣/g, "Spell Shrine"],
+          [/宝箱/g, "Relic Chest"],
+          [/ショップ/g, "Shop"],
+          [/休憩所/g, "Camp"],
+          [/弱点：/g, "Weak: "],
+          [/弱点:/g, "Weak:"],
+          [/専用BGM：/g, "BGM: "],
+          [/曲の読込・BPM調整/g, "Music & BPM"],
+          [/敵・シーン曲割当/g, "Enemy & Scene BGM"],
+          [/判定・書出/g, "SE, Timing & Export"],
+          [/タイトルBGM/g, "Title BGM"],
+          [/マップ・探索BGM/g, "Map / Hub BGM"],
+          [/戦闘勝利BGM/g, "Victory BGM"],
+          [/敗北・ゲームオーバーBGM/g, "Defeat BGM"],
+          [/完全クリアBGM/g, "Clear BGM"],
+          [/デフォルト自動/g, "Auto Default"],
+          [/無音/g, "Mute"],
+          [/標準/g, "Standard"],
+          [/初心者向け/g, "Beginner"],
+          [/上級者向け/g, "Advanced"],
+          [/超上級/g, "Expert"],
+          [/最難関/g, "Master"],
+          [/敵HP/g, "Enemy HP"],
+          [/敵攻撃/g, "Enemy ATK"],
+          [/敵頻度/g, "Atk Rate"],
+          [/スコア倍率/g, "Score Mult"],
+          [/判定幅/g, "Timing"],
+          [/広い/g, "Wide"],
+          [/普通/g, "Normal"],
+          [/やや狭い/g, "Tight"],
+          [/狭い/g, "Strict"],
+          [/極狭/g, "Razor"],
+          [/魔法使い/g, "Wizard"],
+          [/ビートスライム/g, "Beat Slime"],
+          [/マーチング・スプラウト/g, "Marching Sprout"],
+          [/ホライズン・グリフォン/g, "Horizon Griffin"],
+          [/鋼花のくノ一・ナナハ/g, "Steel Kunoichi Nanaha"],
+          [/ブレイズ・オーガ/g, "Blaze Ogre"],
+          [/タイタン・ゴーレム/g, "Titan Golem"],
+          [/サンセット・マタドール/g, "Sunset Matador"],
+          [/ゲートキーパー・ナイト/g, "Gatekeeper Knight"],
+          [/アーケード・キング/g, "Arcade King"],
+          [/アイボリー・マンモス/g, "Ivory Mammoth"],
+          [/アペックス・ファントム/g, "Apex Phantom"],
+          [/魔王クロノ・ロード/g, "Chrono Lord"],
+          [/道場カカシ（練習）/g, "Dojo Scarecrow"],
+          [/アダージョ/g, "Adagio"],
+          [/モデラート/g, "Moderato"],
+          [/アレグロ/g, "Allegro"],
+          [/ヴィヴァーチェ/g, "Vivace"],
+          [/プレスト/g, "Presto"],
+          [/ファイア/g, "Fire"],
+          [/ヒール/g, "Heal"],
+          [/アタップ/g, "AttUp"],
+          [/ボルト/g, "Bolt"],
+          [/フロスト/g, "Frost"],
+          [/エクソス/g, "Exos"],
+          [/ドレイン/g, "Drain"],
+          [/バリア/g, "Barrier"],
+          [/ゲイル/g, "Gale"],
+          [/フォーカス/g, "Focus"],
+          [/クエイク/g, "Quake"],
+          [/メテオ/g, "Meteor"],
+          [/背水の指輪/g, "Ring of Resolve"],
+          [/鉄壁の羽根/g, "Iron Feather"],
+          [/紅蓮のペンダント/g, "Crimson Pendant"],
+          [/雷鳴のブローチ/g, "Thunder Brooch"],
+          [/守護の護符/g, "Guardian Charm"],
+          [/メトロノームの心/g, "Metronome Heart"],
+          [/魔力増幅器/g, "Mana Amplifier"],
+          [/戦士の秘薬/g, "Warrior's Elixir"],
+          [/草原のビート/g, "Meadow Beat"],
+          [/炎属性/g, "Fire"],
+          [/雷属性/g, "Thunder"],
+          [/氷属性/g, "Ice"],
+          [/風属性/g, "Wind"],
+          [/土属性/g, "Earth"],
+          [/聖属性/g, "Holy"],
+          [/攻撃力/g, "ATK"],
+          [/ダメージ/g, "DMG"],
+          [/軽減/g, "Reduce"],
+          [/スタン/g, "STUN"],
+          [/威力/g, "Power"],
+          [/効果/g, "Effect"],
+          [/解説/g, "Info"],
+          [/所持魔法/g, "Owned Spells"],
+          [/練習パッド/g, "Practice Pad"],
+          [/お手本/g, "Demo"],
+          [/停止/g, "Stop"],
+          [/再生中/g, "Playing"],
+          [/待機/g, "Ready"],
+          [/曲を追加/g, "Add Tracks"],
+          [/書き出し/g, "Export"],
+          [/読み込み/g, "Import"],
+          [/保存/g, "Save"],
+          [/削除/g, "Delete"],
+          [/リセット/g, "Reset"],
+          [/設定/g, "Settings"],
+          [/音量/g, "Volume"],
+          [/判定タイミング調整/g, "Timing Offset"],
+          [/リズムガイド/g, "Rhythm Guide"],
+          [/自動/g, "Auto"],
+          [/手動/g, "Manual"],
+          [/クリア/g, "Clear"],
+          [/敗北/g, "Defeat"]
+        ];
+
+        function translateStringToEn(str) {
+          if (!str || typeof str !== "string") return str;
+          const trimmed = str.trim();
+          if (!trimmed) return str;
+          if (EXACT_MAP[trimmed]) {
+            return str.replace(trimmed, EXACT_MAP[trimmed]);
+          }
+          if (!/[\u3040-\u30FF\u4E00-\u9FFF]/.test(str)) return str;
+          let out = str;
+          for (let i = 0; i < PHRASE_REPLACEMENTS.length; i++) {
+            const [re, rep] = PHRASE_REPLACEMENTS[i];
+            out = out.replace(re, rep);
+          }
+          return out;
+        }
+        window._trEn = translateStringToEn;
+
+        if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype._bsrI18nPatched) {
+          const origFill = CanvasRenderingContext2D.prototype.fillText;
+          const origStroke = CanvasRenderingContext2D.prototype.strokeText;
+          const origMeasure = CanvasRenderingContext2D.prototype.measureText;
+          CanvasRenderingContext2D.prototype.fillText = function(text, x, y, maxW) {
+            const t = (settings && settings.lang === "en" && typeof text === "string") ? translateStringToEn(text) : text;
+            return maxW !== undefined ? origFill.call(this, t, x, y, maxW) : origFill.call(this, t, x, y);
+          };
+          CanvasRenderingContext2D.prototype.strokeText = function(text, x, y, maxW) {
+            const t = (settings && settings.lang === "en" && typeof text === "string") ? translateStringToEn(text) : text;
+            return maxW !== undefined ? origStroke.call(this, t, x, y, maxW) : origStroke.call(this, t, x, y);
+          };
+          CanvasRenderingContext2D.prototype.measureText = function(text) {
+            const t = (settings && settings.lang === "en" && typeof text === "string") ? translateStringToEn(text) : text;
+            return origMeasure.call(this, t);
+          };
+          CanvasRenderingContext2D.prototype._bsrI18nPatched = true;
+        }
+
+        const origJaMap = new WeakMap();
+        let isTranslatingDom = false;
+
+        function syncNodeLang(root, toEn) {
+          if (!root) return;
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+          let node;
+          while ((node = walker.nextNode())) {
+            const parent = node.parentElement;
+            if (!parent) continue;
+            const tag = parent.tagName;
+            if (tag === "SCRIPT" || tag === "STYLE") continue;
+            const cur = node.nodeValue;
+            if (!cur || !cur.trim()) continue;
+            if (toEn) {
+              if (/[\u3040-\u30FF\u4E00-\u9FFF]/.test(cur)) {
+                origJaMap.set(node, cur);
+                const tr = translateStringToEn(cur);
+                if (tr !== cur) node.nodeValue = tr;
+              }
+            } else {
+              if (origJaMap.has(node)) {
+                const orig = origJaMap.get(node);
+                if (node.nodeValue !== orig) node.nodeValue = orig;
+              }
+            }
+          }
+        }
+
+        const origApplyLanguage = applyLanguage;
+        applyLanguage = function() {
+          isTranslatingDom = true;
+          try {
+            origApplyLanguage();
+            updateTitleBestBanner();
+            const en = settings.lang === "en";
+            document.querySelectorAll(".pad-btn.btn-step .pad-main").forEach(n => {
+              n.innerHTML = en ? '<span class="legend-dot-step"></span>STEP' : '<span class="legend-dot-step"></span>ステップ';
+            });
+            document.querySelectorAll(".pad-btn.btn-cast .pad-main").forEach(n => {
+              n.innerHTML = en ? '<span class="legend-dot-cast"></span>CAST' : '<span class="legend-dot-cast"></span>キャスト';
+            });
+            document.querySelectorAll(".pad-btn.btn-guard .pad-main").forEach(n => {
+              n.textContent = en ? "🛡️GUARD" : "🛡️ガード";
+            });
+            const appEl = document.getElementById("app");
+            syncNodeLang(appEl, en);
+          } finally {
+            isTranslatingDom = false;
+          }
+        };
+
+        const appRoot = document.getElementById("app");
+        if (appRoot && typeof MutationObserver !== "undefined") {
+          let pendingTimer = null;
+          const mo = new MutationObserver(() => {
+            if (isTranslatingDom || settings.lang !== "en") return;
+            if (pendingTimer) return;
+            pendingTimer = setTimeout(() => {
+              pendingTimer = null;
+              if (settings.lang !== "en") return;
+              isTranslatingDom = true;
+              try { syncNodeLang(appRoot, true); } finally { isTranslatingDom = false; }
+            }, 30);
+          });
+          mo.observe(appRoot, { childList: true, subtree: true, characterData: true });
+        }
+
+        if (settings.lang === "en") applyLanguage();
+      })();
+
     })();
 
   </script>
