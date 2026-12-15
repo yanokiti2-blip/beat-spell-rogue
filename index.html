@@ -2963,6 +2963,141 @@
       border: 1.5px solid #fde047 !important;
       color: #fef9c3 !important;
     }
+
+    /* ============================================================
+     * SCORE, CHALLENGE BONUSES & LEADERBOARD (v37)
+     * ============================================================ */
+    .score-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde047;
+      font-weight: 900;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .br-score-banner {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(249, 115, 22, 0.14));
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .br-score-total {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: #fde047;
+      letter-spacing: 0.03em;
+    }
+    .br-score-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .br-score-chip {
+      font-size: 0.70rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+    }
+    .br-score-chip.hi {
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #6ee7b7;
+    }
+    .result-screen {
+      justify-content: flex-start !important;
+      padding: 10px 16px 14px !important;
+      gap: 8px !important;
+      overflow-y: auto !important;
+    }
+    .result-score-hero {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(124, 58, 237, 0.22));
+      border: 2px solid rgba(251, 191, 36, 0.65);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .result-score-val {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 2px 10px rgba(251, 191, 36, 0.45);
+    }
+    .new-record-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #f43f5e, #fb923c);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .result-cols {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 620px) {
+      .result-cols { grid-template-columns: 1fr; }
+    }
+    .result-panel {
+      background: rgba(21, 27, 43, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      text-align: left;
+    }
+    .result-panel h4 {
+      margin: 0 0 6px;
+      font-size: 0.80rem;
+      color: #fde047;
+      font-weight: 900;
+    }
+    .bonus-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+    }
+    .bonus-row:last-child { border-bottom: none; }
+    .bonus-pts { color: #34d399; font-weight: 900; }
+    .rank-row {
+      display: grid;
+      grid-template-columns: 26px 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.74rem;
+      padding: 4px 6px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.55);
+      margin-bottom: 4px;
+    }
+    .rank-row.cur {
+      border: 1px solid #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+    }
+    .rank-num { font-weight: 900; color: #fbbf24; text-align: center; }
+    .rank-pts { font-weight: 900; color: #f8fafc; }
+    .rank-meta { color: var(--text-sub); font-size: 0.68rem; }
   </style>
 </head>
 <body>
@@ -2981,6 +3116,7 @@
       <div class="topbar-actions">
         <button class="icon-btn lang-btn" id="btnLangToggle" type="button">🌐 JP</button>
         <button class="icon-btn" id="btnMute" type="button">🔊 ON</button>
+        <button class="icon-btn" id="btnRanking" type="button">🏆 ランキング</button>
         <button class="icon-btn" id="btnSettings" type="button">🎵 曲・設定</button>
         <button class="icon-btn" id="btnFullscreen" type="button">⛶ 全画面</button>
         <button class="icon-btn" id="btnQuit" type="button" style="display:none;">戻る</button>
@@ -3022,6 +3158,7 @@
           <span class="st-hp">HP <strong id="hubHp">100/100</strong></span>
           <span id="hubHearts">❤️❤️❤️</span>
           <span class="gold-pill" id="hubGold">💰 60G</span>
+          <span class="score-pill" id="hubScore">🏆 0 pt</span>
           <span class="diff-badge-pill" id="hubDiffBadge">Lv.2 モデラート</span>
           <div class="relic-pills" id="hubRelics"></div>
         </div>
@@ -3146,6 +3283,7 @@
             <div class="br-rank-badge" id="brRankBadge">🏆 RANK S</div>
             <h3 class="br-title" id="brTitle">敵を撃破！</h3>
             <p class="br-sub" id="brSub">見事なリズムで勝利した！</p>
+            <div class="br-score-banner" id="brScoreBanner" style="display:none;"></div>
             <div class="br-grid" id="brStatsGrid"></div>
             <button class="primary-btn" id="btnBattleResultNext" type="button">報酬画面へ進む ➔</button>
           </div>
@@ -3156,12 +3294,24 @@
     <!-- RESULT SCREEN -->
     <section class="screen result-screen" id="screenResult">
       <div class="stars-display" id="resultStars">★★★★★</div>
-      <h2 style="margin:0; font-size:1.45rem; font-weight:900;" id="resultTitle">DUNGEON CLEAR!</h2>
-      <p style="margin:0; color:var(--text-sub); font-size:0.86rem;" id="resultDesc">見事リズムで魔王を打ち倒した！</p>
+      <h2 style="margin:0; font-size:1.35rem; font-weight:900;" id="resultTitle">DUNGEON CLEAR!</h2>
+      <p style="margin:0; color:var(--text-sub); font-size:0.82rem;" id="resultDesc">見事リズムで魔王を打ち倒した！</p>
+      <div class="result-score-hero" id="resultScoreHero"></div>
       <div class="result-stats" id="resultStats"></div>
-      <div class="title-buttons" style="flex-direction:row; max-width:360px;">
-        <button class="primary-btn" id="btnRetry" type="button" style="flex:1;">もう一度挑戦</button>
-        <button class="secondary-btn" id="btnBackTitle" type="button" style="flex:1;">タイトルへ</button>
+      <div class="result-cols">
+        <div class="result-panel">
+          <h4 id="resultBonusTitle">🎁 クリア・縛りボーナス内訳</h4>
+          <div id="resultBonusList"></div>
+        </div>
+        <div class="result-panel">
+          <h4 id="resultRankTitle">🏆 ハイスコアランキング (TOP 5)</h4>
+          <div id="resultRankingBox"></div>
+        </div>
+      </div>
+      <div class="title-buttons" style="max-width:520px !important; grid-template-columns: 1fr 1fr 1fr !important;">
+        <button class="primary-btn" id="btnRetry" type="button">⚔️ もう一度挑戦</button>
+        <button class="secondary-btn" id="btnCopyScore" type="button">📋 スコアをコピー</button>
+        <button class="secondary-btn" id="btnBackTitle" type="button">タイトルへ</button>
       </div>
     </section>
 
@@ -3200,6 +3350,23 @@
             </div>
             <div class="title-spell-examples" id="titleSpellExamples"></div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HIGH SCORE RANKING MODAL -->
+    <div class="modal-backdrop" id="rankingModal">
+      <div class="modal-box readable-modal" style="max-width:560px;">
+        <h3 class="modal-title">
+          <span id="rankingModalTitle">🏆 ハイスコアランキング（TOP 10）</span>
+          <button class="icon-btn" id="btnCloseRanking" type="button">閉じる ✕</button>
+        </h3>
+        <div style="font-size:0.78rem; color:var(--text-sub); margin-bottom:8px; line-height:1.45;">
+          通常/エリート/ボス撃破・被弾なし・撃破タイム・難易度倍率（Lv.1 ×0.8 〜 Lv.5 ×2.25）と、クリア時の縛りボーナス（魔法未取得・LvUP未取得・レリック未取得など）の合計スコアを競えます。
+        </div>
+        <div id="rankingModalBody"></div>
+        <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+          <button class="sync-btn-sm" id="btnClearRanking" type="button">🗑️ 記録をリセット</button>
         </div>
       </div>
     </div>
@@ -5902,6 +6069,14 @@
           activeNode: null,
           selectedNodeId: null,
           visitedNodeIds: [],
+          score: 0,
+          learnedNewSpell: false,
+          upgradedSpell: false,
+          acquiredRelic: false,
+          noDamageBattles: 0,
+          battlesWon: 0,
+          elitesDefeated: 0,
+          lastFinalScoreText: "",
           stats: {
             perfect: 0,
             good: 0,
@@ -6468,6 +6643,8 @@
         el.hubHp.textContent = `${run.hp}/${run.maxHp}`;
         el.hubHearts.textContent = "❤️".repeat(run.hearts) + "🖤".repeat(Math.max(0, run.maxHearts - run.hearts));
         if (el.hubGold) el.hubGold.textContent = `💰 ${run.gold}G`;
+        const hubScoreEl = document.getElementById("hubScore");
+        if (hubScoreEl) hubScoreEl.textContent = `🏆 ${(run.score || 0).toLocaleString()} pt`;
         if (el.hubDiffBadge) {
           const d = getDifficultyDef(run.difficulty);
           el.hubDiffBadge.textContent = `Lv.${d.level} ${d.name}`;
@@ -6839,6 +7016,7 @@
                 onPick: () => {
                   const sp = run.spells[Math.floor(Math.random() * run.spells.length)];
                   sp.level++;
+                  run.upgradedSpell = true;
                   showToast(`${SPELL_DB[sp.id].name} が Lv.${sp.level} になった！`);
                   onDone();
                 }
@@ -7009,6 +7187,7 @@
                 openSpellReplace(def, () => reopen());
               } else {
                 run.spells.push({ id: def.id, level: 1 });
+                run.learnedNewSpell = true;
                 showToast(`新魔法「${def.name}」を購入＆習得！`);
                 reopen();
               }
@@ -7026,6 +7205,7 @@
             sold: false,
             buy: () => {
               run.relics.push(r.id);
+              run.acquiredRelic = true;
               if (r.id === "vital_elixir") {
                 run.maxHp += 30;
                 run.hp = Math.min(run.maxHp, run.hp + 35);
@@ -7220,10 +7400,21 @@
             desc: def.desc,
             onPick: () => {
               sp.level++;
+              run.upgradedSpell = true;
               showToast(`${def.name}がLv.${sp.level}になった！`);
               onDone();
             }
           };
+        });
+        choices.push({
+          icon: "⏭️",
+          title: "レベルアップを見送る",
+          meta: "縛りボーナス維持",
+          desc: "魔法を強化せずに次へ進む（全魔法Lv.1クリアで大型クリアボーナス！）",
+          onPick: () => {
+            showToast("レベルアップを見送って進んだ");
+            onDone();
+          }
         });
         renderChoices(choices);
       }
@@ -7245,6 +7436,7 @@
             desc: `「${oldDef.name}」を外し、Lv.${sp.level}を引き継いで「${newDef.name}」を習得する。`,
             onPick: () => {
               run.spells[idx] = { id: newDef.id, level: sp.level };
+              run.learnedNewSpell = true;
               showToast(`「${oldDef.name}」と入替！「${newDef.name} Lv.${sp.level}」を習得！`);
               onDone();
             }
@@ -7284,7 +7476,7 @@
         el.hubSub.textContent = isFull
           ? "所持上限のため、選んだ魔法は手持ちと入れ替え（レベル引き継ぎ）になります"
           : "譜面と性能値を確認して、新しく習得する魔法を1つ選ぼう";
-        renderChoices(picks.map(def => ({
+        const shrineChoices = picks.map(def => ({
           icon: def.icon,
           title: isFull ? `${def.name}（Lv引継で入替）` : `${def.name} (Lv.1)`,
           diagramHtml: `${renderSpellDiagramSVG(def, 0, false)}${getSpellStatsHtml(def, 1, null)}`,
@@ -7294,11 +7486,23 @@
               openSpellReplace(def, onDone);
             } else {
               run.spells.push({ id: def.id, level: 1 });
+              run.learnedNewSpell = true;
               showToast(`新魔法「${def.name}」を習得！`);
               onDone();
             }
           }
-        })));
+        }));
+        shrineChoices.push({
+          icon: "⏭️",
+          title: "習得せずに見送る",
+          meta: "縛りボーナス維持",
+          desc: "新しい魔法を習得せずに進む（初期魔法のみクリアで大型クリアボーナス！）",
+          onPick: () => {
+            showToast("魔法の習得を見送った");
+            onDone();
+          }
+        });
+        renderChoices(shrineChoices);
       }
 
       function openRelicChest(onDone) {
@@ -7309,13 +7513,14 @@
         const picks = shuffle(pool).slice(0, 3);
         el.hubHeading.textContent = "🎁 宝箱を開けた！";
         el.hubSub.textContent = "パッシブ効果を持つレリックを1つ選ぼう";
-        renderChoices(picks.map(r => ({
+        const relicChoices = picks.map(r => ({
           icon: r.icon,
           title: r.name,
           meta: "パッシブレリック",
           desc: r.desc,
           onPick: () => {
             run.relics.push(r.id);
+            run.acquiredRelic = true;
             if (r.id === "vital_elixir") {
               run.maxHp += 30;
               run.hp = Math.min(run.maxHp, run.hp + 35);
@@ -7323,7 +7528,18 @@
             showToast(`「${r.name}」を手に入れた！`);
             onDone();
           }
-        })));
+        }));
+        relicChoices.push({
+          icon: "⏭️",
+          title: "レリックを見送る",
+          meta: "縛りボーナス維持",
+          desc: "レリックを取らずに進む（レリック未取得クリアで大型クリアボーナス！）",
+          onPick: () => {
+            showToast("レリックを見送って進んだ");
+            onDone();
+          }
+        });
+        renderChoices(relicChoices);
       }
 
       function shuffle(arr) {
@@ -7496,7 +7712,10 @@
           screenShake: 0,
           finished: false,
           practiceEnemyAttack: false,
-          demoPlay: null
+          demoPlay: null,
+          battleStartAudioTime: t0 + 4 * beatSec,
+          tookDamage: false,
+          clearTimeSec: 0
         };
 
         battle.nextAction = getScriptedAction(0);
@@ -8196,6 +8415,7 @@
             const chipDmg = Math.max(1, Math.round(rawDmg * 0.25));
             if (run.hp > 0) {
               run.hp = Math.max(1, run.hp - chipDmg);
+              battle.tookDamage = true;
             }
             addPopup(0.32, 0.36, settings.lang === "en" ? `🛡️ GUARD! -${chipDmg}` : `🛡️ ガード! -${chipDmg}`, "#38bdf8");
             if (typeof onTutorialEvent === "function") onTutorialEvent("guard");
@@ -8488,6 +8708,7 @@
 
         if (isLethal) {
           // Immediately mark battle finished and fade out rhythm magic circle & BGM
+          bRef.clearTimeSec = Math.max(1, audio.now() - (bRef.battleStartAudioTime || bRef.startTime));
           bRef.finished = true;
           bRef.victoryPending = true;
           bRef.victoryDissolving = false;
@@ -8569,6 +8790,7 @@
 
             battle.enemyAnim = 1;
             battle.playerHurtAnim = 1;
+            battle.tookDamage = true;
             battle.screenShake = 10;
             battle.combo = 0;
             audio.playHitSe(false);
@@ -8615,6 +8837,55 @@
         }
       }
 
+      const SCORE_DIFF_MULT = { 1: 0.8, 2: 1.0, 3: 1.35, 4: 1.75, 5: 2.25 };
+      const SCORE_BOARD_KEY = "beat_spell_rogue_scores_v1";
+
+      function getScoreDiffMult(level) {
+        return SCORE_DIFF_MULT[level] || 1.0;
+      }
+
+      function loadScoreBoard() {
+        try {
+          const raw = localStorage.getItem(SCORE_BOARD_KEY);
+          if (!raw) return [];
+          const arr = JSON.parse(raw);
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveScoreEntry(entry) {
+        const list = loadScoreBoard();
+        const prevBest = list.length > 0 ? list[0].score : 0;
+        const isNewRecord = entry.score > prevBest && entry.score > 0;
+        list.push(entry);
+        list.sort((a, b) => b.score - a.score);
+        const trimmed = list.slice(0, 10);
+        try {
+          localStorage.setItem(SCORE_BOARD_KEY, JSON.stringify(trimmed));
+        } catch (e) {}
+        return { list: trimmed, isNewRecord };
+      }
+
+      function renderRankingHtml(list, limit = 5, currentId = null) {
+        if (!list || list.length === 0) {
+          return `<div style="font-size:0.78rem; color:var(--text-sub); padding:8px 0; text-align:center;">まだ記録がありません。ダンジョンに挑戦しよう！</div>`;
+        }
+        return list.slice(0, limit).map((item, idx) => {
+          const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx + 1}`));
+          const isCur = currentId && item.id === currentId;
+          const badge = item.cleared ? "CLEAR" : `F${item.floor}`;
+          const tags = item.tags && item.tags.length ? ` ${item.tags.slice(0, 2).join("")}` : "";
+          return `<div class="rank-row ${isCur ? "cur" : ""}">
+            <span class="rank-num">${medal}</span>
+            <span class="rank-pts">${item.score.toLocaleString()} pt</span>
+            <span class="rank-meta">Lv.${item.diff} ${badge}${tags}</span>
+            <span class="rank-meta">${item.date || ""}</span>
+          </div>`;
+        }).join("");
+      }
+
       function showBattleVictoryOverlay() {
         if (!battle || !el.battleResultOverlay) return;
         playSceneBgm("victory");
@@ -8630,6 +8901,49 @@
         const earnedGold = (battle.isBoss || run.isPractice) ? 0 : Math.round(baseGold * (battle.diff ? battle.diff.goldMult : 1.0));
         battle.earnedGold = earnedGold;
         if (earnedGold > 0) run.gold += earnedGold;
+
+        // Score calculation (normal / elite / boss + no-damage + speed clear time + rhythm & JG + difficulty multiplier)
+        const bannerEl = document.getElementById("brScoreBanner");
+        if (!run.isPractice) {
+          const diffLv = battle.diff ? battle.diff.level : (run.difficulty || 2);
+          const diffMult = getScoreDiffMult(diffLv);
+          const baseKillPts = battle.isBoss
+            ? 5000
+            : (battle.isElite ? (2500 + run.floor * 100) : (1000 + run.floor * 50));
+          const noDmg = !battle.tookDamage;
+          const noDmgPts = noDmg ? (battle.isBoss ? 3000 : (battle.isElite ? 1500 : 600)) : 0;
+
+          const clearSec = battle.clearTimeSec > 0 ? battle.clearTimeSec : Math.max(1, st.measures * (240 / (battle.bpm || 120)));
+          const parSec = battle.isBoss ? 90 : (battle.isElite ? 65 : 45);
+          const maxSpeedPts = battle.isBoss ? 2500 : (battle.isElite ? 1800 : 1000);
+          const speedRatio = Math.max(0, Math.min(1, (parSec * 1.4 - clearSec) / (parSec * 1.1)));
+          const speedPts = Math.round(maxSpeedPts * speedRatio);
+
+          const accPts = Math.round(acc * 4) + st.justGuard * 120;
+          const totalBattlePts = Math.round((baseKillPts + noDmgPts + speedPts + accPts) * diffMult);
+
+          run.score = (run.score || 0) + totalBattlePts;
+          run.battlesWon = (run.battlesWon || 0) + 1;
+          if (noDmg) run.noDamageBattles = (run.noDamageBattles || 0) + 1;
+          if (battle.isElite) run.elitesDefeated = (run.elitesDefeated || 0) + 1;
+
+          if (bannerEl) {
+            bannerEl.style.display = "block";
+            const enemyKind = battle.isBoss ? "魔王撃破" : (battle.isElite ? "エリート撃破" : "通常撃破");
+            bannerEl.innerHTML = `
+              <div class="br-score-total">🏆 +${totalBattlePts.toLocaleString()} pt <span style="font-size:0.78rem; color:#e2e8f0; font-weight:700;">（累計 ${run.score.toLocaleString()} pt）</span></div>
+              <div class="br-score-chips">
+                <span class="br-score-chip">${enemyKind} +${baseKillPts.toLocaleString()}</span>
+                ${noDmg ? `<span class="br-score-chip hi">🛡️ 被弾なし +${noDmgPts.toLocaleString()}</span>` : `<span class="br-score-chip">被弾あり +0</span>`}
+                <span class="br-score-chip hi">⏱️ ${clearSec.toFixed(1)}秒 +${speedPts.toLocaleString()}</span>
+                <span class="br-score-chip">🎵 精度/JG +${accPts.toLocaleString()}</span>
+                <span class="br-score-chip">×${diffMult} (Lv.${diffLv})</span>
+              </div>
+            `;
+          }
+        } else if (bannerEl) {
+          bannerEl.style.display = "none";
+        }
 
         el.brRankBadge.textContent = `🏆 VICTORY • RANK ${rank} • Lv.${battle.diff.level} ${battle.diff.name}`;
         el.brTitle.textContent = `${battle.enemyDef.emoji} ${battle.isElite ? "[ELITE] " : ""}${battle.enemyDef.name} を撃破！`;
@@ -8680,21 +8994,109 @@
           if (run.hearts === 3 && accRate >= 80) stars++;
         }
 
+        const resDiff = getDifficultyDef(run.difficulty);
+        const diffMult = getScoreDiffMult(resDiff.level);
+        const baseScore = run.score || 0;
+        const bonuses = [];
+        const earnedTags = [];
+
+        if (victory) {
+          bonuses.push({ label: `👑 ダンジョンクリア基本 (×${diffMult})`, pts: Math.round(3000 * diffMult) });
+          if (!run.learnedNewSpell) {
+            bonuses.push({ label: `✨ 魔法未取得クリア (×${diffMult})`, pts: Math.round(4000 * diffMult) });
+            earnedTags.push("✨");
+          }
+          if (!run.upgradedSpell) {
+            bonuses.push({ label: `🔒 レベルアップ未取得クリア (×${diffMult})`, pts: Math.round(5000 * diffMult) });
+            earnedTags.push("🔒");
+          }
+          if (!run.acquiredRelic && run.relics.length === 0) {
+            bonuses.push({ label: `🚫 レリック未取得クリア (×${diffMult})`, pts: Math.round(4500 * diffMult) });
+            earnedTags.push("🚫");
+          }
+          if (run.hearts >= run.maxHearts) {
+            bonuses.push({ label: `❤️ ハート満タン残存 (×${diffMult})`, pts: Math.round(2500 * diffMult) });
+          }
+          if (run.battlesWon > 0 && run.noDamageBattles === run.battlesWon) {
+            bonuses.push({ label: `🛡️ 全戦ノーダメージ制覇 (×${diffMult})`, pts: Math.round(6000 * diffMult) });
+            earnedTags.push("🛡️");
+          }
+          if (!run.learnedNewSpell && !run.upgradedSpell && !run.acquiredRelic && run.relics.length === 0) {
+            bonuses.push({ label: `💎 完全縛り制覇ボーナス (×${diffMult})`, pts: Math.round(8000 * diffMult) });
+            earnedTags.push("💎");
+          }
+        }
+
+        const bonusSum = bonuses.reduce((acc, b) => acc + b.pts, 0);
+        const finalScore = baseScore + bonusSum;
+        const nowD = new Date();
+        const dateStr = `${nowD.getMonth() + 1}/${nowD.getDate()}`;
+        const entryId = `sc_${Date.now()}`;
+        let boardRes = { list: loadScoreBoard(), isNewRecord: false };
+        if (!run.isPractice && finalScore > 0) {
+          boardRes = saveScoreEntry({
+            id: entryId,
+            score: finalScore,
+            diff: resDiff.level,
+            cleared: Boolean(victory),
+            floor: run.floor,
+            acc: accRate,
+            tags: earnedTags,
+            date: dateStr
+          });
+        }
+
         el.resultStars.textContent = victory ? "★".repeat(stars) + "☆".repeat(5 - stars) : "💔 GAME OVER";
         el.resultTitle.textContent = victory ? "DUNGEON CLEAR!" : `FLOOR ${run.floor} で力尽きた…`;
         el.resultDesc.textContent = victory
           ? "見事なビートとビルドで魔王アルカディアを撃破した！"
           : "次はジャストガードやレリックの組み合わせを変えて再挑戦しよう。";
 
-        const resDiff = getDifficultyDef(run.difficulty);
+        const heroEl = document.getElementById("resultScoreHero");
+        if (heroEl) {
+          heroEl.innerHTML = `
+            <div>
+              <div style="font-size:0.74rem; color:var(--text-sub); font-weight:800;">FINAL SCORE${boardRes.isNewRecord ? `<span class="new-record-badge">NEW RECORD!</span>` : ""}</div>
+              <div class="result-score-val">🏆 ${finalScore.toLocaleString()} pt</div>
+            </div>
+            <div style="text-align:right; font-size:0.78rem; color:#cbd5e1; line-height:1.5;">
+              <div>戦闘ポイント：<b>${baseScore.toLocaleString()} pt</b></div>
+              <div>クリアボーナス：<b style="color:#34d399;">+${bonusSum.toLocaleString()} pt</b></div>
+            </div>
+          `;
+        }
+
+        const bonusListEl = document.getElementById("resultBonusList");
+        if (bonusListEl) {
+          if (bonuses.length === 0) {
+            bonusListEl.innerHTML = `<div style="font-size:0.76rem; color:var(--text-sub); padding:6px 0;">ダンジョンクリアで難易度に応じたボーナス（魔法未取得・LvUP未取得・レリック未取得など）を獲得できます！</div>`;
+          } else {
+            bonusListEl.innerHTML = bonuses.map(b =>
+              `<div class="bonus-row"><span>${b.label}</span><span class="bonus-pts">+${b.pts.toLocaleString()} pt</span></div>`
+            ).join("");
+          }
+        }
+
+        const rankBoxEl = document.getElementById("resultRankingBox");
+        if (rankBoxEl) {
+          rankBoxEl.innerHTML = renderRankingHtml(boardRes.list, 5, entryId);
+        }
+
+        run.lastFinalScoreText = [
+          `🎵 BEAT SPELL ROGUE ${victory ? "DUNGEON CLEAR!" : `FLOOR ${run.floor} GAME OVER`}`,
+          `🏆 SCORE: ${finalScore.toLocaleString()} pt (Lv.${resDiff.level} ${resDiff.name} ×${diffMult})`,
+          `🎯 精度: ${accRate}% / 🛡️ JG: ${run.stats.justGuard}回 / ノーダメ勝利: ${run.noDamageBattles || 0}戦`,
+          bonuses.length ? `🎁 ボーナス: ${bonuses.map(b => b.label.replace(/ \(×[^)]+\)/, "")).join("・")}` : ""
+        ].filter(Boolean).join("\n");
+
         el.resultStats.innerHTML = `
           <div><div class="stat-label">難易度</div><div class="stat-val" style="color:${resDiff.color};">Lv.${resDiff.level} ${resDiff.name}</div></div>
           <div><div class="stat-label">到達階層</div><div class="stat-val">${run.floor} / ${run.maxFloors}</div></div>
           <div><div class="stat-label">残りハート</div><div class="stat-val">${run.hearts} / ${run.maxHearts}</div></div>
           <div><div class="stat-label">リズム精度</div><div class="stat-val">${accRate}%</div></div>
+          <div><div class="stat-label">ノーダメ勝利</div><div class="stat-val">${run.noDamageBattles || 0} / ${run.battlesWon || 0}</div></div>
           <div><div class="stat-label">JUST GUARD</div><div class="stat-val">${run.stats.justGuard} 回</div></div>
           <div><div class="stat-label">詠唱した魔法</div><div class="stat-val">${run.stats.spellsCast} 回</div></div>
-          <div><div class="stat-label">経過小節数</div><div class="stat-val">${run.stats.measures} 小節</div></div>
         `;
       }
 
@@ -12807,6 +13209,46 @@
         });
       }
 
+      const rankingModal = document.getElementById("rankingModal");
+      const btnRanking = document.getElementById("btnRanking");
+      const btnCloseRanking = document.getElementById("btnCloseRanking");
+      const btnClearRanking = document.getElementById("btnClearRanking");
+      const btnCopyScore = document.getElementById("btnCopyScore");
+
+      function openRankingModal() {
+        if (!rankingModal) return;
+        const body = document.getElementById("rankingModalBody");
+        if (body) body.innerHTML = renderRankingHtml(loadScoreBoard(), 10, null);
+        rankingModal.classList.add("open");
+      }
+      if (btnRanking) btnRanking.addEventListener("click", openRankingModal);
+      if (btnCloseRanking) btnCloseRanking.addEventListener("click", () => rankingModal.classList.remove("open"));
+      if (rankingModal) {
+        rankingModal.addEventListener("click", (e) => {
+          if (e.target === rankingModal) rankingModal.classList.remove("open");
+        });
+      }
+      if (btnClearRanking) {
+        btnClearRanking.addEventListener("click", () => {
+          try { localStorage.removeItem(SCORE_BOARD_KEY); } catch (e) {}
+          const body = document.getElementById("rankingModalBody");
+          if (body) body.innerHTML = renderRankingHtml([], 10, null);
+          showToast("ハイスコア記録をリセットしました");
+        });
+      }
+      if (btnCopyScore) {
+        btnCopyScore.addEventListener("click", async () => {
+          const txt = (run && run.lastFinalScoreText) ? run.lastFinalScoreText : "";
+          if (!txt) return;
+          try {
+            await navigator.clipboard.writeText(txt);
+            showToast("📋 スコア結果をクリップボードにコピーしました！");
+          } catch (e) {
+            showToast("コピーに失敗しました");
+          }
+        });
+      }
+
       const btnTutorialEl = document.getElementById("btnTutorial");
       if (btnTutorialEl) btnTutorialEl.addEventListener("click", startInteractiveTutorial);
       const btnTutStartRun = document.getElementById("btnTutStartRun");
@@ -12918,6 +13360,7 @@
         const btnLang = document.getElementById("btnLangToggle");
         if (btnLang) btnLang.textContent = en ? "🌐 EN" : "🌐 JP";
 
+        setTxt("btnRanking", "🏆 ランキング", "🏆 Ranking");
         setTxt("btnSettings", "🎵 曲・設定", "🎵 Music & Settings");
         setTxt("btnQuit", "戻る", "Quit");
         setTxt("btnStartRun", "⚔️ 冒険を始める", "⚔️ Start Adventure");
