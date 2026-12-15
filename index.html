@@ -3098,6 +3098,150 @@
     .rank-num { font-weight: 900; color: #fbbf24; text-align: center; }
     .rank-pts { font-weight: 900; color: #f8fafc; }
     .rank-meta { color: var(--text-sub); font-size: 0.68rem; }
+
+    /* ============================================================
+     * BATTLE LAYER HIERARCHY, HUD & OVERLAY FIX (v38)
+     * ============================================================ */
+    /* Explicit, non-conflicting z-index stack across #app & #screenBattle:
+       Canvas/Vignette (5) < Side Pads & Command Strip (10) < Battle HUD (15)
+       < Stage Floating Controls (20) < Topbar (25) < Battle Result Overlay (55)
+       < Modals (80) < Toast (95) */
+    #screenBattle {
+      position: relative;
+      z-index: auto;
+      overflow: hidden;
+    }
+    .battle-hud {
+      position: relative !important;
+      z-index: 15 !important;
+      height: auto !important;
+      min-height: 48px !important;
+      padding: 4px 12px !important;
+      padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
+      overflow: visible !important;
+      flex-shrink: 0 !important;
+    }
+    .battle-hud .unit-box {
+      gap: 2px !important;
+      min-width: 0 !important;
+    }
+    .battle-hud .unit-name {
+      height: auto !important;
+      min-height: 17px !important;
+      line-height: 1.2 !important;
+      overflow: hidden !important;
+    }
+    .battle-hud .unit-sub {
+      height: auto !important;
+      min-height: 18px !important;
+      line-height: 1.2 !important;
+      overflow: visible !important;
+      flex-wrap: nowrap !important;
+    }
+    .battle-hud .buff-pill {
+      font-size: 0.68rem !important;
+      padding: 1px 6px !important;
+      border-width: 1px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+    }
+    .battle-body {
+      position: relative !important;
+      z-index: 5 !important;
+      overflow: hidden !important;
+    }
+    .side-pad-col {
+      position: relative !important;
+      z-index: 10 !important;
+    }
+    .battle-center {
+      position: relative !important;
+      z-index: 5 !important;
+      overflow: hidden !important;
+    }
+    .stage-wrap {
+      position: relative !important;
+      z-index: 5 !important;
+      overflow: hidden !important;
+    }
+    #battleCanvas {
+      position: relative;
+      z-index: 5;
+    }
+    .danger-vignette {
+      z-index: 6 !important;
+    }
+    .command-strip {
+      position: relative !important;
+      z-index: 10 !important;
+    }
+    .tutorial-banner {
+      z-index: 20 !important;
+      max-width: min(92%, 520px) !important;
+      white-space: normal !important;
+      line-height: 1.25 !important;
+      padding: 5px 10px !important;
+    }
+    .practice-atk-btn {
+      z-index: 20 !important;
+      top: 6px !important;
+      right: 8px !important;
+      padding: 4px 11px !important;
+      font-size: 0.74rem !important;
+    }
+    .topbar {
+      position: relative !important;
+      z-index: 25 !important;
+    }
+    /* Victory Overlay covers full battle screen & scrolls cleanly on short landscape phones */
+    .battle-result-overlay {
+      position: absolute !important;
+      inset: 0 !important;
+      z-index: 55 !important;
+      overflow-y: auto !important;
+      padding: 10px 14px !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .battle-result-card {
+      max-width: 440px !important;
+      width: 100% !important;
+      max-height: 100% !important;
+      overflow-y: auto !important;
+      padding: 12px 16px !important;
+      gap: 7px !important;
+      margin: auto !important;
+    }
+    .battle-result-card .br-title {
+      font-size: 1.12rem !important;
+    }
+    .battle-result-card .br-score-banner {
+      padding: 6px 10px !important;
+      margin-bottom: 2px !important;
+    }
+    .battle-result-card .br-grid {
+      padding: 7px 8px !important;
+      gap: 5px !important;
+    }
+    /* Modals & Toast always above battle overlays and properly sized in force-landscape */
+    .modal-backdrop {
+      z-index: 80 !important;
+    }
+    .modal-box,
+    .modal-card,
+    .readable-modal {
+      width: min(760px, 92%) !important;
+      max-width: 92% !important;
+      max-height: 90% !important;
+    }
+    .toast {
+      z-index: 95 !important;
+    }
+    #app.in-battle .toast {
+      top: 52px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -3277,16 +3421,17 @@
           </button>
         </div>
 
-        <!-- BATTLE VICTORY RESULT OVERLAY -->
-        <div class="battle-result-overlay" id="battleResultOverlay">
-          <div class="battle-result-card">
-            <div class="br-rank-badge" id="brRankBadge">🏆 RANK S</div>
-            <h3 class="br-title" id="brTitle">敵を撃破！</h3>
-            <p class="br-sub" id="brSub">見事なリズムで勝利した！</p>
-            <div class="br-score-banner" id="brScoreBanner" style="display:none;"></div>
-            <div class="br-grid" id="brStatsGrid"></div>
-            <button class="primary-btn" id="btnBattleResultNext" type="button">報酬画面へ進む ➔</button>
-          </div>
+      </div>
+
+      <!-- BATTLE VICTORY RESULT OVERLAY (covers full battle screen) -->
+      <div class="battle-result-overlay" id="battleResultOverlay">
+        <div class="battle-result-card">
+          <div class="br-rank-badge" id="brRankBadge">🏆 RANK S</div>
+          <h3 class="br-title" id="brTitle">敵を撃破！</h3>
+          <p class="br-sub" id="brSub">見事なリズムで勝利した！</p>
+          <div class="br-score-banner" id="brScoreBanner" style="display:none;"></div>
+          <div class="br-grid" id="brStatsGrid"></div>
+          <button class="primary-btn" id="btnBattleResultNext" type="button">報酬画面へ進む ➔</button>
         </div>
       </div>
     </section>
@@ -11174,36 +11319,10 @@
             fg: "#ffe4e6"
           });
         }
-        const gaugeW = Math.min(104, Math.max(68, w * 0.30));
-        canvasBuffs.forEach((b, idx) => {
-          const by = Math.max(36 - py, -46 - idx * 22);
-          const gx = Math.max(4 - px, Math.min(w - 4 - px - gaugeW, -gaugeW / 2));
-          ctx.fillStyle = b.bg;
-          ctx.strokeStyle = b.stroke;
-          ctx.lineWidth = 1.2;
-          roundRect(ctx, gx, by - 10, gaugeW, 20, 6);
-          ctx.fill();
-          ctx.stroke();
-
-          // Progress bar inside badge
-          const pad = 3;
-          const barW = gaugeW - pad * 2;
-          ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
-          roundRect(ctx, gx + pad, by + 3, barW, 4, 2);
-          ctx.fill();
-          ctx.fillStyle = b.fill;
-          roundRect(ctx, gx + pad, by + 3, Math.max(3, barW * b.ratio), 4, 2);
-          ctx.fill();
-
-          ctx.font = "900 9.5px sans-serif";
-          ctx.fillStyle = b.fg;
-          ctx.textAlign = "left";
-          ctx.fillText(b.text, gx + 4, by - 2.5);
-          ctx.textAlign = "right";
-          ctx.fillText(b.remText, gx + gaugeW - 4, by - 2.5);
-          ctx.textAlign = "center";
-        });
         ctx.restore();
+        const gaugeW = Math.min(122, Math.max(86, w * 0.25));
+        battle._pendingPlayerGauges = canvasBuffs;
+        battle._gaugeW = gaugeW;
 
         battle.enemyAnim = Math.max(0, battle.enemyAnim - dt * 3.5);
         battle.enemyHitAnim = Math.max(0, battle.enemyHitAnim - dt * 4.2);
@@ -11286,36 +11405,7 @@
               fg: "#ffedd5"
             });
           }
-          ctx.save();
-          ctx.translate(ex + shakeX, ey + shakeY);
-          enemyDebuffs.forEach((d, idx) => {
-            const by = Math.max(36 - ey, -46 - idx * 22);
-            const gx = Math.max(4 - ex, Math.min(w - 4 - ex - gaugeW, -gaugeW / 2));
-            ctx.fillStyle = d.bg;
-            ctx.strokeStyle = d.stroke;
-            ctx.lineWidth = 1.2;
-            roundRect(ctx, gx, by - 10, gaugeW, 20, 6);
-            ctx.fill();
-            ctx.stroke();
-
-            const pad = 3;
-            const barW = gaugeW - pad * 2;
-            ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
-            roundRect(ctx, gx + pad, by + 3, barW, 4, 2);
-            ctx.fill();
-            ctx.fillStyle = d.fill;
-            roundRect(ctx, gx + pad, by + 3, Math.max(3, barW * d.ratio), 4, 2);
-            ctx.fill();
-
-            ctx.font = "900 9.5px sans-serif";
-            ctx.fillStyle = d.fg;
-            ctx.textAlign = "left";
-            ctx.fillText(d.text, gx + 4, by - 2.5);
-            ctx.textAlign = "right";
-            ctx.fillText(d.remText, gx + gaugeW - 4, by - 2.5);
-            ctx.textAlign = "center";
-          });
-          ctx.restore();
+          battle._pendingEnemyGauges = enemyDebuffs;
         } else {
           // Victory banner flash during defeat animation
           const v = battle.victoryAnim;
@@ -11339,7 +11429,7 @@
           ctx.restore();
         }
 
-        if (curAbsBeat >= 0 && battle.nextAction && battle.nextAction.label) {
+        if (curAbsBeat >= 0 && !battle.isTutorial && battle.nextAction && battle.nextAction.label) {
           ctx.fillStyle = "rgba(21, 27, 43, 0.85)";
           ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
           ctx.lineWidth = 1;
@@ -11372,42 +11462,45 @@
         }
         ctx.globalAlpha = 1;
 
-        // Clean on-stage buff/debuff badges pinned to outer edges (never overlapping central magic circle)
-        const drawStageStatusStack = (x, yStart, items) => {
-          if (!items.length) return;
-          const fSize = Math.max(11, Math.min(13.5, Math.round(h * 0.056)));
-          ctx.font = `900 ${fSize}px system-ui, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          items.forEach((it, idx) => {
-            const yy = yStart + idx * (fSize + 7);
-            const tw = ctx.measureText(it.text).width + 12;
-            const th = fSize + 5;
-            ctx.fillStyle = it.bg;
-            ctx.strokeStyle = it.bd;
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.roundRect(x - tw / 2, yy - th / 2, tw, th, 999);
+        // Unified outer-edge buff/debuff duration gauges (single source, no overlap with magic circle or top controls)
+        const drawGaugeStack = (gx, yStart, items, gw) => {
+          if (!items || !items.length) return;
+          ctx.save();
+          items.forEach((b, idx) => {
+            const by = yStart + idx * 25;
+            ctx.fillStyle = b.bg;
+            ctx.strokeStyle = b.stroke;
+            ctx.lineWidth = 1.4;
+            roundRect(ctx, gx, by, gw, 22, 6);
             ctx.fill();
             ctx.stroke();
-            ctx.fillStyle = it.fg;
-            ctx.fillText(it.text, x, yy + 0.5);
-          });
-        };
-        const pStageBadges = [];
-        if (battle.buffMeasures > 0) pStageBadges.push({ text: `⚡ATK ${(battle.buffMult || 1.5).toFixed(2)}x (${battle.buffMeasures})`, bg: "rgba(120,53,15,0.90)", bd: "#fbbf24", fg: "#fef08a" });
-        if (battle.focusMeasures > 0) pStageBadges.push({ text: `🎯会心 ${(battle.focusMult || 1.4).toFixed(2)}x (${battle.focusMeasures})`, bg: "rgba(88,28,135,0.90)", bd: "#e879f9", fg: "#fae8ff" });
-        if (battle.barrierMeasures > 0) pStageBadges.push({ text: `🛡️結界 -${Math.round((battle.barrierReduce || 0.5)*100)}% (${battle.barrierMeasures})`, bg: "rgba(12,74,110,0.90)", bd: "#38bdf8", fg: "#e0f2fe" });
-        if (battle.playerWeakMeasures > 0) pStageBadges.push({ text: `⬇️弱体 -25% (${battle.playerWeakMeasures})`, bg: "rgba(76,29,149,0.92)", bd: "#c084fc", fg: "#f3e8ff" });
-        drawStageStatusStack(w * 0.15, h * 0.11, pStageBadges);
 
-        const eStageBadges = [];
-        if (battle.enemyStunMeasures > 0) eStageBadges.push({ text: `💫STUN (${battle.enemyStunMeasures})`, bg: "rgba(113,63,18,0.92)", bd: "#fde047", fg: "#fef9c3" });
-        if (battle.enemyAtkUpMeasures > 0) eStageBadges.push({ text: `🔥ATK +35% (${battle.enemyAtkUpMeasures})`, bg: "rgba(154,52,18,0.92)", bd: "#fb923c", fg: "#ffedd5" });
-        if (battle.enemyShieldMeasures > 0) eStageBadges.push({ text: `🛡️障壁 -30% (${battle.enemyShieldMeasures})`, bg: "rgba(12,74,110,0.92)", bd: "#38bdf8", fg: "#e0f2fe" });
-        if (battle.enemyFrostDebuff) eStageBadges.push({ text: `❄️火力 -${Math.round((battle.enemyFrostReduce || 0.35)*100)}%`, bg: "rgba(6,78,59,0.90)", bd: "#34d399", fg: "#d1fae5" });
-        if (battle.enemyQuakeDebuff) eStageBadges.push({ text: `🪨火力 -${Math.round((battle.enemyQuakeReduce || 0.25)*100)}%`, bg: "rgba(6,78,59,0.90)", bd: "#34d399", fg: "#d1fae5" });
-        drawStageStatusStack(w * 0.85, h * 0.11, eStageBadges);
+            const pad = 4;
+            const barW = gw - pad * 2;
+            ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+            roundRect(ctx, gx + pad, by + 15, barW, 4, 2);
+            ctx.fill();
+            ctx.fillStyle = b.fill;
+            roundRect(ctx, gx + pad, by + 15, Math.max(3, barW * b.ratio), 4, 2);
+            ctx.fill();
+
+            ctx.font = "900 10px system-ui, sans-serif";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = b.fg;
+            ctx.textAlign = "left";
+            ctx.fillText(b.text, gx + 5, by + 8);
+            ctx.textAlign = "right";
+            ctx.fillText(b.remText, gx + gw - 5, by + 8);
+          });
+          ctx.restore();
+        };
+        const gW = battle._gaugeW || Math.min(122, Math.max(86, w * 0.25));
+        const pYStart = battle.isTutorial ? 46 : 8;
+        const eYStart = (battle.isPractice || battle.isTutorial) ? 42 : 8;
+        drawGaugeStack(6, pYStart, battle._pendingPlayerGauges || [], gW);
+        drawGaugeStack(w - gW - 6, eYStart, battle._pendingEnemyGauges || [], gW);
+        battle._pendingPlayerGauges = null;
+        battle._pendingEnemyGauges = null;
 
         for (let i = battle.popups.length - 1; i >= 0; i--) {
           const pop = battle.popups[i];
