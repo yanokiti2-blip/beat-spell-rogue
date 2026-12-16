@@ -10797,7 +10797,7 @@
           const shScale = Math.max(0.68, 1 + hopY * 0.014);
           ctx.fillStyle = "rgba(2, 6, 23, 0.56)";
           ctx.beginPath();
-          ctx.ellipse(0, 27, 25 * shScale, 6.5 * shScale, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 30, 30 * shScale, 7.5 * shScale, 0, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.translate(lungeX, hopY);
@@ -10812,7 +10812,7 @@
           if (isHurt) {
             ctx.filter = "brightness(1.45) saturate(1.3)";
           }
-          ctx.drawImage(heroSheet, col * cw, row * ch, cw, ch, -52, -72, 104, 104);
+          ctx.drawImage(heroSheet, col * cw, row * ch, cw, ch, -62, -90, 124, 124);
           ctx.filter = "none";
 
           // Elemental cast burst ring at wand tip
@@ -11077,13 +11077,14 @@
           const stunWobble = isStun ? Math.sin(ts * 0.018) * 0.14 : (isHit ? 0.12 * b.enemyHitAnim : 0);
           const hopY = (frame === 1 ? 2 : -pulse * 4.5) + (isBuffing ? -Math.sin(b.enemyBuffAnim * Math.PI) * 10 : 0);
 
+          const rankScale = b.isBoss ? 1.12 : (b.isElite ? 1.06 : 1.0);
           ctx.save();
-          ctx.scale(sc, sc);
+          ctx.scale(sc * rankScale, sc * rankScale);
 
           // Ground shadow
           ctx.fillStyle = "rgba(2, 6, 23, 0.56)";
           ctx.beginPath();
-          ctx.ellipse(0, 27, 26, 6.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 30, 31, 7.5, 0, 0, Math.PI * 2);
           ctx.fill();
 
           // Victory dissolve animation (starts after lethal hit reaction)
@@ -11118,20 +11119,20 @@
           if (isHit) {
             ctx.filter = "brightness(2.0)";
           }
-          ctx.drawImage(enemySheet, col * cw, row * ch, cw, ch, -48, -66, 96, 96);
+          ctx.drawImage(enemySheet, col * cw, row * ch, cw, ch, -60, -88, 120, 120);
           ctx.filter = "none";
 
           // Telegraph red danger exclamation & glint
           if (isTelegraph && !isStun && !b.victoryPending) {
             const pulseWarn = 0.65 + 0.35 * Math.sin(ts * 0.025);
             ctx.save();
-            ctx.font = "900 22px system-ui, sans-serif";
+            ctx.font = "900 24px system-ui, sans-serif";
             ctx.textAlign = "center";
             ctx.fillStyle = `rgba(254, 202, 202, ${pulseWarn})`;
             ctx.strokeStyle = "#dc2626";
             ctx.lineWidth = 4;
-            ctx.strokeText("!", 0, -68 - telegraph * 6);
-            ctx.fillText("!", 0, -68 - telegraph * 6);
+            ctx.strokeText("!", 0, -86 - telegraph * 6);
+            ctx.fillText("!", 0, -86 - telegraph * 6);
             ctx.restore();
           }
 
@@ -11139,8 +11140,8 @@
           if (isStun && !b.victoryPending) {
             for (let i = 0; i < 3; i++) {
               const ang = ts * 0.007 + (i * Math.PI * 2) / 3;
-              const sx2 = Math.cos(ang) * 26;
-              const sy2 = -58 + Math.sin(ang) * 7;
+              const sx2 = Math.cos(ang) * 30;
+              const sy2 = -76 + Math.sin(ang) * 8;
               ctx.fillStyle = "#fde047";
               ctx.strokeStyle = "#0f172a";
               ctx.lineWidth = 1.5;
@@ -11881,31 +11882,34 @@
         battle.playerGuardAnim = Math.max(0, battle.playerGuardAnim - dt * 3.8);
         battle.playerJustGuardAnim = Math.max(0, battle.playerJustGuardAnim - dt * 2.8);
         battle.playerHurtAnim = Math.max(0, battle.playerHurtAnim - dt * 3.6);
-        const charScale = Math.max(0.54, Math.min(1.04, Math.min(h / 245, w / 460)));
-        const px = w * 0.17;
-        const py = h * 0.63;
+        const charScale = Math.max(0.78, Math.min(1.68, Math.min(h / 165, w / 340)));
+        const px = w * 0.175;
+        const py = h * 0.69;
 
         ctx.save();
         ctx.translate(px + shakeX, py + shakeY);
         const auraPulse = 0.78 + 0.22 * Math.sin(ts * 0.008);
+        const auraCy = -24 * charScale;
         // ATK UP Golden Aura Ring & Rays
         if (battle.buffMeasures > 0) {
-          const grad = ctx.createRadialGradient(0, -4, 6, 0, -4, 46);
+          const auraR = 54 * charScale;
+          const grad = ctx.createRadialGradient(0, auraCy, 8 * charScale, 0, auraCy, auraR);
           grad.addColorStop(0, `rgba(251, 191, 36, ${0.42 * auraPulse})`);
           grad.addColorStop(0.6, `rgba(251, 146, 60, ${0.18 * auraPulse})`);
           grad.addColorStop(1, "rgba(251, 191, 36, 0)");
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(0, -4, 46, 0, Math.PI * 2);
+          ctx.arc(0, auraCy, auraR, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.save();
+          ctx.translate(0, auraCy);
           ctx.rotate(ts * 0.0022);
           ctx.strokeStyle = `rgba(253, 224, 71, ${0.85 * auraPulse})`;
-          ctx.lineWidth = 2.4;
-          ctx.setLineDash([7, 5]);
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([8, 6]);
           ctx.beginPath();
-          ctx.arc(0, -4, 34, 0, Math.PI * 2);
+          ctx.arc(0, 0, 42 * charScale, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.restore();
@@ -11913,15 +11917,16 @@
         // FOCUS Magenta/Violet Targeting Diamond Ring
         if (battle.focusMeasures > 0) {
           ctx.save();
+          ctx.translate(0, auraCy);
           ctx.rotate(-ts * 0.003);
           ctx.strokeStyle = `rgba(232, 121, 249, ${0.9 * auraPulse})`;
-          ctx.lineWidth = 2.2;
-          const dr = 39;
+          ctx.lineWidth = 2.4;
+          const dr = 47 * charScale;
           ctx.beginPath();
-          ctx.moveTo(0, -4 - dr);
-          ctx.lineTo(dr, -4);
-          ctx.lineTo(0, -4 + dr);
-          ctx.lineTo(-dr, -4);
+          ctx.moveTo(0, -dr);
+          ctx.lineTo(dr, 0);
+          ctx.lineTo(0, dr);
+          ctx.lineTo(-dr, 0);
           ctx.closePath();
           ctx.stroke();
           ctx.restore();
@@ -11930,9 +11935,9 @@
         if (battle.barrierMeasures > 0) {
           ctx.fillStyle = `rgba(56, 189, 248, ${0.14 * auraPulse})`;
           ctx.strokeStyle = `rgba(56, 189, 248, ${0.92 * auraPulse})`;
-          ctx.lineWidth = 2.6;
+          ctx.lineWidth = 2.8;
           ctx.beginPath();
-          ctx.arc(0, -4, 30, 0, Math.PI * 2);
+          ctx.arc(0, auraCy, 40 * charScale, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
@@ -12008,8 +12013,8 @@
         const enemyTelegraph = (soonestAtk && soonestBeatsLeft <= 2.2 && soonestBeatsLeft >= -0.15)
           ? Math.max(0, Math.min(1, 1 - soonestBeatsLeft / 2.2))
           : 0;
-        const ex = w * 0.83;
-        const ey = h * 0.62;
+        const ex = w * 0.825;
+        const ey = h * 0.68;
 
         ctx.save();
         ctx.translate(ex + shakeX, ey + shakeY);
