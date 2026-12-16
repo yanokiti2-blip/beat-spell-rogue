@@ -1805,6 +1805,51 @@
       opacity: 0.45;
       pointer-events: none;
     }
+    .shop-exit-btn {
+      margin-left: auto;
+      flex-shrink: 0;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 2px solid #fde68a;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.55), 0 3px 10px rgba(0, 0, 0, 0.35);
+      animation: shopExitPulse 1.8s ease-in-out infinite;
+      transition: transform 0.12s, filter 0.12s;
+    }
+    .shop-exit-btn:hover {
+      transform: scale(1.05);
+      filter: brightness(1.1);
+    }
+    .shop-exit-btn:active {
+      transform: scale(0.97);
+    }
+    @keyframes shopExitPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(245, 158, 11, 0.5), 0 3px 10px rgba(0, 0, 0, 0.35); }
+      50% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.9), 0 3px 12px rgba(234, 88, 12, 0.45); }
+    }
+    .choice-card.shop-exit-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(234, 88, 12, 0.32)) !important;
+      border: 2px solid #fbbf24 !important;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.32);
+    }
+    .choice-card.shop-exit-card:hover {
+      border-color: #fde68a !important;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.55);
+    }
+    .choice-card.shop-exit-card .choice-title {
+      color: #fef08a;
+    }
+    .relic-pill.crystal-pill {
+      background: rgba(168, 85, 247, 0.24);
+      border-color: rgba(192, 132, 252, 0.7);
+      color: #f3e8ff;
+    }
     .cmd-val {
       display: inline-flex;
       align-items: center;
@@ -2479,7 +2524,7 @@
     }
     .hub-head-row {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 10px;
       flex-shrink: 0;
     }
@@ -3645,6 +3690,7 @@
       <div class="hub-head-row">
         <h2 class="hub-heading" id="hubHeading">次のルートを選択</h2>
         <p class="hub-sub" id="hubSub">進みたいマスを選んでください</p>
+        <button class="shop-exit-btn" id="btnExitShop" type="button" style="display:none;">🚪 ショップを出る ➔</button>
       </div>
 
       <div class="dungeon-map-wrap" id="dungeonMapWrap">
@@ -6552,6 +6598,7 @@
             { id: "heal", level: 1 }
           ],
           relics: [],
+          powerCrystalCount: 0,
           map: null,
           currentNodeId: null,
           activeNode: null,
@@ -7160,7 +7207,15 @@
           el.hubDiffBadge.style.color = d.color;
         }
         el.hubRelics.innerHTML = "";
-        if (run.relics.length === 0) {
+        const crystalCnt = run.powerCrystalCount || 0;
+        if (crystalCnt > 0) {
+          const cpill = document.createElement("span");
+          cpill.className = "relic-pill crystal-pill";
+          cpill.textContent = `💎 魔力+${crystalCnt * 10}%`;
+          cpill.title = `魔力の結晶 ×${crystalCnt}（全攻撃魔法ダメージ +${crystalCnt * 10}%）`;
+          el.hubRelics.appendChild(cpill);
+        }
+        if (run.relics.length === 0 && crystalCnt === 0) {
           const span = document.createElement("span");
           span.style.color = "var(--text-sub)";
           span.style.fontSize = "0.75rem";
@@ -7211,7 +7266,7 @@
         event:  { icon: "❓", label: "イベント", desc: "何が起きるかわからない不思議な出来事。" },
         shrine: { icon: "🔮", label: "魔法獲得", desc: "未所持の魔法を3択から習得（5枠満タン時はLv引継で入替可）。" },
         relic:  { icon: "💎", label: "レリック", desc: "ビルドを強化するパッシブレリックを3択から獲得。" },
-        shop:   { icon: "🛒", label: "ショップ", desc: "ゴールドを使って回復・魔法強化・新魔法・レリックを購入。" },
+        shop:   { icon: "🛒", label: "ショップ", desc: "ゴールドを使って魔力強化・魔法レベル上げ・新魔法・レリックを購入。" },
         boss:   { icon: "👑", label: "魔王戦",   desc: "最終決戦！魔王アルカディアを打ち倒せ。" }
       };
 
@@ -7344,6 +7399,8 @@
           run.selectedNodeId = availIds[0] || null;
         }
 
+        const exitShopBtn = document.getElementById("btnExitShop");
+        if (exitShopBtn) { exitShopBtn.style.display = "none"; exitShopBtn.onclick = null; }
         el.hubChoices.innerHTML = "";
         el.hubChoices.style.display = "none";
         el.dungeonMapWrap.classList.add("open");
@@ -7461,6 +7518,8 @@
       }
 
       function showHubSubView() {
+        const exitShopBtn = document.getElementById("btnExitShop");
+        if (exitShopBtn) { exitShopBtn.style.display = "none"; exitShopBtn.onclick = null; }
         el.dungeonMapWrap.classList.remove("open");
         el.hubChoices.style.display = "grid";
       }
@@ -7649,15 +7708,15 @@
 
         const stock = [
           {
-            id: "heal_pot",
-            icon: "🧪",
-            title: "回復ポーション",
-            price: 35,
-            desc: "HPを45回復する。",
+            id: "power_crystal",
+            icon: "💎",
+            title: "魔力の結晶（全魔法+10%）",
+            price: 40,
+            desc: "この冒険中、全ての攻撃魔法ダメージを永続で+10%強化する（重複可）。",
             sold: false,
             buy: () => {
-              run.hp = Math.min(run.maxHp, run.hp + 45);
-              showToast("HPが45回復した！");
+              run.powerCrystalCount = (run.powerCrystalCount || 0) + 1;
+              showToast(`魔力の結晶を吸収！全魔法ダメージ +${run.powerCrystalCount * 10}%`);
             }
           },
           {
@@ -7769,11 +7828,24 @@
             }
           }));
 
+          const exitShopBtn = document.getElementById("btnExitShop");
+          if (exitShopBtn) {
+            exitShopBtn.style.display = "inline-flex";
+            exitShopBtn.onclick = () => {
+              audio.init();
+              audio.playInputSe("STEP");
+              exitShopBtn.style.display = "none";
+              exitShopBtn.onclick = null;
+              onDone();
+            };
+          }
+
           cards.push({
-            icon: "🗺️",
+            icon: "🚪",
             title: "ショップを出てマップへ戻る",
-            meta: "次のマスへ進む",
+            meta: "次のマスへ進む ➔",
             desc: "買い物を終えてダンジョンマップに戻る。",
+            extraClass: "shop-exit-card",
             onPick: () => onDone()
           });
 
@@ -7792,7 +7864,7 @@
         items.forEach(item => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "choice-card" + (item.sold ? " sold" : "");
+          btn.className = "choice-card" + (item.sold ? " sold" : "") + (item.extraClass ? " " + item.extraClass : "");
           btn.innerHTML = `
             <div class="choice-icon">${item.icon}</div>
             <div class="choice-title">${item.title}</div>
@@ -9215,6 +9287,7 @@
         if (hasRelic("flame_pendant") && def.element === "fire") mult *= 1.35;
         if (hasRelic("thunder_brooch") && def.isTechnical) mult *= (def.id === "meteor" ? 1.20 : 1.35);
         if (hasRelic("metronome_heart") && (allPerfect || isFocused)) mult *= 1.28;
+        if ((run.powerCrystalCount || 0) > 0) mult *= (1 + run.powerCrystalCount * 0.10);
 
         let tag = def.name;
         if (battle.jgBoostReady) {
@@ -9765,6 +9838,7 @@
             <div class="result-build-row">
               <span class="result-build-label">💎 所持レリック</span>
               ${relicChips}
+              ${(run.powerCrystalCount || 0) > 0 ? `<span class="build-chip relic">💎 魔力+${run.powerCrystalCount * 10}%</span>` : ""}
               <span class="build-chip relic" style="margin-left:auto;">💰 残金 ${run.gold || 0}G</span>
             </div>
           `;
@@ -14487,6 +14561,11 @@
           "現在の魔法を維持": "Keep Current Spells",
           "現在の魔法構成を維持した": "Kept current spell deck",
           "ショップを出てマップへ戻る": "Leave Shop & Return to Map",
+          "🚪 ショップを出る ➔": "🚪 Leave Shop ➔",
+          "次のマスへ進む ➔": "Proceed to Map ➔",
+          "魔力の結晶（全魔法+10%）": "Arcane Crystal (All Spells +10%)",
+          "この冒険中、全ての攻撃魔法ダメージを永続で+10%強化する（重複可）。": "Permanently boost all attack spell damage by +10% for this run (stackable).",
+          "ゴールドを使って魔力強化・魔法レベル上げ・新魔法・レリックを購入。": "Spend Gold on Arcane Crystals, Spell Upgrades, New Spells, and Relics.",
           "戦闘勝利！魔法をレベルアップ": "Victory! Upgrade a Spell",
           "強化前後の数値を見比べて、強化する魔法を1つ選択しよう": "Compare before/after stats and choose 1 spell to upgrade",
           "譜面と性能値を確認して、新しく習得する魔法を1つ選ぼう": "Check rhythm charts and stats to learn 1 new spell",
@@ -14744,6 +14823,9 @@
             `Floor ${f} Clear! Gold: +${g}G${rest.includes("エリート") ? " (Elite: Upgrade + Relic)" : ""}`],
           [/^🗺️\s*ダンジョンマップ（次：FLOOR\s*(\d+)\/(\d+)）$/, "🗺️ Dungeon Map (Next: FLOOR $1/$2)"],
           [/^🛒\s*魔法ショップ（所持金：(\d+)G）$/, "🛒 Magic Shop (Gold: $1G)"],
+          [/^魔力の結晶を吸収！全魔法ダメージ \+(\d+)%$/, "Absorbed Arcane Crystal! All Spell DMG +$1%"],
+          [/^💎\s*魔力\+(\d+)%$/, "💎 Power +$1%"],
+          [/^魔力の結晶（全魔法\+10%）（購入済）$/, "Arcane Crystal (+10% Spells) (Purchased)"],
           [/^🔮\s*古代の魔法陣（所持\s*(\d+)\/(\d+)）$/, "🔮 Ancient Spell Shrine ($1/$2 Spells)"],
           [/^🔮\s*古代の魔法陣（所持上限\s*(\d+)\/(\d+)・入替可）$/, "🔮 Ancient Spell Shrine (Full $1/$2 - Replace)"],
           [/^🔄\s*魔法の入れ替え（上限\s*(\d+)\/(\d+)）$/, "🔄 Replace Spell (Max $1/$2)"],
