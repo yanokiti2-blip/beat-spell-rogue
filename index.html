@@ -14004,9 +14004,10 @@
        * ======================== */
       const ONLINE_PVP_LS_URL = "bsr_online_pvp_db_url_v1";
       const ONLINE_PVP_LS_NAME = "bsr_online_pvp_name_v1";
+      const ONLINE_PVP_DEFAULT_DB_URL = "https://pingpongleague-85946-default-rtdb.asia-southeast1.firebasedatabase.app";
 
       const onlinePvp = {
-        dbUrl: (localStorage.getItem(ONLINE_PVP_LS_URL) || "").trim().replace(/\/+$/, ""),
+        dbUrl: (localStorage.getItem(ONLINE_PVP_LS_URL) || ONLINE_PVP_DEFAULT_DB_URL).trim().replace(/\/+$/, ""),
         playerName: localStorage.getItem(ONLINE_PVP_LS_NAME) || "魔法使い",
         roomCode: "",
         role: "",
@@ -14062,13 +14063,24 @@
         renderArenaLobby();
       }
 
-      async function createOnlineRoom() {
+      function normalizeRoomCodeInput(raw) {
+        return String(raw || "")
+          .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+          .trim();
+      }
+
+      async function createOnlineRoom(codeInput) {
         if (!getOnlineDbBase()) {
           showToast("❌ 先にFirebase RTDBのURLを入力して保存してください");
           return;
         }
+        const rawCode = normalizeRoomCodeInput(codeInput);
+        if (rawCode && !/^\d{4}$/.test(rawCode)) {
+          showToast("❌ ルーム番号は4桁の数字で入力してください（空欄で自動発行）");
+          return;
+        }
         stopOnlineSync();
-        const code = String(Math.floor(1000 + Math.random() * 9000));
+        const code = rawCode || String(Math.floor(1000 + Math.random() * 9000));
         const initRoom = {
           code,
           status: "waiting",
@@ -14079,7 +14091,7 @@
           events: { host: {}, guest: {} }
         };
         try {
-          await fbRequest(`bsr_pvp/rooms/${code}`, "PUT", initRoom);
+          await fbRequest(`rooms/bsr_pvp_${code}`, "PUT", initRoom);
           onlinePvp.roomCode = code;
           onlinePvp.role = "host";
           onlinePvp.roomData = initRoom;
@@ -14103,14 +14115,14 @@
           showToast("❌ 先にFirebase RTDBのURLを入力して保存してください");
           return;
         }
-        const code = String(codeInput || "").trim();
+        const code = normalizeRoomCodeInput(codeInput);
         if (!/^\d{4}$/.test(code)) {
-          showToast("❌ 4桁のルームコードを入力してください");
+          showToast("❌ 4桁のルーム番号（数字）を入力してください");
           return;
         }
         stopOnlineSync();
         try {
-          const data = await fbRequest(`bsr_pvp/rooms/${code}`, "GET");
+          const data = await fbRequest(`rooms/bsr_pvp_${code}`, "GET");
           if (!data || !data.host) {
             showToast(`❌ ルーム ${code} が見つかりません`);
             return;
@@ -14120,7 +14132,7 @@
             showToast(`💰 ルーム設定に合わせて初期Gを ${data.budget}G に合わせました`);
           }
           const myPayload = getMyOnlineBuildPayload();
-          await fbRequest(`bsr_pvp/rooms/${code}`, "PATCH", { guest: myPayload, status: "ready" });
+          await fbRequest(`rooms/bsr_pvp_${code}`, "PATCH", { guest: myPayload, status: "ready" });
           onlinePvp.roomCode = code;
           onlinePvp.role = "guest";
           onlinePvp.roomData = { ...data, guest: myPayload, status: "ready" };
@@ -14139,7 +14151,7 @@
       async function syncMyBuildToRoom() {
         if (!onlinePvp.roomCode || !onlinePvp.role) return;
         try {
-          await fbRequest(`bsr_pvp/rooms/${onlinePvp.roomCode}/${onlinePvp.role}`, "PUT", getMyOnlineBuildPayload());
+          await fbRequest(`rooms/bsr_pvp_${onlinePvp.roomCode}/${onlinePvp.role}`, "PUT", getMyOnlineBuildPayload());
           showToast("✅ 最新ビルドをルームへ反映しました");
         } catch (e) {
           showToast(`❌ 同期失敗: ${e.message}`);
@@ -14154,7 +14166,7 @@
         }
         const matchId = Date.now();
         try {
-          await fbRequest(`bsr_pvp/rooms/${onlinePvp.roomCode}`, "PATCH", {
+          await fbRequest(`rooms/bsr_pvp_${onlinePvp.roomCode}`, "PATCH", {
             host: getMyOnlineBuildPayload(),
             status: "playing",
             matchId,
@@ -14171,7 +14183,7 @@
         const pollOnce = async () => {
           if (!onlinePvp.roomCode) return;
           try {
-            const data = await fbRequest(`bsr_pvp/rooms/${onlinePvp.roomCode}`, "GET");
+            const data = await fbRequest(`rooms/bsr_pvp_${onlinePvp.roomCode}`, "GET");
             if (!data) return;
             handleOnlineRoomSnapshot(data);
           } catch (e) {}
@@ -14219,7 +14231,7 @@
         onlinePvp.sentSeq++;
         const seq = onlinePvp.sentSeq;
         const ev = { ...payload, seq, ts: Date.now() };
-        fbRequest(`bsr_pvp/rooms/${onlinePvp.roomCode}/events/${onlinePvp.role}/e_${seq}`, "PUT", ev).catch(() => {});
+        fbRequest(`rooms/bsr_pvp_${onlinePvp.roomCode}/events/${onlinePvp.role}/e_${seq}`, "PUT", ev).catch(() => {});
       }
 
       function applyIncomingOnlineEvent(ev) {
@@ -14354,7 +14366,7 @@
               <input class="online-input" id="inpOnlineName" type="text" style="flex:0 1 115px;" placeholder="プレイヤー名" value="${onlinePvp.playerName || "魔法使い"}">
               <button type="button" class="online-btn" id="btnSaveOnlineCfg">保存</button>
             </div>
-            <div style="font-size:0.64rem;color:#94a3b8;">※詠唱した魔法が「次の小節」に相手の魔法陣へ飛来する遅延吸収型の同期対戦です。</div>
+            <div style="font-size:0.64rem;color:#94a3b8;">※設定済みのFirebase RTDBを初期セット済みです。このまま「ルーム作成」で即対戦できます（次小節リレー同期方式）。</div>
           </div>
 
           <div class="online-card">
@@ -14364,10 +14376,11 @@
             </div>
             ${!inRoom ? `
               <div class="online-row">
-                <button type="button" class="online-btn primary" id="btnOnlineCreate">🏠 ルーム作成 (${arenaState.budget}G)</button>
-                <input class="online-input" id="inpOnlineCode" type="text" maxlength="4" style="flex:0 1 90px;text-align:center;" placeholder="4桁コード">
+                <input class="online-input" id="inpOnlineCode" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" style="flex:0 1 112px;text-align:center;font-weight:900;letter-spacing:0.14em;" placeholder="4桁番号">
+                <button type="button" class="online-btn primary" id="btnOnlineCreate">🏠 作成 (${arenaState.budget}G)</button>
                 <button type="button" class="online-btn" id="btnOnlineJoin">🚪 参加</button>
               </div>
+              <div style="font-size:0.64rem;color:#94a3b8;">※好きな4桁の数字を入力して「作成」→相手が同じ4桁で「参加」（空欄で作成するとランダム4桁を自動発行）。</div>
             ` : `
               <div class="online-row" style="justify-content:space-between;">
                 <div class="online-row">
@@ -14402,7 +14415,7 @@
           });
         }
         const createBtn = box.querySelector("#btnOnlineCreate");
-        if (createBtn) createBtn.addEventListener("click", () => createOnlineRoom());
+        if (createBtn) createBtn.addEventListener("click", () => createOnlineRoom(box.querySelector("#inpOnlineCode")?.value));
         const joinBtn = box.querySelector("#btnOnlineJoin");
         if (joinBtn) joinBtn.addEventListener("click", () => joinOnlineRoom(box.querySelector("#inpOnlineCode")?.value));
         const leaveBtn = box.querySelector("#btnOnlineLeave");
