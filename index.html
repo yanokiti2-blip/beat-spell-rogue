@@ -3965,7 +3965,7 @@
         <span class="arena-rule-chip">🚫 ヒール禁止</span>
         <span class="arena-rule-chip">📉 ドレイン/クレンズ回復50%</span>
         <span class="arena-rule-chip">🔥 12小節〜サドンデス(+15%/小節)</span>
-        <span class="arena-rule-chip info">❤️ HP 350 / ハートなし1本勝負</span>
+        <span class="arena-rule-chip info">❤️ HP 600 / 対戦ダメ調整・1本勝負</span>
         <span class="arena-rule-chip info">🔒 魔法最大Lv.4 / 最大4枠・レリック2枠</span>
       </div>
 
@@ -8561,7 +8561,7 @@
         const floorIdx = Math.max(0, ((run && run.floor) || 1) - 1);
         const floorHpMult = (run.isPractice || isBoss) ? 1.0 : (1 + floorIdx * 0.04);
         const floorDmgMult = (run.isPractice || isBoss) ? 1.0 : (1 + floorIdx * 0.025);
-        const scaledMaxHp = run.isPractice
+        const scaledMaxHp = (run.isPractice || run.isArena)
           ? template.maxHp
           : Math.max(100, Math.round(template.maxHp * diff.hpMult * floorHpMult * (isElite ? 1.38 : 1.0)));
         const track = resolveBattleTrack(template);
@@ -9271,7 +9271,7 @@
           run.hp = Math.min(run.maxHp, run.hp + 5);
         }
         if (battle.enemyBurnStacks > 0 && !battle.finished && !battle.victoryPending) {
-          const burnDmg = battle.enemyBurnStacks * 10;
+          const burnDmg = Math.max(2, Math.round(battle.enemyBurnStacks * 10 * ((run && run.isArena) ? 0.5 * getArenaSuddenDeathMult() : 1.0)));
           applyDamageToEnemy(burnDmg, `🔥火傷x${battle.enemyBurnStacks}`);
         }
         if (battle.meteorOverheatMeasures > 0) battle.meteorOverheatMeasures--;
@@ -9725,7 +9725,7 @@
         if (hasRelic("thunder_brooch") && def.isTechnical) mult *= (def.id === "meteor" ? 1.20 : 1.35);
         if (hasRelic("metronome_heart") && (allPerfect || isFocused)) mult *= 1.28;
         if ((run.powerCrystalCount || 0) > 0) mult *= (1 + run.powerCrystalCount * 0.10);
-        if (run && run.isArena) mult *= getArenaSuddenDeathMult();
+        if (run && run.isArena) mult *= ARENA_PLAYER_DMG_SCALE * getArenaSuddenDeathMult();
 
         let tag = def.name;
         if (battle.jgBoostReady) {
@@ -10045,6 +10045,10 @@
 
       function showBattleVictoryOverlay() {
         if (!battle || !el.battleResultOverlay) return;
+        if (run && run.isArena) {
+          showArenaResult(true);
+          return;
+        }
         playSceneBgm("victory");
         const st = battle.battleStats;
         const total = st.perfect + st.good + st.miss;
@@ -10132,10 +10136,6 @@
         const brColsEl = document.getElementById("brMainCols");
         if (brColsEl) brColsEl.classList.toggle("single-col", Boolean(run.isPractice));
 
-        if (run && run.isArena) {
-          showArenaResult(true);
-          return;
-        }
         el.brRankBadge.textContent = `🏆 VICTORY • RANK ${rank} • Lv.${battle.diff.level} ${battle.diff.name}`;
         el.brTitle.textContent = `${battle.enemyDef.emoji} ${battle.isElite ? "[ELITE] " : ""}${battle.enemyDef.name} を撃破！`;
         el.brSub.textContent = battle.isBoss
@@ -13271,7 +13271,8 @@
       const ARENA_MAX_RELICS = 2;
       const ARENA_MAX_CRYSTALS = 3;
       const ARENA_PRICES = { spell: 55, upgrade: 45, relic: 80, crystal: 40 };
-      const ARENA_DUEL_HP = 350;
+      const ARENA_DUEL_HP = 600;
+      const ARENA_PLAYER_DMG_SCALE = 0.32;
 
       const ARENA_PRESET_RIVALS = [
         {
@@ -13681,7 +13682,7 @@
         }
         const picked = atkPool[measureIdx % atkPool.length];
         const def = SPELL_DB[picked.id];
-        let baseDmg = calcSpellPower(def, picked.level) * 0.56 * crystalMult * sdMult;
+        let baseDmg = calcSpellPower(def, picked.level) * 0.36 * crystalMult * sdMult;
         if (hasRvRelic("flame_pendant") && def.element === "fire") baseDmg *= 1.25;
         if (hasRvRelic("thunder_brooch") && def.isTechnical) baseDmg *= 1.20;
         if (hasRvRelic("metronome_heart")) baseDmg *= 1.15;
@@ -13749,6 +13750,7 @@
             battle.arenaRival = rv;
             battle.enemyMaxHp = ARENA_DUEL_HP + rvExtraHp;
             battle.enemyHp = battle.enemyMaxHp;
+            battle._logicalEnemyHp = battle.enemyMaxHp;
             updateBattleHud();
           }
         });
@@ -13756,11 +13758,16 @@
 
       function showArenaResult(victory) {
         if (!battle) return;
-        battle.finished = true;
+        const bSnap = battle;
+        const rv = bSnap.arenaRival || getSelectedArenaRival();
+        const st = bSnap.battleStats || { perfect: 0, good: 0, miss: 0, justGuard: 0, spellsCast: 0, measures: 0 };
+        const maxCombo = bSnap.maxCombo || 0;
+        const enemyHpLeft = Math.max(0, bSnap.enemyHp || 0);
+        const enemyMaxHp = bSnap.enemyMaxHp || ARENA_DUEL_HP;
+        bSnap.finished = true;
         stopBattleLoop();
         playSceneBgm(victory ? "victory" : "defeat");
-        const rv = battle.arenaRival || getSelectedArenaRival();
-        const st = battle.stats;
+
         const total = st.perfect + st.good + st.miss;
         const acc = total > 0 ? Math.round(((st.perfect + st.good * 0.6) / total) * 100) : 0;
         const bannerEl = document.getElementById("brScoreBanner");
@@ -13782,10 +13789,10 @@
         el.brTitle.textContent = victory ? `${rv.emoji} ${rv.name} に勝利！` : `${rv.emoji} ${rv.name} に敗北…`;
         el.brSub.textContent = victory
           ? `残りHP ${run.hp}/${run.maxHp}（${st.measures}小節決着）`
-          : `相手の残りHP ${battle.enemyHp}/${battle.enemyMaxHp}（${st.measures}小節）`;
+          : `相手の残りHP ${enemyHpLeft}/${enemyMaxHp}（${st.measures}小節）`;
         el.brStatsGrid.innerHTML = `
           <div><div class="br-cell-label">リズム精度</div><div class="br-cell-val" style="color:var(--accent-step);">${acc}%</div></div>
-          <div><div class="br-cell-label">MAX COMBO</div><div class="br-cell-val" style="color:var(--gold);">${battle.maxCombo}</div></div>
+          <div><div class="br-cell-label">MAX COMBO</div><div class="br-cell-val" style="color:var(--gold);">${maxCombo}</div></div>
           <div><div class="br-cell-label">JUST GUARD</div><div class="br-cell-val" style="color:var(--accent-guard);">${st.justGuard}回</div></div>
           <div><div class="br-cell-label">PERFECT</div><div class="br-cell-val">${st.perfect}</div></div>
           <div><div class="br-cell-label">GOOD / MISS</div><div class="br-cell-val">${st.good} / ${st.miss}</div></div>
@@ -15823,7 +15830,7 @@
           "🚫 ヒール禁止": "🚫 Heal Banned",
           "📉 ドレイン/クレンズ回復50%": "📉 Drain/Cleanse Heal -50%",
           "🔥 12小節〜サドンデス(+15%/小節)": "🔥 Sudden Death @Bar 12 (+15%/bar)",
-          "❤️ HP 350 / ハートなし1本勝負": "❤️ 350 HP / Sudden KO",
+          "❤️ HP 600 / 対戦ダメ調整・1本勝負": "❤️ 600 HP / PvP Damage Scaled • Sudden KO",
           "🔒 魔法最大Lv.4 / 最大4枠・レリック2枠": "🔒 Max Lv.4 / 4 Spells / 2 Relics",
           "🧙 あなたのビルド": "🧙 Your Build",
           "📋 ビルドコード発行": "📋 Copy Build Code",
