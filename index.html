@@ -4366,6 +4366,14 @@
               <button type="button" class="arena-rule-opt" data-val="0.45">0.45x（高火力）</button>
             </div>
           </div>
+          <div class="arena-rule-group">
+            <div class="arena-rule-label"><span>🎭 キャラ絵（相手表示 / オンライン自分）</span></div>
+            <select class="online-input" id="selRulesArenaSprite" style="width:100%;"></select>
+          </div>
+          <div class="arena-rule-group">
+            <div class="arena-rule-label"><span>🎵 対戦BGM（曲）</span></div>
+            <select class="online-input" id="selRulesArenaSong" style="width:100%;"></select>
+          </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
           <button type="button" class="icon-btn" id="btnResetArenaRules">🔄 標準ルールに戻す</button>
@@ -8706,10 +8714,11 @@
       /* ========================
        * BATTLE ENGINE (Free On-Beat Start Across Measures)
        * ======================== */
-      function resolveBattleTrack(enemyDef) {
-        const meta = (settings.bgmMode === "auto")
+      function resolveBattleTrack(enemyDef, forcedTrackId = null) {
+        const chosenId = forcedTrackId || settings.bgmMode;
+        const meta = (!chosenId || chosenId === "auto")
           ? getEnemyAssignedTrackMeta(enemyDef)
-          : (getAnyTrackMeta(settings.bgmMode) || getEnemyAssignedTrackMeta(enemyDef));
+          : (getAnyTrackMeta(chosenId) || getEnemyAssignedTrackMeta(enemyDef));
 
         if (meta && meta.isUserTrack && meta.userTrack) {
           return {
@@ -8758,7 +8767,7 @@
         const scaledMaxHp = (run.isPractice || run.isArena)
           ? template.maxHp
           : Math.max(100, Math.round(template.maxHp * diff.hpMult * floorHpMult * (isElite ? 1.38 : 1.0)));
-        const track = resolveBattleTrack(template);
+        const track = resolveBattleTrack(template, opts.forcedTrackId || null);
 
         if (track.userTrack) {
           isLoadingBattleAudio = true;
@@ -8785,6 +8794,10 @@
 
         battle = {
           enemyDef: template,
+          arenaRival: opts.arenaRival || null,
+          onlineMatchId: opts.onlineMatchId || null,
+          onlineMeasureActions: {},
+          arenaBgTheme: opts.bgTheme || null,
           isElite,
           isBoss,
           diff,
@@ -9463,6 +9476,7 @@
 
         if (hasRelic("metronome_heart") && battle.combo >= 5 && run.hp > 0 && run.hp < run.maxHp) {
           run.hp = Math.min(run.maxHp, run.hp + 5);
+          if (run.isOnlinePvp) syncOnlineMyHp();
         }
         if (battle.enemyBurnStacks > 0 && !battle.finished && !battle.victoryPending) {
           const burnDmg = Math.max(2, Math.round(battle.enemyBurnStacks * 10 * ((run && run.isArena) ? 0.5 * getArenaSuddenDeathMult() : 1.0)));
@@ -9652,6 +9666,7 @@
             if (run.hp > 0) {
               run.hp = Math.max(1, run.hp - chipDmg);
               battle.tookDamage = true;
+              if (run.isOnlinePvp) syncOnlineMyHp();
             }
             if (battle.barrierMeasures > 0) {
               const arenaCounterMult = isArenaMode ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
@@ -9828,6 +9843,7 @@
           const arenaHealFactor = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.50) : 1.0;
           const healAmt = Math.max(4, Math.round(baseVal * accMult * arenaHealFactor));
           run.hp = Math.min(run.maxHp, run.hp + healAmt);
+          if (run.isOnlinePvp) syncOnlineMyHp();
           addPopup(0.18, 0.40, `+${healAmt}`, "#34d399", "num");
           addPopup(0.18, 0.29, "💚 ヒール", "#a7f3d0", "label");
           spawnParticles(0.20, 0.52, "#34d399", 24);
@@ -9859,6 +9875,7 @@
           const arenaHealPenalty = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.5) : 1.0;
           const healAmt = Math.max(1, Math.round(baseVal * accMult * bonusMult * arenaHealPenalty));
           run.hp = Math.min(run.maxHp, run.hp + healAmt);
+          if (run.isOnlinePvp) syncOnlineMyHp();
           if (cleared.length > 0) {
             battle.combo += 2;
             battle.maxCombo = Math.max(battle.maxCombo, battle.combo);
@@ -9986,6 +10003,7 @@
           if (!opts.isDemo && !run.isPractice && run.hp > 1) {
             const recoil = 12;
             run.hp = Math.max(1, run.hp - recoil);
+            if (run.isOnlinePvp) syncOnlineMyHp();
             addPopup(0.18, 0.46, `🔥 反動 -${recoil}`, "#fb7185", "status");
           }
         }
@@ -10057,6 +10075,7 @@
           const arenaHealPenalty = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.5) : 1.0;
           const heal = Math.max(1, Math.round(baseHeal * accMult * arenaHealPenalty));
           run.hp = Math.min(run.maxHp, run.hp + heal);
+          if (run.isOnlinePvp) syncOnlineMyHp();
           addPopup(0.18, 0.42, `+${heal}`, "#c084fc", "num");
         }
       }
@@ -10080,8 +10099,11 @@
         }
         const delayMs = spellId && SPELL_IMPACT_DELAY_MS[spellId] ? SPELL_IMPACT_DELAY_MS[spellId] : 0;
 
-        bRef._logicalEnemyHp = Math.max(0, bRef._logicalEnemyHp - dmg);
-        const isLethal = !run.isPractice && bRef._logicalEnemyHp <= 0 && !bRef.finished;
+        const isOnlineMatch = Boolean(run && run.isOnlinePvp);
+        if (!isOnlineMatch) {
+          bRef._logicalEnemyHp = Math.max(0, bRef._logicalEnemyHp - dmg);
+        }
+        const isLethal = !run.isPractice && !isOnlineMatch && bRef._logicalEnemyHp <= 0 && !bRef.finished;
 
         if (isLethal) {
           // Immediately mark battle finished and fade out rhythm magic circle & BGM
@@ -10100,10 +10122,12 @@
 
         const triggerImpact = () => {
           if (!battle || battle !== bRef) return;
-          bRef.enemyHp = Math.max(0, bRef.enemyHp - dmg);
+          if (!isOnlineMatch) {
+            bRef.enemyHp = Math.max(0, bRef.enemyHp - dmg);
+          }
           bRef.enemyHitAnim = 1;
           bRef.screenShake = Math.max(bRef.screenShake || 0, isLethal ? 12 : 7);
-          addPopup(0.83, 0.43, `-${dmg}`, isLethal ? "#fde047" : "#fb923c", "num");
+          addPopup(0.83, 0.43, isOnlineMatch ? `⚡${dmg}送信` : `-${dmg}`, isLethal ? "#fde047" : "#fb923c", "num");
           addPopup(0.83, 0.31, label, "#f8fafc", "label");
           spawnParticles(0.81, 0.56, isLethal ? "#fde047" : "#fb923c", isLethal ? 32 : 22);
 
@@ -13594,6 +13618,8 @@
         dmgScale: 0.32
       };
 
+      const ARENA_CHAR_CHOICES = ["slime", "sprout", "griffin", "nanaha", "ogre", "golem", "matador", "gatekeeper", "arcade", "mammoth", "phantom", "boss"];
+
       const arenaState = {
         budget: 350,
         goldLeft: 350,
@@ -13603,8 +13629,43 @@
         activeTab: "spells",
         selectedRivalId: "rival_ren",
         customRival: null,
+        mySpriteId: localStorage.getItem("bsr_arena_sprite_v1") || "random",
+        songChoice: localStorage.getItem("bsr_arena_song_v1") || "random",
         rules: { ...ARENA_DEFAULT_RULES }
       };
+
+      function resolveArenaSpriteId(choice) {
+        if (choice && choice !== "random" && ENEMY_DB[choice]) return choice;
+        return ARENA_CHAR_CHOICES[Math.floor(Math.random() * ARENA_CHAR_CHOICES.length)];
+      }
+
+      function resolveArenaSongId(choice) {
+        const all = getAllTracksMeta();
+        if (choice && choice !== "random" && getAnyTrackMeta(choice)) return choice;
+        if (all.length > 0) return all[Math.floor(Math.random() * all.length)].id;
+        return "arena";
+      }
+
+      function getArenaSpriteOptionsHtml(selectedVal, includeRivalOption = false) {
+        const opts = [];
+        if (includeRivalOption) opts.push(`<option value="rival"${selectedVal === "rival" ? " selected" : ""}>👤 ライバル固有キャラ</option>`);
+        opts.push(`<option value="random"${selectedVal === "random" ? " selected" : ""}>🎲 ランダム</option>`);
+        ARENA_CHAR_CHOICES.forEach(id => {
+          const en = ENEMY_DB[id];
+          if (!en) return;
+          opts.push(`<option value="${id}"${selectedVal === id ? " selected" : ""}>${en.emoji} ${en.name}</option>`);
+        });
+        return opts.join("");
+      }
+
+      function getArenaSongOptionsHtml(selectedVal) {
+        const opts = [`<option value="random"${selectedVal === "random" ? " selected" : ""}>🎲 ランダム</option>`];
+        getAllTracksMeta().forEach(t => {
+          const tag = t.isUserTrack ? "♪" : "🎹";
+          opts.push(`<option value="${t.id}"${selectedVal === t.id ? " selected" : ""}>${tag} ${t.title} (${t.bpm} BPM)</option>`);
+        });
+        return opts.join("");
+      }
 
       function getArenaRules() {
         return arenaState.rules || ARENA_DEFAULT_RULES;
@@ -14059,22 +14120,30 @@
         run.powerCrystalCount = arenaState.crystals;
 
         const rvExtraHp = (rv.relics || []).includes("vital_elixir") ? 30 : 0;
-        const arenaEnemyId = rv.spriteId || "nanaha";
+        const arenaEnemyId = (arenaState.mySpriteId && arenaState.mySpriteId !== "rival")
+          ? resolveArenaSpriteId(arenaState.mySpriteId)
+          : (rv.spriteId || "nanaha");
         const baseTemplate = ENEMY_DB[arenaEnemyId] || ENEMY_DB.nanaha;
+        const chosenTrackId = resolveArenaSongId(arenaState.songChoice);
         ENEMY_DB._arena_rival = {
           id: arenaEnemyId,
           name: rv.name,
           emoji: rv.emoji,
-          songId: rv.bgTheme || "arena",
+          songId: rv.bgTheme || ENEMY_BG_THEME[arenaEnemyId] || "arena",
           bpm: baseTemplate.bpm || 126,
           maxHp: getArenaHp() + rvExtraHp,
           weakness: rv.weakness || null,
           resist: rv.resist || null,
           script: baseTemplate.script
         };
-        startBattle("_arena_rival", { isElite: false, isBoss: false }).then(() => {
+        startBattle("_arena_rival", {
+          isElite: false,
+          isBoss: false,
+          arenaRival: rv,
+          bgTheme: rv.bgTheme || ENEMY_BG_THEME[arenaEnemyId] || "arena",
+          forcedTrackId: chosenTrackId
+        }).then(() => {
           if (battle) {
-            battle.arenaRival = rv;
             battle.enemyMaxHp = getArenaHp() + rvExtraHp;
             battle.enemyHp = battle.enemyMaxHp;
             battle._logicalEnemyHp = battle.enemyMaxHp;
@@ -14157,6 +14226,10 @@
       }
       function openArenaRulesModal() {
         draftArenaRules = { ...getArenaRules() };
+        const spSel = document.getElementById("selRulesArenaSprite");
+        if (spSel) spSel.innerHTML = getArenaSpriteOptionsHtml(arenaState.mySpriteId, true);
+        const sgSel = document.getElementById("selRulesArenaSong");
+        if (sgSel) sgSel.innerHTML = getArenaSongOptionsHtml(arenaState.songChoice);
         syncArenaRulesModalUI();
         document.getElementById("arenaRulesModal")?.classList.add("open");
       }
@@ -14190,6 +14263,16 @@
       });
       document.getElementById("btnApplyArenaRules")?.addEventListener("click", () => {
         audio.init(); audio.playInputSe("CAST");
+        const spSel = document.getElementById("selRulesArenaSprite");
+        if (spSel) {
+          arenaState.mySpriteId = spSel.value;
+          localStorage.setItem("bsr_arena_sprite_v1", arenaState.mySpriteId);
+        }
+        const sgSel = document.getElementById("selRulesArenaSong");
+        if (sgSel) {
+          arenaState.songChoice = sgSel.value;
+          localStorage.setItem("bsr_arena_song_v1", arenaState.songChoice);
+        }
         applyArenaRules(draftArenaRules);
         closeArenaRulesModal();
         if (onlinePvp.roomCode && onlinePvp.role === "host") {
@@ -14275,6 +14358,7 @@
         }
         const url = `${base}/${path.replace(/^\/+/, "")}.json`;
         const opts = { method, headers: { "Content-Type": "application/json" } };
+        if (method === "GET") opts.cache = "no-store";
         if (body !== undefined) opts.body = JSON.stringify(body);
         const res = await fetch(url, opts);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -14284,12 +14368,22 @@
       function getMyOnlineBuildPayload() {
         return {
           name: onlinePvp.playerName || "魔法使い",
+          spriteId: resolveArenaSpriteId(arenaState.mySpriteId),
           budget: arenaState.budget,
           spells: arenaState.spells.map(s => ({ id: s.id, level: s.level })),
           relics: arenaState.relics.slice(),
           crystals: arenaState.crystals,
           updatedAt: Date.now()
         };
+      }
+
+      function syncOnlineMyHp() {
+        if (!run || !run.isOnlinePvp || !onlinePvp.roomCode || !onlinePvp.role) return;
+        sendOnlineBattleEvent({
+          kind: run.hp === 0 ? "ko" : "hp",
+          hp: run.hp,
+          maxHp: run.maxHp
+        });
       }
 
       function stopOnlineSync() {
@@ -14302,6 +14396,7 @@
         onlinePvp.role = "";
         onlinePvp.roomData = null;
         onlinePvp.active = false;
+        onlinePvp.launchingMatchId = null;
         onlinePvp.incomingQueue = [];
         onlinePvp.statusText = "未接続";
         renderArenaLobby();
@@ -14330,6 +14425,7 @@
           status: "waiting",
           budget: arenaState.budget,
           rules: { ...getArenaRules() },
+          songId: resolveArenaSongId(arenaState.songChoice),
           createdAt: Date.now(),
           host: getMyOnlineBuildPayload(),
           guest: null,
@@ -14342,6 +14438,7 @@
           onlinePvp.roomData = initRoom;
           onlinePvp.sentSeq = 0;
           onlinePvp.lastOpponentSeq = 0;
+          onlinePvp.launchingMatchId = null;
           onlinePvp.incomingQueue = [];
           onlinePvp.statusText = `ルーム ${code} 待機中（相手待ち）`;
           startOnlineRoomWatch();
@@ -14386,6 +14483,7 @@
           onlinePvp.roomData = { ...data, guest: myPayload, status: "ready" };
           onlinePvp.sentSeq = 0;
           onlinePvp.lastOpponentSeq = 0;
+          onlinePvp.launchingMatchId = null;
           onlinePvp.incomingQueue = [];
           onlinePvp.statusText = `ルーム ${code} 参加完了（ホスト開始待ち）`;
           startOnlineRoomWatch();
@@ -14416,6 +14514,8 @@
         try {
           await fbRequest(`rooms/bsr_pvp_${onlinePvp.roomCode}`, "PATCH", {
             host: getMyOnlineBuildPayload(),
+            rules: { ...getArenaRules() },
+            songId: resolveArenaSongId(arenaState.songChoice),
             status: "playing",
             matchId,
             events: { host: {}, guest: {} }
@@ -14428,20 +14528,23 @@
       function startOnlineRoomWatch() {
         stopOnlineSync();
         if (!onlinePvp.roomCode) return;
+        let polling = false;
         const pollOnce = async () => {
-          if (!onlinePvp.roomCode) return;
+          if (!onlinePvp.roomCode || polling) return;
+          polling = true;
           try {
             const data = await fbRequest(`rooms/bsr_pvp_${onlinePvp.roomCode}`, "GET");
-            if (!data) return;
-            handleOnlineRoomSnapshot(data);
-          } catch (e) {}
+            if (data) handleOnlineRoomSnapshot(data);
+          } catch (e) {
+          } finally {
+            polling = false;
+          }
         };
         pollOnce();
         onlinePvp.pollTimer = setInterval(pollOnce, 450);
       }
 
       function handleOnlineRoomSnapshot(data) {
-        const prevMatchId = onlinePvp.roomData ? onlinePvp.roomData.matchId : null;
         onlinePvp.roomData = data;
         const oppRole = onlinePvp.role === "host" ? "guest" : "host";
         const opp = data[oppRole];
@@ -14452,7 +14555,9 @@
           onlinePvp.statusText = `ルーム ${onlinePvp.roomCode} 準備OK（相手: ${opp ? opp.name : "---"}）`;
         } else if (data.status === "playing") {
           onlinePvp.statusText = `ルーム ${onlinePvp.roomCode} 対戦中！`;
-          if (data.matchId && data.matchId !== prevMatchId && (!battle || !run || !run.isOnlinePvp || battle.onlineMatchId !== data.matchId)) {
+          const alreadyRunning = Boolean(battle && run && run.isOnlinePvp && battle.onlineMatchId === data.matchId);
+          if (data.matchId && !alreadyRunning && onlinePvp.launchingMatchId !== data.matchId) {
+            onlinePvp.launchingMatchId = data.matchId;
             launchOnlinePvpBattle(data);
           }
         }
@@ -14485,8 +14590,17 @@
       function applyIncomingOnlineEvent(ev) {
         if (!battle || battle.finished) return;
         if (typeof ev.hp === "number") {
-          battle.enemyHp = Math.max(0, Math.min(battle.enemyMaxHp, ev.hp));
-          battle._logicalEnemyHp = battle.enemyHp;
+          const clampedHp = Math.max(0, Math.min(battle.enemyMaxHp, ev.hp));
+          const delta = clampedHp - battle.enemyHp;
+          battle.enemyHp = clampedHp;
+          battle._logicalEnemyHp = clampedHp;
+          if (delta < 0) {
+            battle.enemyHitAnim = 1;
+            addPopup(0.83, 0.43, `${delta}`, "#fde047", "num");
+            spawnParticles(0.81, 0.56, "#fb923c", 18);
+          } else if (delta > 0) {
+            addPopup(0.83, 0.43, `+${delta}`, "#34d399", "num");
+          }
           updateBattleHud();
         }
         if (ev.kind === "ko" || (typeof ev.hp === "number" && ev.hp <= 0)) {
@@ -14513,9 +14627,9 @@
           if (ev.dmg > 0 && run.hp > 0) {
             run.hp = Math.max(0, run.hp - ev.dmg);
             addPopup(0.18, 0.44, `-${ev.dmg}`, "#f43f5e", "num");
+            syncOnlineMyHp();
             updateBattleHud();
             if (run.hp === 0) {
-              sendOnlineBattleEvent({ kind: "ko", hp: 0, maxHp: run.maxHp });
               battle.finished = true;
               setTimeout(() => showArenaResult(false), 600);
             }
@@ -14523,33 +14637,80 @@
           return;
         }
         if (ev.kind === "spell") {
-          onlinePvp.incomingQueue.push(ev);
-        }
-      }
-
-      function getOnlineOpponentAction(measureIdx) {
-        if (onlinePvp.incomingQueue.length > 0) {
-          const ev = onlinePvp.incomingQueue.shift();
-          return {
+          const actionObj = {
             type: ev.type || "attack",
             beats: Array.isArray(ev.beats) && ev.beats.length ? ev.beats : [2],
             dmg: Math.max(6, Math.round(ev.dmg || 20)),
             label: ev.label || "🌐 相手の魔法"
           };
+          addPopup(0.80, 0.25, `⚡ 相手詠唱: ${actionObj.label}`, "#f472b6", "status");
+          // If the upcoming measure (measureIndex + 1) was already cached as idle and hasn't started yet, inject directly!
+          const nextM = Math.max(0, (battle.measureIndex || 0) + 1);
+          const cachedNext = battle.onlineMeasureActions && battle.onlineMeasureActions[nextM];
+          if (cachedNext && cachedNext.type === "idle" && audio.ctx) {
+            const firstBeatTime = getAudioTimeForAbsBeat(nextM * 4 + actionObj.beats[0]);
+            if (firstBeatTime - audio.now() > 0.28) {
+              battle.onlineMeasureActions[nextM] = actionObj;
+              battle.nextAction = actionObj;
+              actionObj.beats.forEach(b => {
+                const absBeat = nextM * 4 + b;
+                battle.attackStates.push({
+                  measureIdx: nextM,
+                  beat: b,
+                  absBeat,
+                  dmg: actionObj.dmg,
+                  type: actionObj.type,
+                  label: actionObj.label,
+                  resolved: false,
+                  guarded: false,
+                  warned1: false,
+                  time: getAudioTimeForAbsBeat(absBeat)
+                });
+              });
+              updateBattleHud();
+              return;
+            }
+          }
+          onlinePvp.incomingQueue.push(actionObj);
         }
-        return { type: "idle", beats: [], dmg: 0, label: "🌐 相手詠唱待ち" };
+      }
+
+      function getOnlineOpponentAction(measureIdx) {
+        if (battle && battle.onlineMeasureActions && battle.onlineMeasureActions[measureIdx]) {
+          return battle.onlineMeasureActions[measureIdx];
+        }
+        const canConsume = !battle || measureIdx >= Math.max(0, (battle.measureIndex || 0) + 1);
+        let res = { type: "idle", beats: [], dmg: 0, label: "🌐 相手詠唱待ち" };
+        if (canConsume && onlinePvp.incomingQueue.length > 0) {
+          res = onlinePvp.incomingQueue.shift();
+        }
+        if (battle) {
+          if (!battle.onlineMeasureActions) battle.onlineMeasureActions = {};
+          battle.onlineMeasureActions[measureIdx] = res;
+        }
+        return res;
       }
 
       function launchOnlinePvpBattle(roomData) {
         const oppRole = onlinePvp.role === "host" ? "guest" : "host";
         const opp = roomData[oppRole];
         if (!opp) return;
+        if (roomData.rules) {
+          applyArenaRules(roomData.rules, { silent: true });
+        }
         onlinePvp.sentSeq = 0;
         onlinePvp.lastOpponentSeq = 0;
         onlinePvp.incomingQueue = [];
 
         const extraHp = arenaState.relics.includes("vital_elixir") ? 30 : 0;
         const oppExtraHp = (opp.relics || []).includes("vital_elixir") ? 30 : 0;
+        const oppSpriteId = resolveArenaSpriteId(opp.spriteId || "gatekeeper");
+        const oppTemplate = ENEMY_DB[oppSpriteId] || ENEMY_DB.gatekeeper;
+        const bgTheme = ENEMY_BG_THEME[oppSpriteId] || "arena";
+        const matchSongId = (arenaState.songChoice && arenaState.songChoice !== "random")
+          ? arenaState.songChoice
+          : (roomData.songId || resolveArenaSongId("random"));
+
         run = createNewRun(false);
         run.isArena = true;
         run.isOnlinePvp = true;
@@ -14566,9 +14727,9 @@
         const oppProfile = {
           id: "online_opp",
           name: `🌐 ${opp.name || "オンライン相手"}`,
-          emoji: "🌐",
-          spriteId: "gatekeeper",
-          bgTheme: "arena",
+          emoji: oppTemplate.emoji || "🌐",
+          spriteId: oppSpriteId,
+          bgTheme,
           weakness: null,
           resist: null,
           spells: opp.spells || [],
@@ -14576,20 +14737,25 @@
           crystals: opp.crystals || 0
         };
         ENEMY_DB._arena_rival = {
-          id: "gatekeeper",
+          id: oppSpriteId,
           name: oppProfile.name,
-          emoji: "🌐",
-          songId: "arena",
-          bpm: 124,
+          emoji: oppProfile.emoji,
+          songId: bgTheme,
+          bpm: oppTemplate.bpm || 124,
           maxHp: getArenaHp() + oppExtraHp,
           weakness: null,
           resist: null,
-          script: ENEMY_DB.gatekeeper.script
+          script: oppTemplate.script
         };
-        startBattle("_arena_rival", { isElite: false, isBoss: false }).then(() => {
+        startBattle("_arena_rival", {
+          isElite: false,
+          isBoss: false,
+          arenaRival: oppProfile,
+          onlineMatchId: roomData.matchId,
+          bgTheme,
+          forcedTrackId: matchSongId
+        }).then(() => {
           if (battle) {
-            battle.arenaRival = oppProfile;
-            battle.onlineMatchId = roomData.matchId;
             battle.enemyMaxHp = getArenaHp() + oppExtraHp;
             battle.enemyHp = battle.enemyMaxHp;
             battle._logicalEnemyHp = battle.enemyMaxHp;
@@ -14610,8 +14776,14 @@
           <div class="online-card">
             <div class="online-row" style="align-items:center;">
               <label for="inpOnlineName" style="font-size:0.76rem;font-weight:900;color:#bae6fd;white-space:nowrap;">👤 プレイヤー名</label>
-              <input class="online-input" id="inpOnlineName" type="text" maxlength="16" style="flex:1 1 140px;" placeholder="プレイヤー名を入力" value="${onlinePvp.playerName || "魔法使い"}">
+              <input class="online-input" id="inpOnlineName" type="text" maxlength="16" style="flex:1 1 130px;" placeholder="プレイヤー名を入力" value="${onlinePvp.playerName || "魔法使い"}">
               <button type="button" class="online-btn" id="btnSaveOnlineCfg">保存</button>
+            </div>
+            <div class="online-row" style="align-items:center;">
+              <label style="font-size:0.72rem;font-weight:800;color:#cbd5e1;white-space:nowrap;">🎭 自分のキャラ</label>
+              <select class="online-input" id="selOnlineSprite" style="flex:1 1 120px;">${getArenaSpriteOptionsHtml(arenaState.mySpriteId === "rival" ? "random" : arenaState.mySpriteId, false)}</select>
+              <label style="font-size:0.72rem;font-weight:800;color:#cbd5e1;white-space:nowrap;">🎵 曲</label>
+              <select class="online-input" id="selOnlineSong" style="flex:1 1 140px;">${getArenaSongOptionsHtml(arenaState.songChoice)}</select>
             </div>
           </div>
 
@@ -14662,18 +14834,32 @@
         if (saveBtn) saveBtn.addEventListener("click", () => savePlayerName(false));
         const nameInp = box.querySelector("#inpOnlineName");
         if (nameInp) nameInp.addEventListener("change", () => savePlayerName(true));
+        const selSprite = box.querySelector("#selOnlineSprite");
+        if (selSprite) {
+          selSprite.addEventListener("change", () => {
+            arenaState.mySpriteId = selSprite.value;
+            localStorage.setItem("bsr_arena_sprite_v1", arenaState.mySpriteId);
+          });
+        }
+        const selSong = box.querySelector("#selOnlineSong");
+        if (selSong) {
+          selSong.addEventListener("change", () => {
+            arenaState.songChoice = selSong.value;
+            localStorage.setItem("bsr_arena_song_v1", arenaState.songChoice);
+          });
+        }
         const onlineRulesBtn = box.querySelector("#btnOnlineOpenRules");
         if (onlineRulesBtn) onlineRulesBtn.addEventListener("click", () => { audio.init(); audio.playInputSe("STEP"); openArenaRulesModal(); });
         const createBtn = box.querySelector("#btnOnlineCreate");
-        if (createBtn) createBtn.addEventListener("click", () => createOnlineRoom(box.querySelector("#inpOnlineCode")?.value));
+        if (createBtn) createBtn.addEventListener("click", () => { audio.init(); createOnlineRoom(box.querySelector("#inpOnlineCode")?.value); });
         const joinBtn = box.querySelector("#btnOnlineJoin");
-        if (joinBtn) joinBtn.addEventListener("click", () => joinOnlineRoom(box.querySelector("#inpOnlineCode")?.value));
+        if (joinBtn) joinBtn.addEventListener("click", () => { audio.init(); joinOnlineRoom(box.querySelector("#inpOnlineCode")?.value); });
         const leaveBtn = box.querySelector("#btnOnlineLeave");
         if (leaveBtn) leaveBtn.addEventListener("click", () => leaveOnlineRoom());
         const syncBtn = box.querySelector("#btnOnlineSyncBuild");
         if (syncBtn) syncBtn.addEventListener("click", () => syncMyBuildToRoom());
         const startBtn = box.querySelector("#btnOnlineStart");
-        if (startBtn) startBtn.addEventListener("click", () => hostStartOnlineMatch());
+        if (startBtn) startBtn.addEventListener("click", () => { audio.init(); hostStartOnlineMatch(); });
       }
 
       el.btnStartRun.addEventListener("click", () => {
