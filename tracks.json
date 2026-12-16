@@ -4,7 +4,7 @@
       "file": "chasing_the_golden_horizon.mp3",
       "title": "chasing_the_golden_horizon",
       "bpm": 123,
-      "offsetMs": 47,
+      "offsetMs": 10810,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -140,7 +140,7 @@
       "file": "rooftop_gambit.mp3",
       "title": "rooftop_gambit",
       "bpm": 140,
-      "offsetMs": 146,
+      "offsetMs": 106,
       "loopBars": 0,
       "loopStartBar": 0
     }
