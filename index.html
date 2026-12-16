@@ -10710,6 +10710,72 @@
       // Pre-warm pilot sprites immediately
       Object.keys(SPRITE_INLINE_DATA).forEach(k => getSpriteSheet(k));
 
+      /* ========================
+       * BATTLE BACKGROUND IMAGE SYSTEM (backgrounds/<name>.webp|jpg|png)
+       * Priority: 1) <enemyId>_phase2 (if phase2) -> 2) <enemyId> -> 3) <theme> -> 4) default
+       * ======================== */
+      const BG_BASE_PATH = "backgrounds";
+      const BG_EXTENSIONS = ["webp", "jpg", "png"];
+      const BG_THEME_BY_ENEMY = {
+        dummy:      "dojo",
+        slime:      "meadow",
+        sprout:     "meadow",
+        griffin:    "meadow",
+        nanaha:     "arena",
+        matador:    "arena",
+        ogre:       "volcano",
+        golem:      "volcano",
+        gatekeeper: "castle",
+        phantom:    "castle",
+        arcade:     "cyber",
+        mammoth:    "ice",
+        boss:       "boss"
+      };
+      const BG_IMAGE_CACHE = {};
+
+      function getBattleBgImage(key) {
+        if (!key) return null;
+        if (BG_IMAGE_CACHE[key]) {
+          const entry = BG_IMAGE_CACHE[key];
+          return (entry.ready && entry.img && entry.img.naturalWidth > 0) ? entry.img : null;
+        }
+        const entry = { img: null, ready: false, failed: false, extIdx: 0 };
+        BG_IMAGE_CACHE[key] = entry;
+        function tryNextExt() {
+          if (entry.extIdx >= BG_EXTENSIONS.length) {
+            entry.failed = true;
+            return;
+          }
+          const ext = BG_EXTENSIONS[entry.extIdx++];
+          const img = new Image();
+          img.onload = () => {
+            entry.img = img;
+            entry.ready = true;
+          };
+          img.onerror = () => {
+            tryNextExt();
+          };
+          img.src = `${BG_BASE_PATH}/${key}.${ext}`;
+        }
+        tryNextExt();
+        return null;
+      }
+
+      function resolveBattleBgImage(enemyDef, isPhase2) {
+        const eid = enemyDef && enemyDef.id;
+        const theme = (eid && BG_THEME_BY_ENEMY[eid]) || (enemyDef && enemyDef.songId) || "meadow";
+        const candidates = [];
+        if (eid && isPhase2) candidates.push(`${eid}_phase2`);
+        if (eid) candidates.push(eid);
+        if (theme && !candidates.includes(theme)) candidates.push(theme);
+        if (!candidates.includes("default")) candidates.push("default");
+        for (const k of candidates) {
+          const img = getBattleBgImage(k);
+          if (img) return img;
+        }
+        return null;
+      }
+
       function getBeatSnapPhase(b, ts) {
         if (b && typeof b._beatFloat === "number" && b._beatFloat >= 0) {
           const frac = b._beatFloat - Math.floor(b._beatFloat);
@@ -10725,26 +10791,56 @@
       function drawStageBackdrop(ctx, w, h, ts, pulse, enemyDef, isPhase2) {
         const themes = {
           meadow:    ["rgba(16, 185, 129, 0.16)", "rgba(56, 189, 248, 0.08)", "#34d399"],
-          forest:    ["rgba(34, 197, 94, 0.16)",  "rgba(16, 185, 129, 0.07)", "#4ade80"],
-          dungeon:   ["rgba(59, 130, 246, 0.16)", "rgba(99, 102, 241, 0.08)", "#60a5fa"],
-          ruins:     ["rgba(245, 158, 11, 0.16)", "rgba(217, 119, 6, 0.08)",  "#fbbf24"],
-          clockwork: ["rgba(234, 179, 8, 0.15)",  "rgba(148, 163, 184, 0.08)","#f59e0b"],
-          knight:    ["rgba(99, 102, 241, 0.18)", "rgba(56, 189, 248, 0.09)", "#818cf8"],
+          dojo:      ["rgba(245, 158, 11, 0.16)", "rgba(180, 83, 9, 0.08)",   "#fbbf24"],
+          arena:     ["rgba(249, 115, 22, 0.18)", "rgba(244, 63, 94, 0.09)",  "#fb923c"],
+          volcano:   ["rgba(239, 68, 68, 0.20)",  "rgba(245, 158, 11, 0.09)", "#f87171"],
+          castle:    ["rgba(99, 102, 241, 0.18)", "rgba(56, 189, 248, 0.09)", "#818cf8"],
           cyber:     ["rgba(192, 132, 252, 0.18)","rgba(56, 189, 248, 0.09)", "#c084fc"],
+          ice:       ["rgba(56, 189, 248, 0.20)", "rgba(125, 211, 252, 0.09)","#38bdf8"],
           boss:      isPhase2
             ? ["rgba(244, 63, 94, 0.28)", "rgba(251, 146, 60, 0.12)", "#fb7185"]
             : ["rgba(159, 18, 57, 0.20)", "rgba(126, 34, 206, 0.10)", "#f43f5e"]
         };
-        const th = themes[enemyDef && enemyDef.songId] || themes.meadow;
-        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, 12, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-        bgGrad.addColorStop(0, th[0]);
-        bgGrad.addColorStop(0.55, th[1]);
-        bgGrad.addColorStop(1, "rgba(11, 14, 23, 0)");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, w, h);
+        const eid = enemyDef && enemyDef.id;
+        const themeKey = (eid && BG_THEME_BY_ENEMY[eid]) || (enemyDef && enemyDef.songId) || "meadow";
+        const th = themes[themeKey] || themes.meadow;
+
+        const bgImg = resolveBattleBgImage(enemyDef, isPhase2);
+        if (bgImg) {
+          // Aspect-ratio-preserving cover crop with subtle beat zoom
+          const iw = bgImg.naturalWidth;
+          const ih = bgImg.naturalHeight;
+          const beatZoom = 1 + pulse * 0.012;
+          const scale = Math.max(w / iw, h / ih) * beatZoom;
+          const dw = iw * scale;
+          const dh = ih * scale;
+          const dx = (w - dw) * 0.5;
+          const dy = (h - dh) * 0.55;
+          ctx.save();
+          ctx.drawImage(bgImg, dx, dy, dw, dh);
+          // Readability scrim so magic circle, notes & VFX always pop cleanly
+          const scrim = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.12, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+          scrim.addColorStop(0, "rgba(7, 11, 20, 0.34)");
+          scrim.addColorStop(0.65, "rgba(7, 11, 20, 0.42)");
+          scrim.addColorStop(1, "rgba(7, 11, 20, 0.62)");
+          ctx.fillStyle = scrim;
+          ctx.fillRect(0, 0, w, h);
+          // Subtle beat-tinted atmosphere glaze
+          ctx.globalAlpha = 0.35 + pulse * 0.25;
+          ctx.fillStyle = th[1];
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        } else {
+          const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, 12, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+          bgGrad.addColorStop(0, th[0]);
+          bgGrad.addColorStop(0.55, th[1]);
+          bgGrad.addColorStop(1, "rgba(11, 14, 23, 0)");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, w, h);
+        }
 
         // Subtle beat-synced equalizer ticks along the stage floor
-        const floorY = h * 0.78;
+        const floorY = h * 0.80;
         const bars = 18;
         const barAreaW = w - 40;
         ctx.fillStyle = th[2];
@@ -10752,7 +10848,7 @@
           const bx = 20 + (barAreaW / bars) * (i + 0.5);
           const wave = 0.35 + 0.65 * Math.abs(Math.sin(ts * 0.004 + i * 0.65));
           const bh = 2 + pulse * 8 * wave;
-          ctx.globalAlpha = 0.12 + pulse * 0.14;
+          ctx.globalAlpha = (bgImg ? 0.16 : 0.12) + pulse * 0.14;
           ctx.fillRect(bx - 2, floorY - bh, 4, bh);
         }
         ctx.globalAlpha = 1;
@@ -10795,9 +10891,9 @@
 
           // Ground shadow
           const shScale = Math.max(0.68, 1 + hopY * 0.014);
-          ctx.fillStyle = "rgba(2, 6, 23, 0.56)";
+          ctx.fillStyle = "rgba(2, 6, 23, 0.58)";
           ctx.beginPath();
-          ctx.ellipse(0, 30, 30 * shScale, 7.5 * shScale, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 34, 46 * shScale, 10.5 * shScale, 0, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.translate(lungeX, hopY);
@@ -10812,7 +10908,7 @@
           if (isHurt) {
             ctx.filter = "brightness(1.45) saturate(1.3)";
           }
-          ctx.drawImage(heroSheet, col * cw, row * ch, cw, ch, -62, -90, 124, 124);
+          ctx.drawImage(heroSheet, col * cw, row * ch, cw, ch, -104, -158, 208, 208);
           ctx.filter = "none";
 
           // Elemental cast burst ring at wand tip
@@ -10821,13 +10917,13 @@
             ctx.save();
             ctx.globalAlpha = Math.min(1, b.playerCastAnim * 1.25);
             const r = 10 + (1 - b.playerCastAnim) * 20;
-            const g = ctx.createRadialGradient(42, -16, 2, 42, -16, r);
+            const g = ctx.createRadialGradient(62, -46, 3, 62, -46, r * 1.45);
             g.addColorStop(0, "#ffffff");
             g.addColorStop(0.45, cCol);
             g.addColorStop(1, "rgba(56, 189, 248, 0)");
             ctx.fillStyle = g;
             ctx.beginPath();
-            ctx.arc(42, -16, r, 0, Math.PI * 2);
+            ctx.arc(62, -46, r * 1.45, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
           }
@@ -10837,15 +10933,15 @@
             const a = isJG ? b.playerJustGuardAnim : b.playerGuardAnim;
             ctx.save();
             ctx.strokeStyle = isJG ? `rgba(253, 224, 71, ${Math.min(1, a * 1.3)})` : `rgba(56, 189, 248, ${Math.min(1, a * 1.2)})`;
-            ctx.lineWidth = isJG ? 5.5 : 4;
+            ctx.lineWidth = isJG ? 6.5 : 5;
             ctx.beginPath();
-            ctx.arc(12, -12, isJG ? 38 + (1 - a) * 16 : 34, -Math.PI * 0.44, Math.PI * 0.44);
+            ctx.arc(22, -42, isJG ? 58 + (1 - a) * 22 : 54, -Math.PI * 0.44, Math.PI * 0.44);
             ctx.stroke();
             if (isJG) {
               ctx.strokeStyle = `rgba(255, 255, 255, ${a * 0.9})`;
-              ctx.lineWidth = 2.5;
+              ctx.lineWidth = 3;
               ctx.beginPath();
-              ctx.arc(12, -12, 46 + (1 - a) * 24, -Math.PI * 0.5, Math.PI * 0.5);
+              ctx.arc(22, -42, 70 + (1 - a) * 32, -Math.PI * 0.5, Math.PI * 0.5);
               ctx.stroke();
             }
             ctx.restore();
@@ -11082,9 +11178,9 @@
           ctx.scale(sc * rankScale, sc * rankScale);
 
           // Ground shadow
-          ctx.fillStyle = "rgba(2, 6, 23, 0.56)";
+          ctx.fillStyle = "rgba(2, 6, 23, 0.58)";
           ctx.beginPath();
-          ctx.ellipse(0, 30, 31, 7.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 34, 48, 10.5, 0, 0, Math.PI * 2);
           ctx.fill();
 
           // Victory dissolve animation (starts after lethal hit reaction)
@@ -11119,20 +11215,20 @@
           if (isHit) {
             ctx.filter = "brightness(2.0)";
           }
-          ctx.drawImage(enemySheet, col * cw, row * ch, cw, ch, -60, -88, 120, 120);
+          ctx.drawImage(enemySheet, col * cw, row * ch, cw, ch, -102, -156, 204, 204);
           ctx.filter = "none";
 
           // Telegraph red danger exclamation & glint
           if (isTelegraph && !isStun && !b.victoryPending) {
             const pulseWarn = 0.65 + 0.35 * Math.sin(ts * 0.025);
             ctx.save();
-            ctx.font = "900 24px system-ui, sans-serif";
+            ctx.font = "900 28px system-ui, sans-serif";
             ctx.textAlign = "center";
             ctx.fillStyle = `rgba(254, 202, 202, ${pulseWarn})`;
             ctx.strokeStyle = "#dc2626";
-            ctx.lineWidth = 4;
-            ctx.strokeText("!", 0, -86 - telegraph * 6);
-            ctx.fillText("!", 0, -86 - telegraph * 6);
+            ctx.lineWidth = 4.5;
+            ctx.strokeText("!", 0, -144 - telegraph * 8);
+            ctx.fillText("!", 0, -144 - telegraph * 8);
             ctx.restore();
           }
 
@@ -11140,8 +11236,8 @@
           if (isStun && !b.victoryPending) {
             for (let i = 0; i < 3; i++) {
               const ang = ts * 0.007 + (i * Math.PI * 2) / 3;
-              const sx2 = Math.cos(ang) * 30;
-              const sy2 = -76 + Math.sin(ang) * 8;
+              const sx2 = Math.cos(ang) * 44;
+              const sy2 = -130 + Math.sin(ang) * 10;
               ctx.fillStyle = "#fde047";
               ctx.strokeStyle = "#0f172a";
               ctx.lineWidth = 1.5;
@@ -11882,18 +11978,18 @@
         battle.playerGuardAnim = Math.max(0, battle.playerGuardAnim - dt * 3.8);
         battle.playerJustGuardAnim = Math.max(0, battle.playerJustGuardAnim - dt * 2.8);
         battle.playerHurtAnim = Math.max(0, battle.playerHurtAnim - dt * 3.6);
-        const charScale = Math.max(0.78, Math.min(1.68, Math.min(h / 165, w / 340)));
-        const px = w * 0.175;
-        const py = h * 0.69;
+        const charScale = Math.max(0.76, Math.min(1.65, Math.min(h / 205, w / 440)));
+        const px = w * 0.18;
+        const py = h * 0.72;
 
         ctx.save();
         ctx.translate(px + shakeX, py + shakeY);
         const auraPulse = 0.78 + 0.22 * Math.sin(ts * 0.008);
-        const auraCy = -24 * charScale;
+        const auraCy = -48 * charScale;
         // ATK UP Golden Aura Ring & Rays
         if (battle.buffMeasures > 0) {
-          const auraR = 54 * charScale;
-          const grad = ctx.createRadialGradient(0, auraCy, 8 * charScale, 0, auraCy, auraR);
+          const auraR = 76 * charScale;
+          const grad = ctx.createRadialGradient(0, auraCy, 12 * charScale, 0, auraCy, auraR);
           grad.addColorStop(0, `rgba(251, 191, 36, ${0.42 * auraPulse})`);
           grad.addColorStop(0.6, `rgba(251, 146, 60, ${0.18 * auraPulse})`);
           grad.addColorStop(1, "rgba(251, 191, 36, 0)");
@@ -11906,10 +12002,10 @@
           ctx.translate(0, auraCy);
           ctx.rotate(ts * 0.0022);
           ctx.strokeStyle = `rgba(253, 224, 71, ${0.85 * auraPulse})`;
-          ctx.lineWidth = 2.6;
-          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = 2.8;
+          ctx.setLineDash([9, 6]);
           ctx.beginPath();
-          ctx.arc(0, 0, 42 * charScale, 0, Math.PI * 2);
+          ctx.arc(0, 0, 62 * charScale, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.restore();
@@ -11920,8 +12016,8 @@
           ctx.translate(0, auraCy);
           ctx.rotate(-ts * 0.003);
           ctx.strokeStyle = `rgba(232, 121, 249, ${0.9 * auraPulse})`;
-          ctx.lineWidth = 2.4;
-          const dr = 47 * charScale;
+          ctx.lineWidth = 2.6;
+          const dr = 68 * charScale;
           ctx.beginPath();
           ctx.moveTo(0, -dr);
           ctx.lineTo(dr, 0);
@@ -11935,9 +12031,9 @@
         if (battle.barrierMeasures > 0) {
           ctx.fillStyle = `rgba(56, 189, 248, ${0.14 * auraPulse})`;
           ctx.strokeStyle = `rgba(56, 189, 248, ${0.92 * auraPulse})`;
-          ctx.lineWidth = 2.8;
+          ctx.lineWidth = 3.0;
           ctx.beginPath();
-          ctx.arc(0, auraCy, 40 * charScale, 0, Math.PI * 2);
+          ctx.arc(0, auraCy, 58 * charScale, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
@@ -12013,8 +12109,8 @@
         const enemyTelegraph = (soonestAtk && soonestBeatsLeft <= 2.2 && soonestBeatsLeft >= -0.15)
           ? Math.max(0, Math.min(1, 1 - soonestBeatsLeft / 2.2))
           : 0;
-        const ex = w * 0.825;
-        const ey = h * 0.68;
+        const ex = w * 0.82;
+        const ey = h * 0.72;
 
         ctx.save();
         ctx.translate(ex + shakeX, ey + shakeY);
