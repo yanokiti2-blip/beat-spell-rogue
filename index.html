@@ -3678,6 +3678,62 @@
       font-weight: 800;
       cursor: pointer;
     }
+        .arena-rules-open-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(251, 191, 36, 0.7);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.22));
+      color: #fef3c7;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);
+    }
+    .arena-rules-open-btn:active { transform: scale(0.97); }
+    .arena-rule-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .arena-rule-label {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .arena-rule-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .arena-rule-opt {
+      flex: 1 1 auto;
+      min-width: 72px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .arena-rule-opt.active {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(56, 189, 248, 0.22));
+      color: #f0f9ff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    }
     .arena-budget-btn.active {
       border-color: #fbbf24;
       background: rgba(251, 191, 36, 0.22);
@@ -4030,23 +4086,11 @@
     <section class="screen arena-screen" id="screenArena">
       <div class="arena-topbar">
         <div class="arena-title">⚔️ ビルド対戦アリーナ</div>
-        <div class="arena-budget-row" id="arenaBudgetRow">
-          <span style="font-size:0.7rem;color:#94a3b8;font-weight:800;">初期G:</span>
-          <button type="button" class="arena-budget-btn" data-budget="250">250G</button>
-          <button type="button" class="arena-budget-btn active" data-budget="350">350G</button>
-          <button type="button" class="arena-budget-btn" data-budget="500">500G</button>
-        </div>
+        <button type="button" class="arena-rules-open-btn" id="btnArenaRulesModal">⚙️ 対戦ルール設定</button>
         <button class="icon-btn" id="btnArenaBackTitle" type="button">← タイトル</button>
       </div>
 
-      <div class="arena-rules-bar">
-        <span class="arena-rule-chip">🚫 ヒール禁止</span>
-        <span class="arena-rule-chip">📉 ドレイン/クレンズ回復50%</span>
-        <span class="arena-rule-chip">🔥 12小節〜サドンデス(+15%/小節)</span>
-        <span class="arena-rule-chip info">❤️ HP 600 / 対戦ダメ調整・1本勝負</span>
-        <span class="arena-rule-chip">⚡ 完全ガード超シビア(±28ms)・スタン1小節</span>
-        <span class="arena-rule-chip info">🔒 魔法最大Lv.4 / 最大4枠・レリック2枠</span>
-      </div>
+      <div class="arena-rules-bar" id="arenaRulesBar" style="cursor:pointer;" title="クリックして対戦ルールを変更"></div>
 
       <div class="arena-body">
         <div class="arena-col">
@@ -4260,6 +4304,76 @@
 
     <!-- SETTINGS & CUSTOMIZER MODAL -->
     <!-- HOW TO PLAY MODAL -->
+    <div class="modal-backdrop" id="arenaRulesModal">
+      <div class="modal-box readable-modal" style="max-width:560px;">
+        <h3 class="modal-title">
+          <span>⚙️ 対戦ルール設定</span>
+          <button class="icon-btn" id="btnCloseArenaRules" type="button">✕ 閉じる</button>
+        </h3>
+        <div style="display:flex;flex-direction:column;gap:8px;max-height:64%;overflow-y:auto;padding-right:2px;" id="arenaRulesModalBody">
+          <div class="arena-rule-group">
+            <div class="arena-rule-label"><span>💰 初期ビルド予算（魔法・レリック購入用）</span></div>
+            <div class="arena-rule-opts" data-rule-key="budget">
+              <button type="button" class="arena-rule-opt" data-val="250">250G（軽量）</button>
+              <button type="button" class="arena-rule-opt" data-val="350">350G（標準）</button>
+              <button type="button" class="arena-rule-opt" data-val="500">500G（豪華）</button>
+              <button type="button" class="arena-rule-opt" data-val="700">700G（フル）</button>
+            </div>
+          </div>
+
+          <div class="arena-rule-group">
+            <div class="arena-rule-label"><span>❤️ 対戦HP（1本勝負）</span></div>
+            <div class="arena-rule-opts" data-rule-key="hp">
+              <button type="button" class="arena-rule-opt" data-val="400">HP 400（速攻）</button>
+              <button type="button" class="arena-rule-opt" data-val="600">HP 600（標準）</button>
+              <button type="button" class="arena-rule-opt" data-val="800">HP 800（耐久）</button>
+              <button type="button" class="arena-rule-opt" data-val="1000">HP 1000（長期）</button>
+            </div>
+          </div>
+
+          <div class="arena-rule-group">
+            <div class="arena-rule-label"><span>💚 ヒール魔法の使用</span></div>
+            <div class="arena-rule-opts" data-rule-key="banHeal">
+              <button type="button" class="arena-rule-opt" data-val="true">🚫 禁止（標準）</button>
+              <button type="button" class="arena-rule-opt" data-val="false">💚 許可（回復50%）</button>
+            </div>
+          </div>
+
+          <div class="arena-rule-group">
+            <div class="arena-rule-label"><span>🔥 サドンデス開始（以降+15%/小節）</span></div>
+            <div class="arena-rule-opts" data-rule-key="suddenDeathMeasure">
+              <button type="button" class="arena-rule-opt" data-val="8">8小節目</button>
+              <button type="button" class="arena-rule-opt" data-val="12">12小節目（標準）</button>
+              <button type="button" class="arena-rule-opt" data-val="16">16小節目</button>
+              <button type="button" class="arena-rule-opt" data-val="0">なし</button>
+            </div>
+          </div>
+
+          <div class="arena-rule-group">
+            <div class="arena-rule-label"><span>⚡ 完全ガード（ジャストガード）判定</span></div>
+            <div class="arena-rule-opts" data-rule-key="jgWindowMs">
+              <button type="button" class="arena-rule-opt" data-val="28">超シビア ±28ms（標準）</button>
+              <button type="button" class="arena-rule-opt" data-val="45">シビア ±45ms</button>
+              <button type="button" class="arena-rule-opt" data-val="70">通常 ±70ms</button>
+            </div>
+          </div>
+
+          <div class="arena-rule-group">
+            <div class="arena-rule-label"><span>⚔️ 対戦ダメージ倍率</span></div>
+            <div class="arena-rule-opts" data-rule-key="dmgScale">
+              <button type="button" class="arena-rule-opt" data-val="0.25">0.25x（じっくり）</button>
+              <button type="button" class="arena-rule-opt" data-val="0.32">0.32x（標準）</button>
+              <button type="button" class="arena-rule-opt" data-val="0.45">0.45x（高火力）</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
+          <button type="button" class="icon-btn" id="btnResetArenaRules">🔄 標準ルールに戻す</button>
+          <button type="button" class="online-btn primary" id="btnApplyArenaRules" style="padding:8px 16px;">✅ このルールを適用</button>
+        </div>
+      </div>
+    </div>
+
     <div class="modal-backdrop" id="howToModal">
       <div class="modal-box readable-modal">
         <h3 class="modal-title">
@@ -9458,7 +9572,7 @@
           const winMult = (battle && battle.diff) ? battle.diff.winMult : 1.0;
           const isArenaMode = Boolean(run && run.isArena);
           const justGuardWin = isArenaMode
-            ? (hasRelic("wind_feather") ? 0.036 : 0.028)
+            ? getArenaJgWindowSec()
             : (hasRelic("wind_feather") ? 0.085 : 0.068) * winMult;
           const normalGuardWin = (hasRelic("wind_feather") ? 0.135 : 0.112) * winMult;
           let target = null;
@@ -9501,7 +9615,7 @@
             if (typeof onTutorialEvent === "function") onTutorialEvent("guard");
             spawnParticles(0.26, 0.48, "#34d399", 16);
 
-            const arenaCounterMult = isArenaMode ? ARENA_PLAYER_DMG_SCALE * getArenaSuddenDeathMult() : 1.0;
+            const arenaCounterMult = isArenaMode ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
             if (hasRelic("wind_feather")) {
               battle.jgBoostReady = true;
               applyDamageToEnemy(Math.max(4, Math.round(45 * arenaCounterMult)), "🪶反撃");
@@ -9540,7 +9654,7 @@
               battle.tookDamage = true;
             }
             if (battle.barrierMeasures > 0) {
-              const arenaCounterMult = isArenaMode ? ARENA_PLAYER_DMG_SCALE * getArenaSuddenDeathMult() : 1.0;
+              const arenaCounterMult = isArenaMode ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
               applyDamageToEnemy(Math.max(3, Math.round(30 * arenaCounterMult)), "🛡️結界反撃");
             }
             addPopup(0.32, 0.36, settings.lang === "en" ? `🛡️ GUARD! -${chipDmg}` : `🛡️ ガード! -${chipDmg}`, "#38bdf8");
@@ -9711,7 +9825,8 @@
         const lvBonusPct = calcBuffLvBonusPct(spellState.level);
 
         if (def.type === "heal") {
-          const healAmt = Math.round(baseVal * accMult);
+          const arenaHealFactor = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.50) : 1.0;
+          const healAmt = Math.max(4, Math.round(baseVal * accMult * arenaHealFactor));
           run.hp = Math.min(run.maxHp, run.hp + healAmt);
           addPopup(0.18, 0.40, `+${healAmt}`, "#34d399", "num");
           addPopup(0.18, 0.29, "💚 ヒール", "#a7f3d0", "label");
@@ -9835,7 +9950,7 @@
         if (hasRelic("thunder_brooch") && def.isTechnical) mult *= (def.id === "meteor" ? 1.20 : 1.35);
         if (hasRelic("metronome_heart") && (allPerfect || isFocused)) mult *= 1.28;
         if ((run.powerCrystalCount || 0) > 0) mult *= (1 + run.powerCrystalCount * 0.10);
-        if (run && run.isArena) mult *= ARENA_PLAYER_DMG_SCALE * getArenaSuddenDeathMult();
+        if (run && run.isArena) mult *= getArenaDmgScale() * getArenaSuddenDeathMult();
 
         let tag = def.name;
         if (battle.jgBoostReady) {
@@ -13470,6 +13585,15 @@
         }
       ];
 
+      const ARENA_DEFAULT_RULES = {
+        budget: 350,
+        hp: 600,
+        banHeal: true,
+        suddenDeathMeasure: 12,
+        jgWindowMs: 28,
+        dmgScale: 0.32
+      };
+
       const arenaState = {
         budget: 350,
         goldLeft: 350,
@@ -13478,14 +13602,82 @@
         crystals: 0,
         activeTab: "spells",
         selectedRivalId: "rival_ren",
-        customRival: null
+        customRival: null,
+        rules: { ...ARENA_DEFAULT_RULES }
       };
+
+      function getArenaRules() {
+        return arenaState.rules || ARENA_DEFAULT_RULES;
+      }
+      function getArenaHp() {
+        return Number(getArenaRules().hp) || ARENA_DUEL_HP;
+      }
+      function getArenaDmgScale() {
+        return Number(getArenaRules().dmgScale) || ARENA_PLAYER_DMG_SCALE;
+      }
+      function getArenaJgWindowSec() {
+        const baseSec = (Number(getArenaRules().jgWindowMs) || 28) / 1000;
+        return baseSec + (hasRelic("wind_feather") ? 0.008 : 0);
+      }
 
       function getArenaSuddenDeathMult() {
         if (!battle || !run || !run.isArena) return 1.0;
+        const sdStart = Number(getArenaRules().suddenDeathMeasure);
+        if (!sdStart || sdStart <= 0) return 1.0;
         const m = battle.measureCount || 0;
-        if (m < 12) return 1.0;
-        return 1 + (m - 11) * 0.15;
+        if (m < sdStart) return 1.0;
+        return 1 + (m - (sdStart - 1)) * 0.15;
+      }
+
+      function getArenaRuleSummaryText(r = getArenaRules()) {
+        const sdTxt = r.suddenDeathMeasure > 0 ? `SD${r.suddenDeathMeasure}小節` : "SDなし";
+        const healTxt = r.banHeal ? "ヒール禁止" : "ヒール許可(50%)";
+        return `予算${r.budget}G / HP${r.hp} / ${healTxt} / ${sdTxt} / JG±${r.jgWindowMs}ms / 倍率${r.dmgScale}x`;
+      }
+
+      function renderArenaRulesBar() {
+        const bar = document.getElementById("arenaRulesBar");
+        if (!bar) return;
+        const r = getArenaRules();
+        bar.innerHTML = `
+          <span class="arena-rule-chip info">💰 初期予算 ${r.budget}G</span>
+          <span class="arena-rule-chip info">❤️ HP ${r.hp} / 1本勝負</span>
+          <span class="arena-rule-chip">${r.banHeal ? "🚫 ヒール禁止" : "💚 ヒール許可(回復50%)"}</span>
+          <span class="arena-rule-chip">${r.suddenDeathMeasure > 0 ? `🔥 ${r.suddenDeathMeasure}小節〜サドンデス(+15%)` : "🕊️ サドンデスなし"}</span>
+          <span class="arena-rule-chip">⚡ 完全ガード ±${r.jgWindowMs}ms</span>
+          <span class="arena-rule-chip info">⚔️ ダメ倍率 ${r.dmgScale}x</span>
+        `;
+      }
+
+      function applyArenaRules(newRules, opts = {}) {
+        const prevBudget = arenaState.budget;
+        const merged = {
+          budget: Number(newRules.budget) || ARENA_DEFAULT_RULES.budget,
+          hp: Number(newRules.hp) || ARENA_DEFAULT_RULES.hp,
+          banHeal: typeof newRules.banHeal === "boolean" ? newRules.banHeal : String(newRules.banHeal) !== "false",
+          suddenDeathMeasure: Number(newRules.suddenDeathMeasure ?? ARENA_DEFAULT_RULES.suddenDeathMeasure),
+          jgWindowMs: Number(newRules.jgWindowMs) || ARENA_DEFAULT_RULES.jgWindowMs,
+          dmgScale: Number(newRules.dmgScale) || ARENA_DEFAULT_RULES.dmgScale
+        };
+        arenaState.rules = merged;
+        if (merged.budget !== prevBudget) {
+          arenaState.budget = merged.budget;
+          arenaState.goldLeft = merged.budget;
+          arenaState.spells = [{ id: "fire", level: 1 }];
+          arenaState.relics = [];
+          arenaState.crystals = 0;
+        } else if (merged.banHeal) {
+          const healIdx = arenaState.spells.findIndex(s => s.id === "heal");
+          if (healIdx >= 0) {
+            const removed = arenaState.spells.splice(healIdx, 1)[0];
+            const refund = ARENA_PRICES.spell + Math.max(0, (removed.level || 1) - 1) * ARENA_PRICES.upgrade;
+            arenaState.goldLeft += refund;
+          }
+        }
+        renderArenaLobby();
+        if (!opts.silent) {
+          showToast(`⚙️ 対戦ルールを更新しました（${merged.budget}G / HP${merged.hp}）`);
+        }
       }
 
       function resetArenaBuild(newBudget) {
@@ -13502,7 +13694,7 @@
         arenaState.spells = [];
         arenaState.relics = [];
         arenaState.crystals = 0;
-        const allowedSpells = Object.values(SPELL_DB).filter(s => s.id !== "heal");
+        const allowedSpells = Object.values(SPELL_DB).filter(s => !(getArenaRules().banHeal && s.id === "heal"));
         const firstAtk = shuffle(allowedSpells.filter(s => s.type === "attack" || s.type === "drain"))[0];
         arenaState.spells.push({ id: firstAtk.id, level: 1 });
         const others = shuffle(allowedSpells.filter(s => s.id !== firstAtk.id));
@@ -13585,6 +13777,7 @@
       }
 
       function renderArenaLobby() {
+        renderArenaRulesBar();
         const goldEl = document.getElementById("arenaGoldLeft");
         const myList = document.getElementById("arenaMyBuildList");
         const shopEl = document.getElementById("arenaShopArea");
@@ -13679,7 +13872,7 @@
 
         if (arenaState.activeTab === "spells") {
           Object.values(SPELL_DB).forEach(def => {
-            const isBanned = def.id === "heal";
+            const isBanned = Boolean(getArenaRules().banHeal && def.id === "heal");
             const owned = arenaState.spells.some(s => s.id === def.id);
             const full = arenaState.spells.length >= ARENA_MAX_SPELLS;
             const cantAfford = arenaState.goldLeft < ARENA_PRICES.spell;
@@ -13856,7 +14049,7 @@
         run = createNewRun(false);
         run.isArena = true;
         run.difficulty = 2;
-        run.maxHp = ARENA_DUEL_HP + extraHp;
+        run.maxHp = getArenaHp() + extraHp;
         run.hp = run.maxHp;
         run.hearts = 0;
         run.maxHearts = 0;
@@ -13874,7 +14067,7 @@
           emoji: rv.emoji,
           songId: rv.bgTheme || "arena",
           bpm: baseTemplate.bpm || 126,
-          maxHp: ARENA_DUEL_HP + rvExtraHp,
+          maxHp: getArenaHp() + rvExtraHp,
           weakness: rv.weakness || null,
           resist: rv.resist || null,
           script: baseTemplate.script
@@ -13882,7 +14075,7 @@
         startBattle("_arena_rival", { isElite: false, isBoss: false }).then(() => {
           if (battle) {
             battle.arenaRival = rv;
-            battle.enemyMaxHp = ARENA_DUEL_HP + rvExtraHp;
+            battle.enemyMaxHp = getArenaHp() + rvExtraHp;
             battle.enemyHp = battle.enemyMaxHp;
             battle._logicalEnemyHp = battle.enemyMaxHp;
             updateBattleHud();
@@ -13897,7 +14090,7 @@
         const st = bSnap.battleStats || { perfect: 0, good: 0, miss: 0, justGuard: 0, spellsCast: 0, measures: 0 };
         const maxCombo = bSnap.maxCombo || 0;
         const enemyHpLeft = Math.max(0, bSnap.enemyHp || 0);
-        const enemyMaxHp = bSnap.enemyMaxHp || ARENA_DUEL_HP;
+        const enemyMaxHp = bSnap.enemyMaxHp || getArenaHp();
         bSnap.finished = true;
         stopBattleLoop();
         playSceneBgm(victory ? "victory" : "defeat");
@@ -13950,11 +14143,62 @@
           switchScreen("title");
         });
       }
-      document.querySelectorAll(".arena-budget-btn").forEach(btn => {
+      let draftArenaRules = { ...ARENA_DEFAULT_RULES };
+      function syncArenaRulesModalUI() {
+        const body = document.getElementById("arenaRulesModalBody");
+        if (!body) return;
+        body.querySelectorAll(".arena-rule-opts").forEach(group => {
+          const key = group.dataset.ruleKey;
+          const curVal = String(draftArenaRules[key]);
+          group.querySelectorAll(".arena-rule-opt").forEach(btn => {
+            btn.classList.toggle("active", String(btn.dataset.val) === curVal);
+          });
+        });
+      }
+      function openArenaRulesModal() {
+        draftArenaRules = { ...getArenaRules() };
+        syncArenaRulesModalUI();
+        document.getElementById("arenaRulesModal")?.classList.add("open");
+      }
+      function closeArenaRulesModal() {
+        document.getElementById("arenaRulesModal")?.classList.remove("open");
+      }
+      document.getElementById("btnArenaRulesModal")?.addEventListener("click", () => {
+        audio.init(); audio.playInputSe("STEP"); openArenaRulesModal();
+      });
+      document.getElementById("arenaRulesBar")?.addEventListener("click", () => {
+        audio.init(); audio.playInputSe("STEP"); openArenaRulesModal();
+      });
+      document.getElementById("btnCloseArenaRules")?.addEventListener("click", closeArenaRulesModal);
+      document.getElementById("arenaRulesModal")?.addEventListener("click", (e) => {
+        if (e.target && e.target.id === "arenaRulesModal") closeArenaRulesModal();
+      });
+      document.querySelectorAll("#arenaRulesModalBody .arena-rule-opt").forEach(btn => {
         btn.addEventListener("click", () => {
           audio.init(); audio.playInputSe("STEP");
-          resetArenaBuild(Number(btn.dataset.budget) || 350);
+          const key = btn.closest(".arena-rule-opts")?.dataset.ruleKey;
+          if (!key) return;
+          const raw = btn.dataset.val;
+          draftArenaRules[key] = key === "banHeal" ? (raw === "true") : Number(raw);
+          syncArenaRulesModalUI();
         });
+      });
+      document.getElementById("btnResetArenaRules")?.addEventListener("click", () => {
+        audio.init(); audio.playInputSe("STEP");
+        draftArenaRules = { ...ARENA_DEFAULT_RULES };
+        syncArenaRulesModalUI();
+      });
+      document.getElementById("btnApplyArenaRules")?.addEventListener("click", () => {
+        audio.init(); audio.playInputSe("CAST");
+        applyArenaRules(draftArenaRules);
+        closeArenaRulesModal();
+        if (onlinePvp.roomCode && onlinePvp.role === "host") {
+          fbRequest(`rooms/bsr_pvp_${onlinePvp.roomCode}`, "PATCH", {
+            budget: arenaState.budget,
+            rules: { ...arenaState.rules },
+            host: getMyOnlineBuildPayload()
+          }).catch(() => {});
+        }
       });
       document.querySelectorAll(".arena-tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -14007,7 +14251,7 @@
       const ONLINE_PVP_DEFAULT_DB_URL = "https://pingpongleague-85946-default-rtdb.asia-southeast1.firebasedatabase.app";
 
       const onlinePvp = {
-        dbUrl: (localStorage.getItem(ONLINE_PVP_LS_URL) || ONLINE_PVP_DEFAULT_DB_URL).trim().replace(/\/+$/, ""),
+        dbUrl: ONLINE_PVP_DEFAULT_DB_URL,
         playerName: localStorage.getItem(ONLINE_PVP_LS_NAME) || "魔法使い",
         roomCode: "",
         role: "",
@@ -14085,6 +14329,7 @@
           code,
           status: "waiting",
           budget: arenaState.budget,
+          rules: { ...getArenaRules() },
           createdAt: Date.now(),
           host: getMyOnlineBuildPayload(),
           guest: null,
@@ -14127,9 +14372,12 @@
             showToast(`❌ ルーム ${code} が見つかりません`);
             return;
           }
-          if (data.budget && data.budget !== arenaState.budget) {
-            resetArenaBuild(data.budget);
-            showToast(`💰 ルーム設定に合わせて初期Gを ${data.budget}G に合わせました`);
+          if (data.rules) {
+            applyArenaRules(data.rules, { silent: true });
+            showToast(`⚙️ ホストのルール（予算${arenaState.budget}G / HP${getArenaHp()}）に合わせました`);
+          } else if (data.budget && data.budget !== arenaState.budget) {
+            applyArenaRules({ ...getArenaRules(), budget: data.budget }, { silent: true });
+            showToast(`💰 ルーム設定に合わせて初期予算を ${data.budget}G に合わせました`);
           }
           const myPayload = getMyOnlineBuildPayload();
           await fbRequest(`rooms/bsr_pvp_${code}`, "PATCH", { guest: myPayload, status: "ready" });
@@ -14306,7 +14554,7 @@
         run.isArena = true;
         run.isOnlinePvp = true;
         run.difficulty = 2;
-        run.maxHp = ARENA_DUEL_HP + extraHp;
+        run.maxHp = getArenaHp() + extraHp;
         run.hp = run.maxHp;
         run.hearts = 0;
         run.maxHearts = 0;
@@ -14333,7 +14581,7 @@
           emoji: "🌐",
           songId: "arena",
           bpm: 124,
-          maxHp: ARENA_DUEL_HP + oppExtraHp,
+          maxHp: getArenaHp() + oppExtraHp,
           weakness: null,
           resist: null,
           script: ENEMY_DB.gatekeeper.script
@@ -14342,7 +14590,7 @@
           if (battle) {
             battle.arenaRival = oppProfile;
             battle.onlineMatchId = roomData.matchId;
-            battle.enemyMaxHp = ARENA_DUEL_HP + oppExtraHp;
+            battle.enemyMaxHp = getArenaHp() + oppExtraHp;
             battle.enemyHp = battle.enemyMaxHp;
             battle._logicalEnemyHp = battle.enemyMaxHp;
             updateBattleHud();
@@ -14360,13 +14608,11 @@
 
         box.innerHTML = `
           <div class="online-card">
-            <div style="font-size:0.74rem;font-weight:900;color:#bae6fd;">🔧 接続設定（Firebase Realtime Database）</div>
-            <div class="online-row">
-              <input class="online-input" id="inpOnlineDbUrl" type="text" placeholder="https://xxxx-default-rtdb.firebaseio.com" value="${onlinePvp.dbUrl || ""}">
-              <input class="online-input" id="inpOnlineName" type="text" style="flex:0 1 115px;" placeholder="プレイヤー名" value="${onlinePvp.playerName || "魔法使い"}">
+            <div class="online-row" style="align-items:center;">
+              <label for="inpOnlineName" style="font-size:0.76rem;font-weight:900;color:#bae6fd;white-space:nowrap;">👤 プレイヤー名</label>
+              <input class="online-input" id="inpOnlineName" type="text" maxlength="16" style="flex:1 1 140px;" placeholder="プレイヤー名を入力" value="${onlinePvp.playerName || "魔法使い"}">
               <button type="button" class="online-btn" id="btnSaveOnlineCfg">保存</button>
             </div>
-            <div style="font-size:0.64rem;color:#94a3b8;">※設定済みのFirebase RTDBを初期セット済みです。このまま「ルーム作成」で即対戦できます（次小節リレー同期方式）。</div>
           </div>
 
           <div class="online-card">
@@ -14374,13 +14620,17 @@
               <span style="font-size:0.76rem;font-weight:900;color:#f5d0fe;">🌐 ルームマッチ</span>
               <span class="online-status-pill">${onlinePvp.statusText}</span>
             </div>
+            <div class="online-row" style="justify-content:space-between;background:rgba(15,23,42,0.55);padding:5px 8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);">
+              <span style="font-size:0.66rem;color:#cbd5e1;">適用ルール: <strong style="color:#fde68a;">${getArenaRuleSummaryText()}</strong></span>
+              <button type="button" class="online-btn" id="btnOnlineOpenRules" style="padding:3px 8px;font-size:0.68rem;">⚙️ 変更</button>
+            </div>
             ${!inRoom ? `
               <div class="online-row">
                 <input class="online-input" id="inpOnlineCode" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" style="flex:0 1 112px;text-align:center;font-weight:900;letter-spacing:0.14em;" placeholder="4桁番号">
-                <button type="button" class="online-btn primary" id="btnOnlineCreate">🏠 作成 (${arenaState.budget}G)</button>
-                <button type="button" class="online-btn" id="btnOnlineJoin">🚪 参加</button>
+                <button type="button" class="online-btn primary" id="btnOnlineCreate">🏠 ルーム作成</button>
+                <button type="button" class="online-btn" id="btnOnlineJoin">🚪 ルーム参加</button>
               </div>
-              <div style="font-size:0.64rem;color:#94a3b8;">※好きな4桁の数字を入力して「作成」→相手が同じ4桁で「参加」（空欄で作成するとランダム4桁を自動発行）。</div>
+              <div style="font-size:0.64rem;color:#94a3b8;">※好きな4桁の数字を入力して「ルーム作成」→相手が同じ4桁で「ルーム参加」（空欄で作成するとランダム4桁発行）。</div>
             ` : `
               <div class="online-row" style="justify-content:space-between;">
                 <div class="online-row">
@@ -14402,18 +14652,18 @@
         `;
         container.appendChild(box);
 
+        const savePlayerName = (quiet = false) => {
+          const nameVal = (box.querySelector("#inpOnlineName")?.value || "魔法使い").trim() || "魔法使い";
+          onlinePvp.playerName = nameVal;
+          localStorage.setItem(ONLINE_PVP_LS_NAME, nameVal);
+          if (!quiet) showToast(`👤 プレイヤー名を「${nameVal}」に保存しました`);
+        };
         const saveBtn = box.querySelector("#btnSaveOnlineCfg");
-        if (saveBtn) {
-          saveBtn.addEventListener("click", () => {
-            const urlVal = (box.querySelector("#inpOnlineDbUrl")?.value || "").trim().replace(/\/+$/, "");
-            const nameVal = (box.querySelector("#inpOnlineName")?.value || "魔法使い").trim() || "魔法使い";
-            onlinePvp.dbUrl = urlVal;
-            onlinePvp.playerName = nameVal;
-            localStorage.setItem(ONLINE_PVP_LS_URL, urlVal);
-            localStorage.setItem(ONLINE_PVP_LS_NAME, nameVal);
-            showToast("💾 オンライン対戦設定を保存しました");
-          });
-        }
+        if (saveBtn) saveBtn.addEventListener("click", () => savePlayerName(false));
+        const nameInp = box.querySelector("#inpOnlineName");
+        if (nameInp) nameInp.addEventListener("change", () => savePlayerName(true));
+        const onlineRulesBtn = box.querySelector("#btnOnlineOpenRules");
+        if (onlineRulesBtn) onlineRulesBtn.addEventListener("click", () => { audio.init(); audio.playInputSe("STEP"); openArenaRulesModal(); });
         const createBtn = box.querySelector("#btnOnlineCreate");
         if (createBtn) createBtn.addEventListener("click", () => createOnlineRoom(box.querySelector("#inpOnlineCode")?.value));
         const joinBtn = box.querySelector("#btnOnlineJoin");
