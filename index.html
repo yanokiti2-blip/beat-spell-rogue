@@ -1572,7 +1572,7 @@
     }
     .diff-pills {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 4px;
     }
     .diff-pill {
@@ -6275,16 +6275,18 @@
        * GAME STATE
        * ======================== */
       const DIFFICULTY_DB = [
-        { level: 1, name: "アダージョ",     en: "Adagio",   tag: "ゆるやか・入門", hpMult: 0.72, dmgMult: 0.75, winMult: 1.22, goldMult: 0.90, freqLabel: "攻撃頻度 低",              color: "#34d399" },
-        { level: 2, name: "モデラート",     en: "Moderato", tag: "標準（基準）",   hpMult: 1.00, dmgMult: 1.00, winMult: 1.00, goldMult: 1.00, freqLabel: "攻撃頻度 標準",            color: "#38bdf8" },
-        { level: 3, name: "アレグロ",       en: "Allegro",  tag: "快活・中級",     hpMult: 1.25, dmgMult: 1.20, winMult: 0.92, goldMult: 1.15, freqLabel: "頻度↑・敵バフ/デバフ解禁", color: "#fbbf24" },
-        { level: 4, name: "ヴィヴァーチェ", en: "Vivace",   tag: "疾走・上級",     hpMult: 1.55, dmgMult: 1.45, winMult: 0.84, goldMult: 1.30, freqLabel: "頻度↑↑・連撃&バフ強化",   color: "#fb923c" },
-        { level: 5, name: "プレスト",       en: "Presto",   tag: "極速・最難関",   hpMult: 1.90, dmgMult: 1.75, winMult: 0.76, goldMult: 1.50, freqLabel: "頻度MAX・猛攻&バフ乱舞",   color: "#f43f5e" }
+        { level: 0, name: "ラルゴ",         en: "Largo",    tag: "攻撃なし・練習", hpMult: 0.65, dmgMult: 0.00, winMult: 1.30, goldMult: 0.85, freqLabel: "敵攻撃なし・純詠唱モード",       color: "#2dd4bf" },
+        { level: 1, name: "アダージョ",     en: "Adagio",   tag: "ゆるやか・入門", hpMult: 0.85, dmgMult: 0.85, winMult: 1.12, goldMult: 0.95, freqLabel: "攻撃頻度 低",                    color: "#34d399" },
+        { level: 2, name: "モデラート",     en: "Moderato", tag: "標準（基準）",   hpMult: 1.20, dmgMult: 1.15, winMult: 0.96, goldMult: 1.10, freqLabel: "頻度 標準・バフ/呪詛あり",       color: "#38bdf8" },
+        { level: 3, name: "アレグロ",       en: "Allegro",  tag: "疾走・上級",     hpMult: 1.55, dmgMult: 1.45, winMult: 0.84, goldMult: 1.30, freqLabel: "頻度↑↑・連撃&バフ強化",         color: "#fbbf24" },
+        { level: 4, name: "ヴィヴァーチェ", en: "Vivace",   tag: "激ムズ・猛攻",   hpMult: 2.25, dmgMult: 1.95, winMult: 0.74, goldMult: 1.55, freqLabel: "急上昇・常時連撃&バフ乱舞",     color: "#fb923c" },
+        { level: 5, name: "プレスト",       en: "Presto",   tag: "極限・地獄",     hpMult: 3.10, dmgMult: 2.55, winMult: 0.65, goldMult: 1.85, freqLabel: "極限MAX・毎小節猛攻＆三重連撃", color: "#f43f5e" }
       ];
 
       function getDifficultyDef(lv) {
-        const n = Math.max(1, Math.min(5, Math.round(Number(lv) || 2)));
-        return DIFFICULTY_DB[n - 1];
+        const parsed = (lv === 0 || lv === "0") ? 0 : (lv === undefined || lv === null || lv === "" || isNaN(Number(lv)) ? 2 : Number(lv));
+        const n = Math.max(0, Math.min(5, Math.round(parsed)));
+        return DIFFICULTY_DB.find(d => d.level === n) || DIFFICULTY_DB[2];
       }
 
       const settings = {
@@ -6314,7 +6316,7 @@
           if (typeof parsed.showCircleGuide === "boolean") settings.showCircleGuide = parsed.showCircleGuide;
           if (typeof parsed.bgmMode === "string" && parsed.bgmMode !== "custom") settings.bgmMode = parsed.bgmMode;
           if (typeof parsed.customClick === "boolean") settings.customClick = parsed.customClick;
-          if (typeof parsed.difficulty === "number" && parsed.difficulty >= 1 && parsed.difficulty <= 5) settings.difficulty = Math.round(parsed.difficulty);
+          if (typeof parsed.difficulty === "number" && parsed.difficulty >= 0 && parsed.difficulty <= 5) settings.difficulty = Math.round(parsed.difficulty);
           if (typeof parsed.padPosPct === "number" && parsed.padPosPct >= 0 && parsed.padPosPct <= 100) settings.padPosPct = Math.round(parsed.padPosPct);
           if (parsed.enemySongs && typeof parsed.enemySongs === "object") settings.enemySongs = parsed.enemySongs;
           if (parsed.sceneSongs && typeof parsed.sceneSongs === "object") settings.sceneSongs = parsed.sceneSongs;
@@ -8376,7 +8378,12 @@
           return act;
         }
 
-        // Lv.1 (Adagio): Lower attack frequency, Boss/Elite still showcase occasional enemy buffs
+        // Lv.0 (Largo): Enemies never attack or curse — pure rhythm spellcasting journey
+        if (lv === 0) {
+          return { type: "idle", beats: [], dmg: 0, label: "攻撃なし" };
+        }
+
+        // Lv.1 (Adagio): Lower attack frequency, Boss/Elite showcase occasional enemy buffs
         if (lv === 1) {
           if (act.type === "attack" && measureIdx > 0 && measureIdx % 4 === 3) {
             return { type: "idle", beats: [], dmg: 0, label: "様子見" };
@@ -8391,33 +8398,21 @@
           }
         }
 
-        // Lv.2 (Moderato / Standard): Introduce tactical enemy buffs & guardable player debuff curse
+        // Lv.2 (Moderato / Standard): Steady progression with tactical buffs, curses & occasional follow-ups
         if (lv === 2 && act.type === "idle" && measureIdx > 0) {
-          if (measureIdx % 8 === 3) {
+          if (measureIdx % 6 === 2) {
             return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：闘気集中(ATK↑)" };
           }
-          if (measureIdx % 8 === 5) {
-            return { type: "curse", beats: [2], dmg: scaleDmg(18), label: "3拍 弱体呪詛(火力↓)" };
+          if (measureIdx % 6 === 4) {
+            return { type: "curse", beats: [2], dmg: scaleDmg(19), label: "3拍 弱体呪詛(火力↓)" };
           }
-          if (measureIdx % 8 === 7) {
+          if (measureIdx % 6 === 0) {
             return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：魔力障壁(被ダメ↓)" };
           }
         }
 
-        // Lv.3+ (Allegro / Vivace / Presto): Higher attack frequency + enemy buffs & player debuffs
+        // Lv.3 (Allegro — former Lv.4): Frequent follow-ups, off-beat curses, shields & double-hit combos
         if (lv === 3) {
-          if (act.type === "idle" && measureIdx > 0) {
-            if (measureIdx % 6 === 2) {
-              return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：闘気集中(ATK↑)" };
-            }
-            if (measureIdx % 6 === 4) {
-              return { type: "curse", beats: [2], dmg: scaleDmg(20), label: "3拍 弱体呪詛(火力↓)" };
-            }
-            if (measureIdx % 6 === 0) {
-              return { type: "attack", beats: [2], dmg: scaleDmg(24), label: "3拍 追撃" };
-            }
-          }
-        } else if (lv === 4) {
           if (act.type === "idle" && measureIdx > 0) {
             if (measureIdx % 4 === 0) {
               return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：魔力障壁(被ダメ↓)" };
@@ -8434,7 +8429,8 @@
             act.dmg = Math.max(1, Math.round(act.dmg * 0.78));
             act.label = `${act.label}・連撃`;
           }
-        } else if (lv >= 5) {
+        } else if (lv === 4) {
+          // Lv.4 (Vivace): Sharp difficulty spike — relentless combos, opening roar & off-beat double curses
           if (act.type === "idle") {
             if (measureIdx === 0) {
               return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：開戦咆哮(ATK↑)" };
@@ -8443,16 +8439,50 @@
               return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：魔力障壁(被ダメ↓)" };
             }
             if (measureIdx % 3 === 2) {
-              return { type: "curse", beats: [1.5, 3], dmg: scaleDmg(22), label: "裏拍・4拍 弱体連撃" };
+              return { type: "curse", beats: [1.5, 3], dmg: scaleDmg(23), label: "裏拍・4拍 弱体連撃" };
             }
-            return { type: "attack", beats: [2, 3], dmg: scaleDmg(24), label: "3・4拍 猛追撃" };
+            return { type: "attack", beats: [2, 3], dmg: scaleDmg(25), label: "3・4拍 猛追撃" };
           }
           if (act.type === "attack" && act.beats.length === 1 && measureIdx % 2 === 1) {
             const b0 = act.beats[0];
             const extraB = b0 >= 2.5 ? 1.5 : (b0 + 1);
             act.beats = [extraB, b0].sort((a, b) => a - b);
-            act.dmg = Math.max(1, Math.round(act.dmg * 0.78));
+            act.dmg = Math.max(1, Math.round(act.dmg * 0.80));
             act.label = `${act.label}・猛連撃`;
+          }
+        } else if (lv >= 5) {
+          // Lv.5 (Presto): Extreme hell — relentless 2~3-hit off-beat barrages, curses & zero rest
+          if (act.type === "idle") {
+            if (measureIdx === 0) {
+              return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：極限咆哮(ATK↑)" };
+            }
+            if (measureIdx % 4 === 1) {
+              return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：絶対障壁(被ダメ↓)" };
+            }
+            if (measureIdx % 4 === 2) {
+              return { type: "curse", beats: [1.5, 2.5, 3.5], dmg: scaleDmg(22), label: "裏拍三重 弱体呪詛" };
+            }
+            return { type: "attack", beats: [1.5, 2, 3], dmg: scaleDmg(23), label: "裏・3・4拍 極限連撃" };
+          }
+          if (act.type === "attack") {
+            if (act.beats.length === 1) {
+              const b0 = act.beats[0];
+              if (measureIdx % 3 === 2) {
+                act.beats = [1.5, 2.5, 3.5];
+                act.dmg = Math.max(1, Math.round(act.dmg * 0.68));
+                act.label = `${act.label}・三重連撃`;
+              } else {
+                const extraB = b0 >= 2.5 ? 1.5 : (b0 + 0.5);
+                act.beats = [extraB, b0].sort((a, b) => a - b);
+                act.dmg = Math.max(1, Math.round(act.dmg * 0.82));
+                act.label = `${act.label}・猛連撃`;
+              }
+            } else if (act.beats.length === 2 && measureIdx % 2 === 1) {
+              if (!act.beats.includes(3.5)) act.beats.push(3.5);
+              act.beats.sort((a, b) => a - b);
+              act.dmg = Math.max(1, Math.round(act.dmg * 0.75));
+              act.label = `${act.label}・追撃`;
+            }
           }
         }
 
@@ -9539,11 +9569,11 @@
         }
       }
 
-      const SCORE_DIFF_MULT = { 1: 0.8, 2: 1.0, 3: 1.35, 4: 1.75, 5: 2.25 };
+      const SCORE_DIFF_MULT = { 0: 0.3, 1: 0.8, 2: 1.1, 3: 1.6, 4: 2.3, 5: 3.2 };
       const SCORE_BOARD_KEY = "beat_spell_rogue_scores_v1";
 
       function getScoreDiffMult(level) {
-        return SCORE_DIFF_MULT[level] || 1.0;
+        return (SCORE_DIFF_MULT[level] !== undefined) ? SCORE_DIFF_MULT[level] : 1.0;
       }
 
       function loadScoreBoard() {
@@ -9607,7 +9637,7 @@
         // Score calculation (normal / elite / boss + no-damage + speed clear time + rhythm & JG + difficulty multiplier)
         const bannerEl = document.getElementById("brScoreBanner");
         if (!run.isPractice) {
-          const diffLv = battle.diff ? battle.diff.level : (run.difficulty || 2);
+          const diffLv = battle.diff ? battle.diff.level : (typeof run.difficulty === "number" ? run.difficulty : 2);
           const diffMult = getScoreDiffMult(diffLv);
           const baseKillPts = battle.isBoss
             ? 5000
@@ -14707,6 +14737,19 @@
           "現在の魔法を維持": "Keep Current Spells",
           "現在の魔法構成を維持した": "Kept current spell deck",
           "ショップを出てマップへ戻る": "Leave Shop & Return to Map",
+          "ラルゴ": "Largo",
+          "攻撃なし・練習": "No Attacks / Chill",
+          "敵攻撃なし・純詠唱モード": "No Enemy Attacks • Pure Casting",
+          "攻撃なし": "No Attack",
+          "頻度 標準・バフ/呪詛あり": "Standard Freq • Buffs & Curses",
+          "激ムズ・猛攻": "Brutal / Onslaught",
+          "急上昇・常時連撃&バフ乱舞": "Steep Spike • Constant Combos & Buffs",
+          "極限・地獄": "Extreme / Hell",
+          "極限MAX・毎小節猛攻＆三重連撃": "MAX Hell • Triple-Hit Off-Beat Barrage",
+          "敵：極限咆哮(ATK↑)": "Enemy: Extreme Roar (ATK↑)",
+          "敵：絶対障壁(被ダメ↓)": "Enemy: Absolute Shield (DMG↓)",
+          "裏拍三重 弱体呪詛": "Triple Off-Beat Curse",
+          "裏・3・4拍 極限連撃": "Off/3/4 Extreme Combo",
           "🚪 ショップを出る ➔": "🚪 Leave Shop ➔",
           "次のマスへ進む ➔": "Proceed to Map ➔",
           "魔力の結晶（全魔法+10%）": "Arcane Crystal (All Spells +10%)",
