@@ -3893,6 +3893,84 @@
       box-shadow: 0 0 16px rgba(236, 72, 153, 0.45);
     }
     .arena-start-btn:hover { filter: brightness(1.1); }
+
+    .online-pvp-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 4px 2px;
+    }
+    .online-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(56, 189, 248, 0.42);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .online-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .online-input {
+      flex: 1 1 140px;
+      min-width: 0;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1.5px solid #475569;
+      background: rgba(11, 16, 30, 0.95);
+      color: #f8fafc;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .online-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .online-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1.5px solid #38bdf8;
+      background: rgba(14, 116, 144, 0.35);
+      color: #e0f2fe;
+      font-size: 0.74rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .online-btn.primary {
+      border-color: #f0abfc;
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      color: #fff;
+    }
+    .online-btn.danger {
+      border-color: #fb7185;
+      background: rgba(159, 18, 57, 0.35);
+      color: #ffe4e6;
+    }
+    .online-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .online-room-code {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: #fde047;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      border-radius: 8px;
+      padding: 3px 12px;
+    }
+    .online-status-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
   </style>
 </head>
 <body>
@@ -3966,6 +4044,7 @@
         <span class="arena-rule-chip">📉 ドレイン/クレンズ回復50%</span>
         <span class="arena-rule-chip">🔥 12小節〜サドンデス(+15%/小節)</span>
         <span class="arena-rule-chip info">❤️ HP 600 / 対戦ダメ調整・1本勝負</span>
+        <span class="arena-rule-chip">⚡ 完全ガード超シビア(±28ms)・スタン1小節</span>
         <span class="arena-rule-chip info">🔒 魔法最大Lv.4 / 最大4枠・レリック2枠</span>
       </div>
 
@@ -3986,7 +4065,8 @@
           <div class="arena-tabs" id="arenaTabs">
             <button type="button" class="arena-tab-btn active" data-atab="spells">🪄 魔法購入</button>
             <button type="button" class="arena-tab-btn" data-atab="relics">💎 レリック・結晶</button>
-            <button type="button" class="arena-tab-btn" data-atab="rivals">👤 対戦相手</button>
+            <button type="button" class="arena-tab-btn" data-atab="rivals">👤 AI対戦相手</button>
+            <button type="button" class="arena-tab-btn" data-atab="online">🌐 オンライン対戦</button>
           </div>
           <div class="arena-scroll" id="arenaShopArea"></div>
         </div>
@@ -9376,7 +9456,10 @@
           audio.playInputSe("GUARD");
           battle.playerGuardAnim = 1;
           const winMult = (battle && battle.diff) ? battle.diff.winMult : 1.0;
-          const justGuardWin = (hasRelic("wind_feather") ? 0.085 : 0.068) * winMult;
+          const isArenaMode = Boolean(run && run.isArena);
+          const justGuardWin = isArenaMode
+            ? (hasRelic("wind_feather") ? 0.036 : 0.028)
+            : (hasRelic("wind_feather") ? 0.085 : 0.068) * winMult;
           const normalGuardWin = (hasRelic("wind_feather") ? 0.135 : 0.112) * winMult;
           let target = null;
           let bestDiff = Infinity;
@@ -9399,14 +9482,15 @@
             battle.maxCombo = Math.max(battle.maxCombo, battle.combo);
             run.stats.justGuard++;
             battle.battleStats.justGuard++;
-            battle.enemyStunMeasures = 2;
-            battle.enemyStunMaxMeasures = 2;
+            const stunDur = isArenaMode ? 1 : 2;
+            battle.enemyStunMeasures = stunDur;
+            battle.enemyStunMaxMeasures = stunDur;
             if (battle.enemyShieldMeasures > 0) {
               battle.enemyShieldMeasures = 0;
               addPopup(0.74, 0.28, "💥 敵障壁ブレイク!", "#38bdf8");
             }
             const curM = Math.max(0, Math.floor(curAbsBeat / 4));
-            battle.stunUntilMeasure = Math.max(battle.stunUntilMeasure, curM + 3);
+            battle.stunUntilMeasure = Math.max(battle.stunUntilMeasure, curM + (isArenaMode ? 2 : 3));
             battle.attackStates.forEach(a => {
               if (a.measureIdx < battle.stunUntilMeasure) {
                 a.resolved = true;
@@ -9417,12 +9501,18 @@
             if (typeof onTutorialEvent === "function") onTutorialEvent("guard");
             spawnParticles(0.26, 0.48, "#34d399", 16);
 
+            const arenaCounterMult = isArenaMode ? ARENA_PLAYER_DMG_SCALE * getArenaSuddenDeathMult() : 1.0;
             if (hasRelic("wind_feather")) {
               battle.jgBoostReady = true;
-              applyDamageToEnemy(45, "🪶反撃");
+              applyDamageToEnemy(Math.max(4, Math.round(45 * arenaCounterMult)), "🪶反撃");
             }
             if (battle.barrierMeasures > 0) {
-              applyDamageToEnemy(30, "🛡️結界反撃");
+              applyDamageToEnemy(Math.max(3, Math.round(30 * arenaCounterMult)), "🛡️結界反撃");
+            }
+            if (run && run.isOnlinePvp) {
+              const cDmg = (hasRelic("wind_feather") ? Math.max(4, Math.round(45 * arenaCounterMult)) : 0)
+                + (battle.barrierMeasures > 0 ? Math.max(3, Math.round(30 * arenaCounterMult)) : 0);
+              sendOnlineBattleEvent({ kind: "jg_counter", dmg: cDmg, hp: run.hp, maxHp: run.maxHp });
             }
             updateBattleHud();
           } else if (target && bestDiff <= normalGuardWin) {
@@ -9450,7 +9540,8 @@
               battle.tookDamage = true;
             }
             if (battle.barrierMeasures > 0) {
-              applyDamageToEnemy(30, "🛡️結界反撃");
+              const arenaCounterMult = isArenaMode ? ARENA_PLAYER_DMG_SCALE * getArenaSuddenDeathMult() : 1.0;
+              applyDamageToEnemy(Math.max(3, Math.round(30 * arenaCounterMult)), "🛡️結界反撃");
             }
             addPopup(0.32, 0.36, settings.lang === "en" ? `🛡️ GUARD! -${chipDmg}` : `🛡️ ガード! -${chipDmg}`, "#38bdf8");
             if (typeof onTutorialEvent === "function") onTutorialEvent("guard");
@@ -9665,6 +9756,19 @@
           if (cleared.some(c => c.startsWith("敵"))) {
             spawnParticles(0.80, 0.52, "#e0f2fe", 26);
           }
+          if (run && run.isOnlinePvp) {
+            sendOnlineBattleEvent({
+              kind: "spell",
+              spellId: "cleanse",
+              level: spellState.level,
+              type: "debuff",
+              beats: [2],
+              dmg: Math.max(8, Math.round(16 * getArenaSuddenDeathMult())),
+              label: "🔔 相手：クレンズ（バフ消去）",
+              hp: run.hp,
+              maxHp: run.maxHp
+            });
+          }
           return;
         }
 
@@ -9677,6 +9781,9 @@
           battle.buffMaxMeasures = Math.max(addM, battle.buffMeasures);
           addPopup(0.18, 0.34, `⚡ ATK ${battle.buffMult.toFixed(2)}x (被ダメ+20%)`, "#fbbf24", "status");
           spawnParticles(0.20, 0.52, "#fbbf24", 28);
+          if (run && run.isOnlinePvp) {
+            sendOnlineBattleEvent({ kind: "buff", buffType: "atk", hp: run.hp, maxHp: run.maxHp });
+          }
           return;
         }
 
@@ -9689,6 +9796,9 @@
           battle.barrierMaxMeasures = Math.max(addM, battle.barrierMeasures);
           addPopup(0.18, 0.34, `🛡️ 結界 -${Math.round(battle.barrierReduce * 100)}%`, "#38bdf8", "status");
           spawnParticles(0.20, 0.52, "#38bdf8", 28);
+          if (run && run.isOnlinePvp) {
+            sendOnlineBattleEvent({ kind: "buff", buffType: "shield", hp: run.hp, maxHp: run.maxHp });
+          }
           return;
         }
 
@@ -9791,6 +9901,21 @@
 
         const dmg = Math.max(1, Math.round(baseVal * mult));
         applyDamageToEnemy(dmg, tag, def.id);
+        if (run && run.isOnlinePvp) {
+          const beatMap = { fire: [1], bolt: [2], frost: [2.5], quake: [3], gale: [1, 2], exos: [3], drain: [2.5], meteor: [3] };
+          const bts = beatMap[def.id] || [2];
+          sendOnlineBattleEvent({
+            kind: "spell",
+            spellId: def.id,
+            level: spellState.level,
+            type: def.id === "frost" ? "curse" : "attack",
+            beats: bts,
+            dmg: Math.max(8, Math.round(dmg / bts.length)),
+            label: `${def.icon} 相手：${def.name}`,
+            hp: run.hp,
+            maxHp: run.maxHp
+          });
+        }
 
         if (def.id === "fire" || (hasRelic("flame_pendant") && def.element === "fire")) {
           battle.enemyBurnStacks = Math.min(4, (battle.enemyBurnStacks || 0) + 1);
@@ -9966,6 +10091,9 @@
             if (run.hp > 0) {
               run.hp = Math.max(0, run.hp - dmg);
               addPopup(0.18, 0.44, `-${dmg}`, "#f43f5e", "num");
+              if (run.isOnlinePvp) {
+                sendOnlineBattleEvent({ kind: run.hp === 0 ? "ko" : "hp", hp: run.hp, maxHp: run.maxHp });
+              }
               if (run.hp === 0 && run.isArena) {
                 battle.finished = true;
                 addPopup(0.18, 0.30, "💥 KO!", "#f43f5e", "status");
@@ -13646,11 +13774,17 @@
             });
             grid.appendChild(card);
           });
+        } else if (arenaState.activeTab === "online") {
+          renderOnlinePvpTab(shopEl);
+          return;
         }
         shopEl.appendChild(grid);
       }
 
       function getArenaRivalAction(measureIdx) {
+        if (run && run.isOnlinePvp) {
+          return getOnlineOpponentAction(measureIdx);
+        }
         const rv = battle.arenaRival;
         const spells = rv.spells || [];
         const hasSp = (id) => spells.find(s => s.id === id);
@@ -13863,6 +13997,420 @@
             showToast("❌ ビルドコードの読み込みに失敗しました");
           }
         });
+      }
+
+      /* ========================
+       * ONLINE REALTIME PvP ENGINE (Firebase RTDB REST + Next-Measure Relay)
+       * ======================== */
+      const ONLINE_PVP_LS_URL = "bsr_online_pvp_db_url_v1";
+      const ONLINE_PVP_LS_NAME = "bsr_online_pvp_name_v1";
+
+      const onlinePvp = {
+        dbUrl: (localStorage.getItem(ONLINE_PVP_LS_URL) || "").trim().replace(/\/+$/, ""),
+        playerName: localStorage.getItem(ONLINE_PVP_LS_NAME) || "魔法使い",
+        roomCode: "",
+        role: "",
+        roomData: null,
+        pollTimer: null,
+        sentSeq: 0,
+        lastOpponentSeq: 0,
+        incomingQueue: [],
+        active: false,
+        statusText: "未接続"
+      };
+
+      function getOnlineDbBase() {
+        return String(onlinePvp.dbUrl || "").trim().replace(/\/+$/, "");
+      }
+
+      async function fbRequest(path, method = "GET", body = undefined) {
+        const base = getOnlineDbBase();
+        if (!base || !/^https:\/\//.test(base)) {
+          throw new Error("Firebase Realtime Database URL（https://...）を入力してください");
+        }
+        const url = `${base}/${path.replace(/^\/+/, "")}.json`;
+        const opts = { method, headers: { "Content-Type": "application/json" } };
+        if (body !== undefined) opts.body = JSON.stringify(body);
+        const res = await fetch(url, opts);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      }
+
+      function getMyOnlineBuildPayload() {
+        return {
+          name: onlinePvp.playerName || "魔法使い",
+          budget: arenaState.budget,
+          spells: arenaState.spells.map(s => ({ id: s.id, level: s.level })),
+          relics: arenaState.relics.slice(),
+          crystals: arenaState.crystals,
+          updatedAt: Date.now()
+        };
+      }
+
+      function stopOnlineSync() {
+        if (onlinePvp.pollTimer) { clearInterval(onlinePvp.pollTimer); onlinePvp.pollTimer = null; }
+      }
+
+      async function leaveOnlineRoom() {
+        stopOnlineSync();
+        onlinePvp.roomCode = "";
+        onlinePvp.role = "";
+        onlinePvp.roomData = null;
+        onlinePvp.active = false;
+        onlinePvp.incomingQueue = [];
+        onlinePvp.statusText = "未接続";
+        renderArenaLobby();
+      }
+
+      async function createOnlineRoom() {
+        if (!getOnlineDbBase()) {
+          showToast("❌ 先にFirebase RTDBのURLを入力して保存してください");
+          return;
+        }
+        stopOnlineSync();
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        const initRoom = {
+          code,
+          status: "waiting",
+          budget: arenaState.budget,
+          createdAt: Date.now(),
+          host: getMyOnlineBuildPayload(),
+          guest: null,
+          events: { host: {}, guest: {} }
+        };
+        try {
+          await fbRequest(`bsr_pvp/rooms/${code}`, "PUT", initRoom);
+          onlinePvp.roomCode = code;
+          onlinePvp.role = "host";
+          onlinePvp.roomData = initRoom;
+          onlinePvp.sentSeq = 0;
+          onlinePvp.lastOpponentSeq = 0;
+          onlinePvp.incomingQueue = [];
+          onlinePvp.statusText = `ルーム ${code} 待機中（相手待ち）`;
+          startOnlineRoomWatch();
+          renderArenaLobby();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).catch(() => {});
+          }
+          showToast(`🏠 ルーム ${code} を作成しました！（コードを相手に共有）`);
+        } catch (e) {
+          showToast(`❌ ルーム作成失敗: ${e.message}`);
+        }
+      }
+
+      async function joinOnlineRoom(codeInput) {
+        if (!getOnlineDbBase()) {
+          showToast("❌ 先にFirebase RTDBのURLを入力して保存してください");
+          return;
+        }
+        const code = String(codeInput || "").trim();
+        if (!/^\d{4}$/.test(code)) {
+          showToast("❌ 4桁のルームコードを入力してください");
+          return;
+        }
+        stopOnlineSync();
+        try {
+          const data = await fbRequest(`bsr_pvp/rooms/${code}`, "GET");
+          if (!data || !data.host) {
+            showToast(`❌ ルーム ${code} が見つかりません`);
+            return;
+          }
+          if (data.budget && data.budget !== arenaState.budget) {
+            resetArenaBuild(data.budget);
+            showToast(`💰 ルーム設定に合わせて初期Gを ${data.budget}G に合わせました`);
+          }
+          const myPayload = getMyOnlineBuildPayload();
+          await fbRequest(`bsr_pvp/rooms/${code}`, "PATCH", { guest: myPayload, status: "ready" });
+          onlinePvp.roomCode = code;
+          onlinePvp.role = "guest";
+          onlinePvp.roomData = { ...data, guest: myPayload, status: "ready" };
+          onlinePvp.sentSeq = 0;
+          onlinePvp.lastOpponentSeq = 0;
+          onlinePvp.incomingQueue = [];
+          onlinePvp.statusText = `ルーム ${code} 参加完了（ホスト開始待ち）`;
+          startOnlineRoomWatch();
+          renderArenaLobby();
+          showToast(`🚪 ルーム ${code} に参加しました！`);
+        } catch (e) {
+          showToast(`❌ 参加失敗: ${e.message}`);
+        }
+      }
+
+      async function syncMyBuildToRoom() {
+        if (!onlinePvp.roomCode || !onlinePvp.role) return;
+        try {
+          await fbRequest(`bsr_pvp/rooms/${onlinePvp.roomCode}/${onlinePvp.role}`, "PUT", getMyOnlineBuildPayload());
+          showToast("✅ 最新ビルドをルームへ反映しました");
+        } catch (e) {
+          showToast(`❌ 同期失敗: ${e.message}`);
+        }
+      }
+
+      async function hostStartOnlineMatch() {
+        if (!onlinePvp.roomCode || onlinePvp.role !== "host") return;
+        if (!onlinePvp.roomData || !onlinePvp.roomData.guest) {
+          showToast("⏳ 対戦相手の参加を待っています");
+          return;
+        }
+        const matchId = Date.now();
+        try {
+          await fbRequest(`bsr_pvp/rooms/${onlinePvp.roomCode}`, "PATCH", {
+            host: getMyOnlineBuildPayload(),
+            status: "playing",
+            matchId,
+            events: { host: {}, guest: {} }
+          });
+        } catch (e) {
+          showToast(`❌ 開始失敗: ${e.message}`);
+        }
+      }
+
+      function startOnlineRoomWatch() {
+        stopOnlineSync();
+        if (!onlinePvp.roomCode) return;
+        const pollOnce = async () => {
+          if (!onlinePvp.roomCode) return;
+          try {
+            const data = await fbRequest(`bsr_pvp/rooms/${onlinePvp.roomCode}`, "GET");
+            if (!data) return;
+            handleOnlineRoomSnapshot(data);
+          } catch (e) {}
+        };
+        pollOnce();
+        onlinePvp.pollTimer = setInterval(pollOnce, 450);
+      }
+
+      function handleOnlineRoomSnapshot(data) {
+        const prevMatchId = onlinePvp.roomData ? onlinePvp.roomData.matchId : null;
+        onlinePvp.roomData = data;
+        const oppRole = onlinePvp.role === "host" ? "guest" : "host";
+        const opp = data[oppRole];
+
+        if (data.status === "waiting") {
+          onlinePvp.statusText = `ルーム ${onlinePvp.roomCode} 待機中（相手待ち）`;
+        } else if (data.status === "ready") {
+          onlinePvp.statusText = `ルーム ${onlinePvp.roomCode} 準備OK（相手: ${opp ? opp.name : "---"}）`;
+        } else if (data.status === "playing") {
+          onlinePvp.statusText = `ルーム ${onlinePvp.roomCode} 対戦中！`;
+          if (data.matchId && data.matchId !== prevMatchId && (!battle || !run || !run.isOnlinePvp || battle.onlineMatchId !== data.matchId)) {
+            launchOnlinePvpBattle(data);
+          }
+        }
+
+        if (run && run.isOnlinePvp && battle && !battle.finished && data.events && data.events[oppRole]) {
+          const evMap = data.events[oppRole];
+          const seqs = Object.keys(evMap)
+            .map(k => ({ seq: Number(evMap[k].seq || 0), ev: evMap[k] }))
+            .filter(x => x.seq > onlinePvp.lastOpponentSeq)
+            .sort((a, b) => a.seq - b.seq);
+          seqs.forEach(({ seq, ev }) => {
+            onlinePvp.lastOpponentSeq = seq;
+            applyIncomingOnlineEvent(ev);
+          });
+        }
+
+        if (arenaState.activeTab === "online" && document.getElementById("screenArena")?.classList.contains("active")) {
+          renderArenaLobby();
+        }
+      }
+
+      function sendOnlineBattleEvent(payload) {
+        if (!onlinePvp.roomCode || !onlinePvp.role) return;
+        onlinePvp.sentSeq++;
+        const seq = onlinePvp.sentSeq;
+        const ev = { ...payload, seq, ts: Date.now() };
+        fbRequest(`bsr_pvp/rooms/${onlinePvp.roomCode}/events/${onlinePvp.role}/e_${seq}`, "PUT", ev).catch(() => {});
+      }
+
+      function applyIncomingOnlineEvent(ev) {
+        if (!battle || battle.finished) return;
+        if (typeof ev.hp === "number") {
+          battle.enemyHp = Math.max(0, Math.min(battle.enemyMaxHp, ev.hp));
+          battle._logicalEnemyHp = battle.enemyHp;
+          updateBattleHud();
+        }
+        if (ev.kind === "ko" || (typeof ev.hp === "number" && ev.hp <= 0)) {
+          battle.enemyHp = 0;
+          battle._logicalEnemyHp = 0;
+          battle.finished = true;
+          setTimeout(() => showArenaResult(true), 450);
+          return;
+        }
+        if (ev.kind === "buff") {
+          if (ev.buffType === "atk") {
+            battle.enemyAtkUpMeasures = 3;
+            battle.enemyAtkUpMaxMeasures = 3;
+            addPopup(0.80, 0.30, "⚡ 相手：アタップ!", "#fbbf24", "status");
+          } else if (ev.buffType === "shield") {
+            battle.enemyShieldMeasures = 3;
+            battle.enemyShieldMaxMeasures = 3;
+            addPopup(0.80, 0.30, "🛡️ 相手：バリア!", "#38bdf8", "status");
+          }
+          return;
+        }
+        if (ev.kind === "jg_counter") {
+          addPopup(0.50, 0.28, "💥 相手が完全ガード！", "#fb7185", "status");
+          if (ev.dmg > 0 && run.hp > 0) {
+            run.hp = Math.max(0, run.hp - ev.dmg);
+            addPopup(0.18, 0.44, `-${ev.dmg}`, "#f43f5e", "num");
+            updateBattleHud();
+            if (run.hp === 0) {
+              sendOnlineBattleEvent({ kind: "ko", hp: 0, maxHp: run.maxHp });
+              battle.finished = true;
+              setTimeout(() => showArenaResult(false), 600);
+            }
+          }
+          return;
+        }
+        if (ev.kind === "spell") {
+          onlinePvp.incomingQueue.push(ev);
+        }
+      }
+
+      function getOnlineOpponentAction(measureIdx) {
+        if (onlinePvp.incomingQueue.length > 0) {
+          const ev = onlinePvp.incomingQueue.shift();
+          return {
+            type: ev.type || "attack",
+            beats: Array.isArray(ev.beats) && ev.beats.length ? ev.beats : [2],
+            dmg: Math.max(6, Math.round(ev.dmg || 20)),
+            label: ev.label || "🌐 相手の魔法"
+          };
+        }
+        return { type: "idle", beats: [], dmg: 0, label: "🌐 相手詠唱待ち" };
+      }
+
+      function launchOnlinePvpBattle(roomData) {
+        const oppRole = onlinePvp.role === "host" ? "guest" : "host";
+        const opp = roomData[oppRole];
+        if (!opp) return;
+        onlinePvp.sentSeq = 0;
+        onlinePvp.lastOpponentSeq = 0;
+        onlinePvp.incomingQueue = [];
+
+        const extraHp = arenaState.relics.includes("vital_elixir") ? 30 : 0;
+        const oppExtraHp = (opp.relics || []).includes("vital_elixir") ? 30 : 0;
+        run = createNewRun(false);
+        run.isArena = true;
+        run.isOnlinePvp = true;
+        run.difficulty = 2;
+        run.maxHp = ARENA_DUEL_HP + extraHp;
+        run.hp = run.maxHp;
+        run.hearts = 0;
+        run.maxHearts = 0;
+        run.gold = arenaState.goldLeft;
+        run.spells = arenaState.spells.map(s => ({ id: s.id, level: s.level }));
+        run.relics = arenaState.relics.slice();
+        run.powerCrystalCount = arenaState.crystals;
+
+        const oppProfile = {
+          id: "online_opp",
+          name: `🌐 ${opp.name || "オンライン相手"}`,
+          emoji: "🌐",
+          spriteId: "gatekeeper",
+          bgTheme: "arena",
+          weakness: null,
+          resist: null,
+          spells: opp.spells || [],
+          relics: opp.relics || [],
+          crystals: opp.crystals || 0
+        };
+        ENEMY_DB._arena_rival = {
+          id: "gatekeeper",
+          name: oppProfile.name,
+          emoji: "🌐",
+          songId: "arena",
+          bpm: 124,
+          maxHp: ARENA_DUEL_HP + oppExtraHp,
+          weakness: null,
+          resist: null,
+          script: ENEMY_DB.gatekeeper.script
+        };
+        startBattle("_arena_rival", { isElite: false, isBoss: false }).then(() => {
+          if (battle) {
+            battle.arenaRival = oppProfile;
+            battle.onlineMatchId = roomData.matchId;
+            battle.enemyMaxHp = ARENA_DUEL_HP + oppExtraHp;
+            battle.enemyHp = battle.enemyMaxHp;
+            battle._logicalEnemyHp = battle.enemyMaxHp;
+            updateBattleHud();
+          }
+        });
+      }
+
+      function renderOnlinePvpTab(container) {
+        const box = document.createElement("div");
+        box.className = "online-pvp-box";
+        const inRoom = Boolean(onlinePvp.roomCode);
+        const oppRole = onlinePvp.role === "host" ? "guest" : "host";
+        const opp = onlinePvp.roomData ? onlinePvp.roomData[oppRole] : null;
+        const canHostStart = inRoom && onlinePvp.role === "host" && Boolean(opp);
+
+        box.innerHTML = `
+          <div class="online-card">
+            <div style="font-size:0.74rem;font-weight:900;color:#bae6fd;">🔧 接続設定（Firebase Realtime Database）</div>
+            <div class="online-row">
+              <input class="online-input" id="inpOnlineDbUrl" type="text" placeholder="https://xxxx-default-rtdb.firebaseio.com" value="${onlinePvp.dbUrl || ""}">
+              <input class="online-input" id="inpOnlineName" type="text" style="flex:0 1 115px;" placeholder="プレイヤー名" value="${onlinePvp.playerName || "魔法使い"}">
+              <button type="button" class="online-btn" id="btnSaveOnlineCfg">保存</button>
+            </div>
+            <div style="font-size:0.64rem;color:#94a3b8;">※詠唱した魔法が「次の小節」に相手の魔法陣へ飛来する遅延吸収型の同期対戦です。</div>
+          </div>
+
+          <div class="online-card">
+            <div class="online-row" style="justify-content:space-between;">
+              <span style="font-size:0.76rem;font-weight:900;color:#f5d0fe;">🌐 ルームマッチ</span>
+              <span class="online-status-pill">${onlinePvp.statusText}</span>
+            </div>
+            ${!inRoom ? `
+              <div class="online-row">
+                <button type="button" class="online-btn primary" id="btnOnlineCreate">🏠 ルーム作成 (${arenaState.budget}G)</button>
+                <input class="online-input" id="inpOnlineCode" type="text" maxlength="4" style="flex:0 1 90px;text-align:center;" placeholder="4桁コード">
+                <button type="button" class="online-btn" id="btnOnlineJoin">🚪 参加</button>
+              </div>
+            ` : `
+              <div class="online-row" style="justify-content:space-between;">
+                <div class="online-row">
+                  <span style="font-size:0.72rem;color:#cbd5e1;">ルーム番号:</span>
+                  <span class="online-room-code">${onlinePvp.roomCode}</span>
+                  <span style="font-size:0.72rem;color:#a5f3fc;">${onlinePvp.role === "host" ? "ホスト" : "ゲスト"}</span>
+                </div>
+                <button type="button" class="online-btn danger" id="btnOnlineLeave">退出</button>
+              </div>
+              <div style="font-size:0.72rem;color:#e2e8f0;">
+                対戦相手: <strong>${opp ? `${opp.name}（魔法${(opp.spells||[]).length}種 / レリック${(opp.relics||[]).length}個）` : "参加待ち..."}</strong>
+              </div>
+              <div class="online-row">
+                <button type="button" class="online-btn" id="btnOnlineSyncBuild">🔄 ビルド変更を反映</button>
+                ${onlinePvp.role === "host" ? `<button type="button" class="online-btn primary" id="btnOnlineStart" ${canHostStart ? "" : "disabled"}>⚔️ オンライン対戦開始！</button>` : `<span style="font-size:0.7rem;color:#fde68a;">ホストの開始を待っています…</span>`}
+              </div>
+            `}
+          </div>
+        `;
+        container.appendChild(box);
+
+        const saveBtn = box.querySelector("#btnSaveOnlineCfg");
+        if (saveBtn) {
+          saveBtn.addEventListener("click", () => {
+            const urlVal = (box.querySelector("#inpOnlineDbUrl")?.value || "").trim().replace(/\/+$/, "");
+            const nameVal = (box.querySelector("#inpOnlineName")?.value || "魔法使い").trim() || "魔法使い";
+            onlinePvp.dbUrl = urlVal;
+            onlinePvp.playerName = nameVal;
+            localStorage.setItem(ONLINE_PVP_LS_URL, urlVal);
+            localStorage.setItem(ONLINE_PVP_LS_NAME, nameVal);
+            showToast("💾 オンライン対戦設定を保存しました");
+          });
+        }
+        const createBtn = box.querySelector("#btnOnlineCreate");
+        if (createBtn) createBtn.addEventListener("click", () => createOnlineRoom());
+        const joinBtn = box.querySelector("#btnOnlineJoin");
+        if (joinBtn) joinBtn.addEventListener("click", () => joinOnlineRoom(box.querySelector("#inpOnlineCode")?.value));
+        const leaveBtn = box.querySelector("#btnOnlineLeave");
+        if (leaveBtn) leaveBtn.addEventListener("click", () => leaveOnlineRoom());
+        const syncBtn = box.querySelector("#btnOnlineSyncBuild");
+        if (syncBtn) syncBtn.addEventListener("click", () => syncMyBuildToRoom());
+        const startBtn = box.querySelector("#btnOnlineStart");
+        if (startBtn) startBtn.addEventListener("click", () => hostStartOnlineMatch());
       }
 
       el.btnStartRun.addEventListener("click", () => {
@@ -15831,13 +16379,21 @@
           "📉 ドレイン/クレンズ回復50%": "📉 Drain/Cleanse Heal -50%",
           "🔥 12小節〜サドンデス(+15%/小節)": "🔥 Sudden Death @Bar 12 (+15%/bar)",
           "❤️ HP 600 / 対戦ダメ調整・1本勝負": "❤️ 600 HP / PvP Damage Scaled • Sudden KO",
+          "⚡ 完全ガード超シビア(±28ms)・スタン1小節": "⚡ Strict Just Guard (±28ms) • 1-Bar Stun",
           "🔒 魔法最大Lv.4 / 最大4枠・レリック2枠": "🔒 Max Lv.4 / 4 Spells / 2 Relics",
           "🧙 あなたのビルド": "🧙 Your Build",
           "📋 ビルドコード発行": "📋 Copy Build Code",
           "📥 相手コード読込": "📥 Load Rival Code",
           "🪄 魔法購入": "🪄 Spells",
           "💎 レリック・結晶": "💎 Relics & Crystals",
-          "👤 対戦相手": "👤 Rivals",
+          "👤 AI対戦相手": "👤 AI Rivals",
+          "🌐 オンライン対戦": "🌐 Online PvP",
+          "🏠 ルーム作成": "🏠 Create Room",
+          "🚪 参加": "🚪 Join",
+          "退出": "Leave",
+          "🔄 ビルド変更を反映": "🔄 Sync Build",
+          "⚔️ オンライン対戦開始！": "⚔️ Start Online Duel!",
+          "🌐 相手詠唱待ち": "🌐 Waiting for Rival",
           "🔄 初期化": "🔄 Reset",
           "🎲 おまかせ編成": "🎲 Randomize",
           "⚔️ 対戦開始！": "⚔️ Start Duel!",
