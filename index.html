@@ -6988,6 +6988,38 @@
         return null;
       }
 
+      function getAllTracksMeta() {
+        const list = [];
+        if (Array.isArray(USER_TRACKS)) {
+          USER_TRACKS.forEach(ut => {
+            list.push({
+              id: ut.id,
+              title: ut.title,
+              bpm: ut.bpm || 120,
+              offsetMs: ut.offsetMs || 0,
+              isUserTrack: true,
+              userTrack: ut,
+              song: null
+            });
+          });
+        }
+        BUILTIN_SONG_IDS.forEach(sid => {
+          const s = SONG_DB[sid];
+          if (!s) return;
+          list.push({
+            id: sid,
+            title: s.title,
+            genre: s.genre,
+            bpm: s.bpm,
+            offsetMs: 0,
+            isUserTrack: false,
+            userTrack: null,
+            song: s
+          });
+        });
+        return list;
+      }
+
       function getEnemyAssignedTrackMeta(enemyDef) {
         const mappedId = settings.enemySongs && settings.enemySongs[enemyDef.id];
         if (mappedId) {
@@ -11514,7 +11546,7 @@
 
       function resolveBattleBgImage(enemyDef, isPhase2) {
         const eid = enemyDef && enemyDef.id;
-        const theme = (eid && BG_THEME_BY_ENEMY[eid]) || (enemyDef && enemyDef.songId) || "meadow";
+        const theme = (battle && battle.arenaBgTheme) || (eid && BG_THEME_BY_ENEMY[eid]) || (enemyDef && enemyDef.songId) || "meadow";
         const candidates = [];
         if (eid && isPhase2) candidates.push(`${eid}_phase2`);
         if (eid) candidates.push(eid);
@@ -11553,7 +11585,7 @@
             : ["rgba(159, 18, 57, 0.20)", "rgba(126, 34, 206, 0.10)", "#f43f5e"]
         };
         const eid = enemyDef && enemyDef.id;
-        const themeKey = (eid && BG_THEME_BY_ENEMY[eid]) || (enemyDef && enemyDef.songId) || "meadow";
+        const themeKey = (battle && battle.arenaBgTheme) || (eid && BG_THEME_BY_ENEMY[eid]) || (enemyDef && enemyDef.songId) || "meadow";
         const th = themes[themeKey] || themes.meadow;
 
         const bgImg = resolveBattleBgImage(enemyDef, isPhase2);
@@ -13661,8 +13693,10 @@
       function getArenaSongOptionsHtml(selectedVal) {
         const opts = [`<option value="random"${selectedVal === "random" ? " selected" : ""}>🎲 ランダム</option>`];
         getAllTracksMeta().forEach(t => {
-          const tag = t.isUserTrack ? "♪" : "🎹";
-          opts.push(`<option value="${t.id}"${selectedVal === t.id ? " selected" : ""}>${tag} ${t.title} (${t.bpm} BPM)</option>`);
+          const tag = t.isUserTrack ? "🎵" : "🎹";
+          const safeId = escapeHtml(t.id);
+          const safeTitle = escapeHtml(t.title || t.id);
+          opts.push(`<option value="${safeId}"${selectedVal === t.id ? " selected" : ""}>${tag} ${safeTitle} (${t.bpm || 120} BPM)</option>`);
         });
         return opts.join("");
       }
@@ -14129,7 +14163,7 @@
           id: arenaEnemyId,
           name: rv.name,
           emoji: rv.emoji,
-          songId: rv.bgTheme || ENEMY_BG_THEME[arenaEnemyId] || "arena",
+          songId: rv.bgTheme || BG_THEME_BY_ENEMY[arenaEnemyId] || "arena",
           bpm: baseTemplate.bpm || 126,
           maxHp: getArenaHp() + rvExtraHp,
           weakness: rv.weakness || null,
@@ -14140,7 +14174,7 @@
           isElite: false,
           isBoss: false,
           arenaRival: rv,
-          bgTheme: rv.bgTheme || ENEMY_BG_THEME[arenaEnemyId] || "arena",
+          bgTheme: rv.bgTheme || BG_THEME_BY_ENEMY[arenaEnemyId] || "arena",
           forcedTrackId: chosenTrackId
         }).then(() => {
           if (battle) {
@@ -14162,6 +14196,9 @@
         const enemyMaxHp = bSnap.enemyMaxHp || getArenaHp();
         bSnap.finished = true;
         stopBattleLoop();
+        if (run && run.isOnlinePvp && onlinePvp.roomCode && onlinePvp.role === "host") {
+          fbRequest(`rooms/bsr_pvp_${onlinePvp.roomCode}`, "PATCH", { status: "ready" }).catch(() => {});
+        }
         playSceneBgm(victory ? "victory" : "defeat");
 
         const total = st.perfect + st.good + st.miss;
@@ -14574,7 +14611,22 @@
           });
         }
 
-        if (arenaState.activeTab === "online" && document.getElementById("screenArena")?.classList.contains("active")) {
+        const lobbySig = JSON.stringify({
+          status: data.status || "",
+          code: onlinePvp.roomCode || "",
+          hostName: data.host ? data.host.name : "",
+          hostAt: data.host ? data.host.updatedAt : 0,
+          guestName: data.guest ? data.guest.name : "",
+          guestAt: data.guest ? data.guest.updatedAt : 0,
+          guestSp: data.guest ? (data.guest.spells || []).length : 0,
+          hostSp: data.host ? (data.host.spells || []).length : 0,
+          statusText: onlinePvp.statusText || ""
+        });
+        const changed = lobbySig !== onlinePvp._lastLobbySig;
+        if (changed) onlinePvp._lastLobbySig = lobbySig;
+        const activeId = document.activeElement ? document.activeElement.id : "";
+        const isEditingOnline = ["inpOnlineName", "inpOnlineCode", "selOnlineSprite", "selOnlineSong"].includes(activeId);
+        if (changed && !isEditingOnline && arenaState.activeTab === "online" && document.getElementById("screenArena")?.classList.contains("active")) {
           renderArenaLobby();
         }
       }
@@ -14706,7 +14758,7 @@
         const oppExtraHp = (opp.relics || []).includes("vital_elixir") ? 30 : 0;
         const oppSpriteId = resolveArenaSpriteId(opp.spriteId || "gatekeeper");
         const oppTemplate = ENEMY_DB[oppSpriteId] || ENEMY_DB.gatekeeper;
-        const bgTheme = ENEMY_BG_THEME[oppSpriteId] || "arena";
+        const bgTheme = BG_THEME_BY_ENEMY[oppSpriteId] || "arena";
         const matchSongId = (arenaState.songChoice && arenaState.songChoice !== "random")
           ? arenaState.songChoice
           : (roomData.songId || resolveArenaSongId("random"));
