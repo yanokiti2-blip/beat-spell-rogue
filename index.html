@@ -3619,6 +3619,280 @@
       color: #94a3b8;
     }
 
+
+    /* ============================================================
+     * BUILD ARENA (PvP ASYNC DRAFT & DUEL MODE)
+     * ============================================================ */
+    .arena-entry-btn {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(236, 72, 153, 0.35)) !important;
+      border-color: #c084fc !important;
+      color: #fdf4ff !important;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+    }
+    .arena-entry-btn:hover {
+      border-color: #f0abfc !important;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.55);
+    }
+    .arena-screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      padding: 8px 12px;
+      gap: 7px;
+      overflow: hidden;
+    }
+    .arena-screen.active { display: flex; }
+    .arena-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(192, 132, 252, 0.45);
+      border-radius: 10px;
+      padding: 6px 10px;
+      flex-shrink: 0;
+    }
+    .arena-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #f5d0fe;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .arena-budget-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .arena-budget-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.5px solid #475569;
+      background: rgba(30, 41, 59, 0.9);
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .arena-budget-btn.active {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.22);
+      color: #fef08a;
+    }
+    .arena-rules-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .arena-rule-chip {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+    .arena-rule-chip.info {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+    .arena-body {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .arena-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: rgba(15, 22, 38, 0.82);
+      border: 1.5px solid rgba(100, 116, 139, 0.35);
+      border-radius: 10px;
+      padding: 7px 9px;
+      gap: 6px;
+      overflow: hidden;
+    }
+    .arena-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #e2e8f0;
+    }
+    .arena-gold-left {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #fde047;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+    .arena-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+    .arena-owned-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+    }
+    .arena-owned-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-weight: 800;
+    }
+    .arena-mini-btn {
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e2e8f0;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .arena-mini-btn.up { border-color: #38bdf8; color: #7dd3fc; }
+    .arena-mini-btn.del { border-color: #f43f5e; color: #fda4af; }
+    .arena-mini-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .arena-tabs {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .arena-tab-btn {
+      flex: 1;
+      padding: 5px 6px;
+      border-radius: 8px;
+      border: 1.5px solid #334155;
+      background: rgba(15, 23, 42, 0.85);
+      color: #94a3b8;
+      font-size: 0.74rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .arena-tab-btn.active {
+      border-color: #c084fc;
+      background: rgba(168, 85, 247, 0.24);
+      color: #fdf4ff;
+    }
+    .arena-shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 6px;
+    }
+    .arena-item-card {
+      background: rgba(24, 33, 54, 0.92);
+      border: 1.5px solid rgba(100, 116, 139, 0.42);
+      border-radius: 9px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+      color: #f1f5f9;
+      cursor: pointer;
+      transition: border-color 0.12s, transform 0.1s;
+    }
+    .arena-item-card:hover:not(.disabled) {
+      border-color: #c084fc;
+      transform: translateY(-1px);
+    }
+    .arena-item-card.selected {
+      border-color: #fbbf24;
+      background: rgba(120, 53, 15, 0.35);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.3);
+    }
+    .arena-item-card.disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+    }
+    .arena-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+    .arena-item-desc {
+      font-size: 0.65rem;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+    .arena-code-row {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .arena-code-row button {
+      flex: 1;
+      padding: 4px 6px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(14, 116, 144, 0.22);
+      color: #bae6fd;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .arena-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .arena-footer-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .arena-rival-preview {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .arena-start-btn {
+      padding: 8px 22px;
+      border-radius: 10px;
+      border: 2px solid #f0abfc;
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.45);
+    }
+    .arena-start-btn:hover { filter: brightness(1.1); }
   </style>
 </head>
 <body>
@@ -3667,9 +3941,64 @@
         <div class="title-buttons">
           <button class="primary-btn" id="btnStartRun" type="button">⚔️ 冒険を始める</button>
           <button class="secondary-btn" id="btnTutorial" type="button">🎓 チュートリアル</button>
+          <button class="secondary-btn arena-entry-btn" id="btnOpenArena" type="button">⚔️ ビルド対戦</button>
           <button class="secondary-btn" id="btnPractice" type="button">🎵 道場練習</button>
           <button class="secondary-btn" id="btnOpenHowTo" type="button">📖 操作説明</button>
         </div>
+      </div>
+    </section>
+
+    <!-- BUILD ARENA SCREEN (Async PvP Draft & Duel) -->
+    <section class="screen arena-screen" id="screenArena">
+      <div class="arena-topbar">
+        <div class="arena-title">⚔️ ビルド対戦アリーナ</div>
+        <div class="arena-budget-row" id="arenaBudgetRow">
+          <span style="font-size:0.7rem;color:#94a3b8;font-weight:800;">初期G:</span>
+          <button type="button" class="arena-budget-btn" data-budget="250">250G</button>
+          <button type="button" class="arena-budget-btn active" data-budget="350">350G</button>
+          <button type="button" class="arena-budget-btn" data-budget="500">500G</button>
+        </div>
+        <button class="icon-btn" id="btnArenaBackTitle" type="button">← タイトル</button>
+      </div>
+
+      <div class="arena-rules-bar">
+        <span class="arena-rule-chip">🚫 ヒール禁止</span>
+        <span class="arena-rule-chip">📉 ドレイン/クレンズ回復50%</span>
+        <span class="arena-rule-chip">🔥 12小節〜サドンデス(+15%/小節)</span>
+        <span class="arena-rule-chip info">❤️ HP 350 / ハートなし1本勝負</span>
+        <span class="arena-rule-chip info">🔒 魔法最大Lv.4 / 最大4枠・レリック2枠</span>
+      </div>
+
+      <div class="arena-body">
+        <div class="arena-col">
+          <div class="arena-col-head">
+            <span>🧙 あなたのビルド</span>
+            <span class="arena-gold-left" id="arenaGoldLeft">💰 350G</span>
+          </div>
+          <div class="arena-scroll" id="arenaMyBuildList"></div>
+          <div class="arena-code-row">
+            <button type="button" id="btnArenaCopyCode">📋 ビルドコード発行</button>
+            <button type="button" id="btnArenaLoadRival">📥 相手コード読込</button>
+          </div>
+        </div>
+
+        <div class="arena-col">
+          <div class="arena-tabs" id="arenaTabs">
+            <button type="button" class="arena-tab-btn active" data-atab="spells">🪄 魔法購入</button>
+            <button type="button" class="arena-tab-btn" data-atab="relics">💎 レリック・結晶</button>
+            <button type="button" class="arena-tab-btn" data-atab="rivals">👤 対戦相手</button>
+          </div>
+          <div class="arena-scroll" id="arenaShopArea"></div>
+        </div>
+      </div>
+
+      <div class="arena-footer">
+        <div class="arena-footer-left">
+          <button class="icon-btn" id="btnArenaReset" type="button">🔄 初期化</button>
+          <button class="icon-btn" id="btnArenaRandom" type="button">🎲 おまかせ編成</button>
+          <span class="arena-rival-preview" id="arenaRivalPreview">対戦相手: 紅蓮の速射師・レン</span>
+        </div>
+        <button class="arena-start-btn" id="btnArenaStartDuel" type="button">⚔️ 対戦開始！</button>
       </div>
     </section>
 
@@ -4391,6 +4720,21 @@
             { beat: 2, act: "STEP" },
             { beat: 2.5, act: "STEP" },
             { beat: 3, act: "CAST" }
+          ]
+        },
+        cleanse: {
+          id: "cleanse",
+          name: "クレンズ",
+          icon: "🔔",
+          element: "heal",
+          type: "cleanse",
+          isTechnical: true,
+          basePower: 22,
+          levelBonus: 8,
+          desc: "【浄化・解除】自分の弱体＆過熱を全解除＋敵のATK↑/障壁も消去＆小回復(解除成功で回復1.5倍＆コンボ+2)。短所：1拍休符＆攻撃不可。",
+          pattern: [
+            { beat: 0, act: "CAST" },
+            { beat: 2, act: "CAST" }
           ]
         }
       };
@@ -6999,7 +7343,8 @@
         if (name !== "hub") stopHubPractice();
         const appRoot = document.getElementById("app");
         if (appRoot) appRoot.classList.toggle("in-battle", name === "battle");
-        [el.screenTitle, el.screenHub, el.screenBattle, el.screenResult].forEach(s => s.classList.remove("active"));
+        const scrArena = document.getElementById("screenArena");
+        [el.screenTitle, el.screenHub, el.screenBattle, el.screenResult, scrArena].filter(Boolean).forEach(s => s.classList.remove("active"));
         if (name === "title") {
           el.screenTitle.classList.add("active");
           el.floorBadge.textContent = "TITLE";
@@ -7015,9 +7360,14 @@
         } else if (name === "battle") {
           stopSceneBgm(0.28);
           el.screenBattle.classList.add("active");
-          el.floorBadge.textContent = run.isPractice ? "PRACTICE" : `FLOOR ${run.floor}/${run.maxFloors}`;
+          el.floorBadge.textContent = run.isArena ? "ARENA DUEL" : (run.isPractice ? "PRACTICE" : `FLOOR ${run.floor}/${run.maxFloors}`);
           el.btnQuit.style.display = "inline-block";
           resizeCanvas();
+        } else if (name === "arena") {
+          if (scrArena) scrArena.classList.add("active");
+          el.floorBadge.textContent = "ARENA PvP";
+          el.btnQuit.style.display = "none";
+          playSceneBgm("hub");
         } else if (name === "result") {
           el.screenResult.classList.add("active");
           el.floorBadge.textContent = "RESULT";
@@ -7108,6 +7458,14 @@
             hubText: `💚 回復 ${baseVal}`,
             battleText: `+${baseVal}`,
             state: "normal"
+          };
+        }
+        if (def.type === "cleanse") {
+          const hasTarget = inBattle && battle && (battle.playerWeakMeasures > 0 || battle.meteorOverheat > 0 || battle.enemyAtkUpMeasures > 0 || battle.enemyShieldMeasures > 0);
+          return {
+            hubText: `🔔 浄化 / +${baseVal}`,
+            battleText: hasTarget ? `浄化! +${Math.round(baseVal * 1.5)}` : `浄化 +${baseVal}`,
+            state: hasTarget ? "boosted" : "normal"
           };
         }
         if (def.type === "buff") {
@@ -7908,6 +8266,9 @@
         if (nextLv) {
           if (def.type === "heal") {
             pills.push(`<span class="stat-pill up">HP回復 ${curVal} → ${nextVal} <span class="diff">(+${nextVal - curVal})</span></span>`);
+          } else if (def.type === "cleanse") {
+            pills.push(`<span class="stat-pill up">浄化回復 ${curVal} → ${nextVal} <span class="diff">(+${nextVal - curVal})</span></span>`);
+            pills.push(`<span class="stat-pill elem">弱体・過熱・敵バフ全解除</span>`);
           } else if (def.type === "buff") {
             if (nextVal > curVal) {
               pills.push(`<span class="stat-pill up">持続 ${curVal}小節 → ${nextVal}小節 <span class="diff">(+${nextVal - curVal})</span></span>`);
@@ -7953,6 +8314,9 @@
         } else {
           if (def.type === "heal") {
             pills.push(`<span class="stat-pill">HP回復 ${curVal}</span>`);
+          } else if (def.type === "cleanse") {
+            pills.push(`<span class="stat-pill">弱体＆敵バフ全解除</span>`);
+            pills.push(`<span class="stat-pill up">HP回復 ${curVal}（解除時1.5倍）</span>`);
           } else if (def.type === "buff") {
             pills.push(`<span class="stat-pill">火力 1.5倍</span>`);
             pills.push(`<span class="stat-pill elem">持続 ${curVal}小節</span>`);
@@ -8376,6 +8740,9 @@
             return { type: "idle", beats: [], dmg: 0, label: settings.lang === "en" ? "Attack OFF" : "攻撃OFF" };
           }
           return act;
+        }
+        if (run && run.isArena && battle && battle.arenaRival) {
+          return getArenaRivalAction(measureIdx);
         }
 
         // Lv.0 (Largo): Enemies never attack or curse — pure rhythm spellcasting journey
@@ -9261,6 +9628,46 @@
           return;
         }
 
+        if (def.type === "cleanse") {
+          let cleared = [];
+          if (battle.playerWeakMeasures > 0) {
+            battle.playerWeakMeasures = 0;
+            battle.playerWeakMaxMeasures = 0;
+            cleared.push("弱体解除");
+          }
+          if (battle.meteorOverheat > 0) {
+            battle.meteorOverheat = 0;
+            cleared.push("過熱冷却");
+          }
+          if (battle.enemyAtkUpMeasures > 0) {
+            battle.enemyAtkUpMeasures = 0;
+            battle.enemyAtkUpMaxMeasures = 0;
+            cleared.push("敵ATK消去");
+          }
+          if (battle.enemyShieldMeasures > 0) {
+            battle.enemyShieldMeasures = 0;
+            battle.enemyShieldMaxMeasures = 0;
+            cleared.push("敵障壁消去");
+          }
+          const bonusMult = cleared.length > 0 ? 1.5 : 1.0;
+          const arenaHealPenalty = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.5) : 1.0;
+          const healAmt = Math.max(1, Math.round(baseVal * accMult * bonusMult * arenaHealPenalty));
+          run.hp = Math.min(run.maxHp, run.hp + healAmt);
+          if (cleared.length > 0) {
+            battle.combo += 2;
+            battle.maxCombo = Math.max(battle.maxCombo, battle.combo);
+            addPopup(0.50, 0.30, `🔔 浄化成功! (${cleared.join("・")})`, "#a5f3fc", "status");
+          } else {
+            addPopup(0.18, 0.29, "🔔 クレンズ", "#a5f3fc", "label");
+          }
+          addPopup(0.18, 0.40, `+${healAmt}`, "#67e8f9", "num");
+          spawnParticles(0.20, 0.52, "#67e8f9", 28);
+          if (cleared.some(c => c.startsWith("敵"))) {
+            spawnParticles(0.80, 0.52, "#e0f2fe", 26);
+          }
+          return;
+        }
+
         if (def.type === "buff") {
           const addM = baseVal + (hasRelic("mana_amp") ? 2 : 0);
           const baseBonus = (hasRelic("mana_amp") ? 0.65 : 0.45) + lvBonusPct / 100;
@@ -9318,6 +9725,7 @@
         if (hasRelic("thunder_brooch") && def.isTechnical) mult *= (def.id === "meteor" ? 1.20 : 1.35);
         if (hasRelic("metronome_heart") && (allPerfect || isFocused)) mult *= 1.28;
         if ((run.powerCrystalCount || 0) > 0) mult *= (1 + run.powerCrystalCount * 0.10);
+        if (run && run.isArena) mult *= getArenaSuddenDeathMult();
 
         let tag = def.name;
         if (battle.jgBoostReady) {
@@ -9406,7 +9814,8 @@
         }
         if (def.type === "drain") {
           const baseHeal = calcDrainHeal(spellState.level);
-          const heal = Math.round(baseHeal * accMult);
+          const arenaHealPenalty = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.5) : 1.0;
+          const heal = Math.max(1, Math.round(baseHeal * accMult * arenaHealPenalty));
           run.hp = Math.min(run.maxHp, run.hp + heal);
           addPopup(0.18, 0.42, `+${heal}`, "#c084fc", "num");
         }
@@ -9526,6 +9935,18 @@
             if (battle.focusMeasures <= 0) battle.combo = 0;
             battle.boltChain = 0;
             audio.playHitSe(false);
+            if (run && run.isArena && battle && battle.currentAction && battle.currentAction.arenaMeta) {
+              const am = battle.currentAction.arenaMeta;
+              if (am.rivalDrainHeal > 0 && battle.enemyHp > 0) {
+                const rh = Math.max(1, Math.round(am.rivalDrainHeal * (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.5)));
+                battle.enemyHp = Math.min(battle.enemyMaxHp, battle.enemyHp + rh);
+                addPopup(0.82, 0.40, `+${rh}`, "#34d399", "num");
+              }
+              if (am.rivalRecoil > 0 && battle.enemyHp > 1) {
+                battle.enemyHp = Math.max(1, battle.enemyHp - am.rivalRecoil);
+                addPopup(0.82, 0.32, `☄️反動 -${am.rivalRecoil}`, "#fb923c", "label");
+              }
+            }
 
             const hitType = atk.type || battle.currentAction.type;
             spawnSpellVfx(hitType === "curse" || hitType === "debuff" ? "enemy_curse" : "enemy_hit");
@@ -9545,7 +9966,11 @@
             if (run.hp > 0) {
               run.hp = Math.max(0, run.hp - dmg);
               addPopup(0.18, 0.44, `-${dmg}`, "#f43f5e", "num");
-              if (run.hp === 0) {
+              if (run.hp === 0 && run.isArena) {
+                battle.finished = true;
+                addPopup(0.18, 0.30, "💥 KO!", "#f43f5e", "status");
+                setTimeout(() => showArenaResult(false), 650);
+              } else if (run.hp === 0) {
                 addPopup(0.18, 0.33, "ギリギリ耐えた!", "#fde047", "label");
               } else if (battle.barrierMeasures > 0) {
                 addPopup(0.18, 0.33, "🛡️結界軽減", "#7dd3fc", "label");
@@ -9707,6 +10132,10 @@
         const brColsEl = document.getElementById("brMainCols");
         if (brColsEl) brColsEl.classList.toggle("single-col", Boolean(run.isPractice));
 
+        if (run && run.isArena) {
+          showArenaResult(true);
+          return;
+        }
         el.brRankBadge.textContent = `🏆 VICTORY • RANK ${rank} • Lv.${battle.diff.level} ${battle.diff.name}`;
         el.brTitle.textContent = `${battle.enemyDef.emoji} ${battle.isElite ? "[ELITE] " : ""}${battle.enemyDef.name} を撃破！`;
         el.brSub.textContent = battle.isBoss
@@ -10243,6 +10672,7 @@
           focus: 0.80,
           quake: 0.80,
           meteor: 0.92,
+          cleanse: 0.85,
           enemy_hit: 0.52,
           enemy_curse: 0.78,
           enemy_buff_atk: 0.82,
@@ -10344,6 +10774,30 @@
               ctx.moveTo(cxp - 7, cyp); ctx.lineTo(cxp + 7, cyp);
               ctx.moveTo(cxp, cyp - 7); ctx.lineTo(cxp, cyp + 7);
               ctx.stroke();
+            }
+          } else if (v.id === "cleanse") {
+            const alpha = Math.sin(p * Math.PI);
+            // Expanding luminous purification shockwave across the entire stage
+            const maxR = Math.max(w, h) * 0.78;
+            ctx.strokeStyle = `rgba(165, 243, 252, ${0.95 * (1 - p)})`;
+            ctx.lineWidth = 7 * (1 - p * 0.5);
+            ctx.beginPath();
+            ctx.arc(px, py - 24, 24 + p * maxR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.85 * alpha})`;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(px, py - 24, 14 + p * maxR * 0.72, 0, Math.PI * 2);
+            ctx.stroke();
+            // Rising purifying bell sparkles around player
+            for (let k = 0; k < 8; k++) {
+              const ang = k * 0.785 + p * 5.2;
+              const cxp = px + Math.cos(ang) * (24 + p * 44);
+              const cyp = py + 14 - p * 98 - k * 4;
+              ctx.fillStyle = `rgba(224, 242, 254, ${alpha})`;
+              ctx.beginPath();
+              ctx.arc(cxp, cyp, 3.8, 0, Math.PI * 2);
+              ctx.fill();
             }
           } else if (v.id === "attup") {
             const alpha = Math.sin(p * Math.PI);
@@ -12348,6 +12802,27 @@
         const gW = battle._gaugeW || Math.min(122, Math.max(86, w * 0.25));
         const pYStart = battle.isTutorial ? 46 : 8;
         const eYStart = (battle.isPractice || battle.isTutorial) ? 42 : 8;
+        if (run && run.isArena) {
+          const sdM = getArenaSuddenDeathMult();
+          if (sdM > 1) {
+            const sdPct = Math.round((sdM - 1) * 100);
+            const sdTxt = `🔥 SUDDEN DEATH 火力+${sdPct}% / 回復半減`;
+            ctx.save();
+            ctx.font = "900 11px sans-serif";
+            const sw = ctx.measureText(sdTxt).width + 18;
+            ctx.fillStyle = "rgba(159, 18, 57, 0.9)";
+            ctx.strokeStyle = "#fb7185";
+            ctx.lineWidth = 1.6;
+            roundRect(ctx, w * 0.5 - sw / 2, 6, sw, 20, 10);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#ffe4e6";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(sdTxt, w * 0.5, 16);
+            ctx.restore();
+          }
+        }
         drawGaugeStack(6, pYStart, battle._pendingPlayerGauges || [], gW);
         drawGaugeStack(w - gW - 6, eYStart, battle._pendingEnemyGauges || [], gW);
         battle._pendingPlayerGauges = null;
@@ -12788,6 +13263,601 @@
       /* ========================
        * EVENT LISTENERS
        * ======================== */
+      /* ========================
+       * BUILD ARENA MODE (Async PvP Draft & AI Duel)
+       * ======================== */
+      const ARENA_MAX_SPELLS = 4;
+      const ARENA_MAX_SPELL_LV = 4;
+      const ARENA_MAX_RELICS = 2;
+      const ARENA_MAX_CRYSTALS = 3;
+      const ARENA_PRICES = { spell: 55, upgrade: 45, relic: 80, crystal: 40 };
+      const ARENA_DUEL_HP = 350;
+
+      const ARENA_PRESET_RIVALS = [
+        {
+          id: "rival_ren",
+          name: "紅蓮の速射師・レン",
+          emoji: "🔥",
+          spriteId: "nanaha",
+          bgTheme: "arena",
+          weakness: "ice",
+          resist: "fire",
+          spells: [{ id: "fire", level: 3 }, { id: "attup", level: 2 }, { id: "gale", level: 2 }],
+          relics: ["flame_pendant"],
+          crystals: 1,
+          desc: "ファイア火傷＋アタップの速攻火力型（弱点：❄️氷）"
+        },
+        {
+          id: "rival_rai",
+          name: "雷鳴の連続魔・ライ",
+          emoji: "🌩️",
+          spriteId: "arcade",
+          bgTheme: "cyber",
+          weakness: "earth",
+          resist: "thunder",
+          spells: [{ id: "bolt", level: 3 }, { id: "focus", level: 2 }, { id: "cleanse", level: 1 }],
+          relics: ["thunder_brooch"],
+          crystals: 1,
+          desc: "ボルト帯電＋フォーカス＋クレンズのテクニカル型（弱点：🪨地）"
+        },
+        {
+          id: "rival_yuki",
+          name: "氷結砕氷・ユキ",
+          emoji: "❄️",
+          spriteId: "mammoth",
+          bgTheme: "ice",
+          weakness: "fire",
+          resist: "ice",
+          spells: [{ id: "frost", level: 3 }, { id: "quake", level: 2 }, { id: "barrier", level: 2 }],
+          relics: ["mana_amp"],
+          crystals: 0,
+          desc: "フロスト＆クエイク砕氷＋堅固なバリア型（弱点：🔥炎）"
+        },
+        {
+          id: "rival_hayate",
+          name: "疾風のコンボ王・ハヤテ",
+          emoji: "🌪️",
+          spriteId: "griffin",
+          bgTheme: "meadow",
+          weakness: "thunder",
+          resist: "wind",
+          spells: [{ id: "gale", level: 3 }, { id: "drain", level: 2 }, { id: "focus", level: 1 }],
+          relics: ["wind_feather"],
+          crystals: 1,
+          desc: "ゲイル連打とドレインで押し切る連撃型（弱点：🌩️雷）"
+        },
+        {
+          id: "rival_crow",
+          name: "破壊のメテオ魔・クロウ",
+          emoji: "☄️",
+          spriteId: "boss",
+          bgTheme: "boss",
+          weakness: "light",
+          resist: "fire",
+          spells: [{ id: "meteor", level: 3 }, { id: "cleanse", level: 2 }, { id: "attup", level: 1 }],
+          relics: ["metronome_heart"],
+          crystals: 1,
+          desc: "メテオの過熱をクレンズで冷却する超火力型（弱点：✨光）"
+        }
+      ];
+
+      const arenaState = {
+        budget: 350,
+        goldLeft: 350,
+        spells: [{ id: "fire", level: 1 }],
+        relics: [],
+        crystals: 0,
+        activeTab: "spells",
+        selectedRivalId: "rival_ren",
+        customRival: null
+      };
+
+      function getArenaSuddenDeathMult() {
+        if (!battle || !run || !run.isArena) return 1.0;
+        const m = battle.measureCount || 0;
+        if (m < 12) return 1.0;
+        return 1 + (m - 11) * 0.15;
+      }
+
+      function resetArenaBuild(newBudget) {
+        if (typeof newBudget === "number") arenaState.budget = newBudget;
+        arenaState.goldLeft = arenaState.budget;
+        arenaState.spells = [{ id: "fire", level: 1 }];
+        arenaState.relics = [];
+        arenaState.crystals = 0;
+        renderArenaLobby();
+      }
+
+      function randomizeArenaBuild() {
+        arenaState.goldLeft = arenaState.budget;
+        arenaState.spells = [];
+        arenaState.relics = [];
+        arenaState.crystals = 0;
+        const allowedSpells = Object.values(SPELL_DB).filter(s => s.id !== "heal");
+        const firstAtk = shuffle(allowedSpells.filter(s => s.type === "attack" || s.type === "drain"))[0];
+        arenaState.spells.push({ id: firstAtk.id, level: 1 });
+        const others = shuffle(allowedSpells.filter(s => s.id !== firstAtk.id));
+        for (const sp of others) {
+          if (arenaState.spells.length >= 3 || arenaState.goldLeft < ARENA_PRICES.spell) break;
+          arenaState.spells.push({ id: sp.id, level: 1 });
+          arenaState.goldLeft -= ARENA_PRICES.spell;
+        }
+        const rels = shuffle(RELIC_DB.slice());
+        if (rels[0] && arenaState.goldLeft >= ARENA_PRICES.relic) {
+          arenaState.relics.push(rels[0].id);
+          arenaState.goldLeft -= ARENA_PRICES.relic;
+        }
+        let guard = 0;
+        while (guard++ < 20) {
+          const upgradable = arenaState.spells.filter(s => s.level < ARENA_MAX_SPELL_LV);
+          if (upgradable.length > 0 && arenaState.goldLeft >= ARENA_PRICES.upgrade && Math.random() < 0.72) {
+            const pick = upgradable[Math.floor(Math.random() * upgradable.length)];
+            pick.level++;
+            arenaState.goldLeft -= ARENA_PRICES.upgrade;
+          } else if (arenaState.crystals < ARENA_MAX_CRYSTALS && arenaState.goldLeft >= ARENA_PRICES.crystal) {
+            arenaState.crystals++;
+            arenaState.goldLeft -= ARENA_PRICES.crystal;
+          } else {
+            break;
+          }
+        }
+        renderArenaLobby();
+        showToast("🎲 ランダムビルドを編成しました！");
+      }
+
+      function getSelectedArenaRival() {
+        if (arenaState.selectedRivalId === "custom" && arenaState.customRival) return arenaState.customRival;
+        return ARENA_PRESET_RIVALS.find(r => r.id === arenaState.selectedRivalId) || ARENA_PRESET_RIVALS[0];
+      }
+
+      function encodeArenaBuildCode() {
+        const payload = {
+          v: 1,
+          b: arenaState.budget,
+          s: arenaState.spells.map(x => [x.id, x.level]),
+          r: arenaState.relics.slice(),
+          c: arenaState.crystals
+        };
+        return "BSR1:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      }
+
+      function decodeArenaBuildCode(codeStr) {
+        const trimmed = String(codeStr || "").trim();
+        if (!trimmed.startsWith("BSR1:")) return null;
+        const json = decodeURIComponent(escape(atob(trimmed.slice(5))));
+        const obj = JSON.parse(json);
+        if (!obj || !Array.isArray(obj.s) || obj.s.length === 0) return null;
+        const spells = obj.s
+          .filter(pair => Array.isArray(pair) && SPELL_DB[pair[0]] && pair[0] !== "heal")
+          .slice(0, ARENA_MAX_SPELLS)
+          .map(pair => ({ id: pair[0], level: Math.max(1, Math.min(ARENA_MAX_SPELL_LV, Math.round(Number(pair[1]) || 1))) }));
+        if (spells.length === 0) return null;
+        const relics = Array.isArray(obj.r) ? obj.r.filter(id => RELIC_DB.some(r => r.id === id)).slice(0, ARENA_MAX_RELICS) : [];
+        const crystals = Math.max(0, Math.min(ARENA_MAX_CRYSTALS, Math.round(Number(obj.c) || 0)));
+        return {
+          id: "custom",
+          name: `挑戦者ビルド (${obj.b || 350}G)`,
+          emoji: "👤",
+          spriteId: "gatekeeper",
+          bgTheme: "castle",
+          weakness: null,
+          resist: null,
+          spells,
+          relics,
+          crystals,
+          desc: spells.map(x => `${SPELL_DB[x.id].name}Lv${x.level}`).join(" / ")
+        };
+      }
+
+      function openArenaLobby() {
+        stopBattleLoop();
+        switchScreen("arena");
+        renderArenaLobby();
+      }
+
+      function renderArenaLobby() {
+        const goldEl = document.getElementById("arenaGoldLeft");
+        const myList = document.getElementById("arenaMyBuildList");
+        const shopEl = document.getElementById("arenaShopArea");
+        const prevEl = document.getElementById("arenaRivalPreview");
+        if (!myList || !shopEl) return;
+
+        if (goldEl) goldEl.textContent = `💰 ${arenaState.goldLeft}G / ${arenaState.budget}G`;
+        document.querySelectorAll(".arena-budget-btn").forEach(b => {
+          b.classList.toggle("active", Number(b.dataset.budget) === arenaState.budget);
+        });
+        document.querySelectorAll(".arena-tab-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.atab === arenaState.activeTab);
+        });
+
+        const rival = getSelectedArenaRival();
+        if (prevEl && rival) prevEl.textContent = `対戦相手: ${rival.emoji} ${rival.name}`;
+
+        myList.innerHTML = "";
+        arenaState.spells.forEach((sp, idx) => {
+          const def = SPELL_DB[sp.id];
+          if (!def) return;
+          const row = document.createElement("div");
+          row.className = "arena-owned-row";
+          const canUp = sp.level < ARENA_MAX_SPELL_LV && arenaState.goldLeft >= ARENA_PRICES.upgrade;
+          const canDel = arenaState.spells.length > 1;
+          row.innerHTML = `
+            <div class="arena-owned-main">
+              <span>${def.icon} ${def.name} <strong style="color:#7dd3fc;">Lv.${sp.level}</strong></span>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="arena-mini-btn up" ${canUp ? "" : "disabled"}>${sp.level >= ARENA_MAX_SPELL_LV ? "MAX" : `⬆️ ${ARENA_PRICES.upgrade}G`}</button>
+              <button type="button" class="arena-mini-btn del" ${canDel ? "" : "disabled"}>✕</button>
+            </div>
+          `;
+          row.querySelector(".up").addEventListener("click", () => {
+            if (sp.level >= ARENA_MAX_SPELL_LV || arenaState.goldLeft < ARENA_PRICES.upgrade) return;
+            audio.init(); audio.playInputSe("STEP");
+            sp.level++;
+            arenaState.goldLeft -= ARENA_PRICES.upgrade;
+            renderArenaLobby();
+          });
+          row.querySelector(".del").addEventListener("click", () => {
+            if (arenaState.spells.length <= 1) return;
+            audio.init(); audio.playInputSe("STEP");
+            const refund = (idx === 0 ? 0 : ARENA_PRICES.spell) + (sp.level - 1) * ARENA_PRICES.upgrade;
+            arenaState.spells.splice(idx, 1);
+            arenaState.goldLeft = Math.min(arenaState.budget, arenaState.goldLeft + refund);
+            renderArenaLobby();
+          });
+          myList.appendChild(row);
+        });
+
+        arenaState.relics.forEach((rid, idx) => {
+          const r = RELIC_DB.find(x => x.id === rid);
+          if (!r) return;
+          const row = document.createElement("div");
+          row.className = "arena-owned-row";
+          row.style.borderColor = "rgba(251, 191, 36, 0.45)";
+          row.innerHTML = `
+            <div class="arena-owned-main"><span>${r.icon} ${r.name}</span></div>
+            <button type="button" class="arena-mini-btn del">外す (+${ARENA_PRICES.relic}G)</button>
+          `;
+          row.querySelector(".del").addEventListener("click", () => {
+            audio.init(); audio.playInputSe("STEP");
+            arenaState.relics.splice(idx, 1);
+            arenaState.goldLeft = Math.min(arenaState.budget, arenaState.goldLeft + ARENA_PRICES.relic);
+            renderArenaLobby();
+          });
+          myList.appendChild(row);
+        });
+
+        if (arenaState.crystals > 0) {
+          const row = document.createElement("div");
+          row.className = "arena-owned-row";
+          row.style.borderColor = "rgba(192, 132, 252, 0.55)";
+          row.innerHTML = `
+            <div class="arena-owned-main"><span>💎 魔力の結晶 ×${arenaState.crystals}（全魔法+${arenaState.crystals * 10}%）</span></div>
+            <button type="button" class="arena-mini-btn del">-1 (+${ARENA_PRICES.crystal}G)</button>
+          `;
+          row.querySelector(".del").addEventListener("click", () => {
+            audio.init(); audio.playInputSe("STEP");
+            arenaState.crystals--;
+            arenaState.goldLeft = Math.min(arenaState.budget, arenaState.goldLeft + ARENA_PRICES.crystal);
+            renderArenaLobby();
+          });
+          myList.appendChild(row);
+        }
+
+        shopEl.innerHTML = "";
+        const grid = document.createElement("div");
+        grid.className = "arena-shop-grid";
+
+        if (arenaState.activeTab === "spells") {
+          Object.values(SPELL_DB).forEach(def => {
+            const isBanned = def.id === "heal";
+            const owned = arenaState.spells.some(s => s.id === def.id);
+            const full = arenaState.spells.length >= ARENA_MAX_SPELLS;
+            const cantAfford = arenaState.goldLeft < ARENA_PRICES.spell;
+            const disabled = isBanned || owned || full || cantAfford;
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "arena-item-card" + (disabled ? " disabled" : "");
+            card.innerHTML = `
+              <div class="arena-item-top">
+                <span>${def.icon} ${def.name}</span>
+                <span style="color:${isBanned ? "#fb7185" : (owned ? "#34d399" : "#fde047")};">${isBanned ? "🚫 禁止" : (owned ? "所持済" : `${ARENA_PRICES.spell}G`)}</span>
+              </div>
+              <div class="arena-item-desc">${isBanned ? "対人戦では千日手防止のため使用禁止です。" : def.desc}</div>
+            `;
+            if (!disabled) {
+              card.addEventListener("click", () => {
+                audio.init(); audio.playInputSe("STEP");
+                arenaState.spells.push({ id: def.id, level: 1 });
+                arenaState.goldLeft -= ARENA_PRICES.spell;
+                renderArenaLobby();
+              });
+            }
+            grid.appendChild(card);
+          });
+        } else if (arenaState.activeTab === "relics") {
+          const cDisabled = arenaState.crystals >= ARENA_MAX_CRYSTALS || arenaState.goldLeft < ARENA_PRICES.crystal;
+          const cCard = document.createElement("button");
+          cCard.type = "button";
+          cCard.className = "arena-item-card" + (cDisabled ? " disabled" : "");
+          cCard.innerHTML = `
+            <div class="arena-item-top">
+              <span>💎 魔力の結晶 (${arenaState.crystals}/${ARENA_MAX_CRYSTALS})</span>
+              <span style="color:#fde047;">${arenaState.crystals >= ARENA_MAX_CRYSTALS ? "MAX" : `${ARENA_PRICES.crystal}G`}</span>
+            </div>
+            <div class="arena-item-desc">全攻撃魔法の与ダメージを永続+10%強化する（最大3個）。</div>
+          `;
+          if (!cDisabled) {
+            cCard.addEventListener("click", () => {
+              audio.init(); audio.playInputSe("STEP");
+              arenaState.crystals++;
+              arenaState.goldLeft -= ARENA_PRICES.crystal;
+              renderArenaLobby();
+            });
+          }
+          grid.appendChild(cCard);
+
+          RELIC_DB.forEach(r => {
+            const owned = arenaState.relics.includes(r.id);
+            const full = arenaState.relics.length >= ARENA_MAX_RELICS;
+            const cantAfford = arenaState.goldLeft < ARENA_PRICES.relic;
+            const disabled = owned || full || cantAfford;
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "arena-item-card" + (disabled ? " disabled" : "");
+            card.innerHTML = `
+              <div class="arena-item-top">
+                <span>${r.icon} ${r.name}</span>
+                <span style="color:${owned ? "#34d399" : "#fde047"};">${owned ? "装備済" : `${ARENA_PRICES.relic}G`}</span>
+              </div>
+              <div class="arena-item-desc">${r.desc}</div>
+            `;
+            if (!disabled) {
+              card.addEventListener("click", () => {
+                audio.init(); audio.playInputSe("STEP");
+                arenaState.relics.push(r.id);
+                arenaState.goldLeft -= ARENA_PRICES.relic;
+                renderArenaLobby();
+              });
+            }
+            grid.appendChild(card);
+          });
+        } else if (arenaState.activeTab === "rivals") {
+          const list = arenaState.customRival ? [arenaState.customRival, ...ARENA_PRESET_RIVALS] : ARENA_PRESET_RIVALS;
+          list.forEach(rv => {
+            const isSel = rv.id === arenaState.selectedRivalId;
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "arena-item-card" + (isSel ? " selected" : "");
+            const spTxt = rv.spells.map(x => `${SPELL_DB[x.id]?.icon || ""}${SPELL_DB[x.id]?.name || x.id}Lv${x.level}`).join(" ");
+            card.innerHTML = `
+              <div class="arena-item-top">
+                <span>${rv.emoji} ${rv.name}</span>
+                <span style="color:#fde047;">${isSel ? "選択中✓" : "選ぶ"}</span>
+              </div>
+              <div class="arena-item-desc">${rv.desc}</div>
+              <div class="arena-item-desc" style="color:#93c5fd;">${spTxt}</div>
+            `;
+            card.addEventListener("click", () => {
+              audio.init(); audio.playInputSe("STEP");
+              arenaState.selectedRivalId = rv.id;
+              renderArenaLobby();
+            });
+            grid.appendChild(card);
+          });
+        }
+        shopEl.appendChild(grid);
+      }
+
+      function getArenaRivalAction(measureIdx) {
+        const rv = battle.arenaRival;
+        const spells = rv.spells || [];
+        const hasSp = (id) => spells.find(s => s.id === id);
+        const sdMult = getArenaSuddenDeathMult();
+        const crystalMult = 1 + (rv.crystals || 0) * 0.10;
+        const hasRvRelic = (id) => (rv.relics || []).includes(id);
+
+        const cleanseSp = hasSp("cleanse");
+        if (cleanseSp && measureIdx > 0 && measureIdx % 3 === 0 && (battle.buffMeasures > 0 || battle.focusMeasures > 0 || battle.barrierMeasures > 0)) {
+          return {
+            type: "debuff",
+            beats: [2],
+            dmg: Math.round(18 * sdMult),
+            label: "🔔 クレンズ（バフ消去）",
+            arenaMeta: { rivalDrainHeal: calcSpellPower(SPELL_DB.cleanse, cleanseSp.level) }
+          };
+        }
+        const attSp = hasSp("attup");
+        if (attSp && battle.enemyAtkUpMeasures <= 0 && measureIdx % 4 === 0) {
+          return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "⚡ 相手：アタップ(ATK↑)" };
+        }
+        const barSp = hasSp("barrier");
+        if (barSp && battle.enemyShieldMeasures <= 0 && measureIdx % 4 === 1) {
+          return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "🛡️ 相手：バリア(被ダメ↓)" };
+        }
+        const atkPool = spells.filter(s => SPELL_DB[s.id] && (SPELL_DB[s.id].type === "attack" || SPELL_DB[s.id].type === "drain"));
+        if (atkPool.length === 0) {
+          return { type: "attack", beats: [2], dmg: Math.round(28 * sdMult), label: "3拍 魔弾" };
+        }
+        const picked = atkPool[measureIdx % atkPool.length];
+        const def = SPELL_DB[picked.id];
+        let baseDmg = calcSpellPower(def, picked.level) * 0.56 * crystalMult * sdMult;
+        if (hasRvRelic("flame_pendant") && def.element === "fire") baseDmg *= 1.25;
+        if (hasRvRelic("thunder_brooch") && def.isTechnical) baseDmg *= 1.20;
+        if (hasRvRelic("metronome_heart")) baseDmg *= 1.15;
+
+        const beatMap = {
+          fire: [1],
+          bolt: [2],
+          frost: [2.5],
+          quake: [3],
+          gale: [1, 2],
+          exos: [3],
+          drain: [2.5],
+          meteor: [3]
+        };
+        const beats = beatMap[def.id] || [2];
+        const perHit = Math.max(8, Math.round(baseDmg / beats.length));
+        const meta = {};
+        if (def.id === "drain") meta.rivalDrainHeal = calcDrainHeal(picked.level);
+        if (def.id === "meteor") meta.rivalRecoil = 12;
+
+        return {
+          type: def.id === "frost" ? "curse" : "attack",
+          beats,
+          dmg: perHit,
+          label: `${def.icon} 相手：${def.name}`,
+          arenaMeta: meta
+        };
+      }
+
+      function startArenaDuel() {
+        if (arenaState.spells.length === 0) {
+          showToast("魔法を1つ以上装備してください！");
+          return;
+        }
+        const rv = getSelectedArenaRival();
+        const extraHp = arenaState.relics.includes("vital_elixir") ? 30 : 0;
+        run = createNewRun(false);
+        run.isArena = true;
+        run.difficulty = 2;
+        run.maxHp = ARENA_DUEL_HP + extraHp;
+        run.hp = run.maxHp;
+        run.hearts = 0;
+        run.maxHearts = 0;
+        run.gold = arenaState.goldLeft;
+        run.spells = arenaState.spells.map(s => ({ id: s.id, level: s.level }));
+        run.relics = arenaState.relics.slice();
+        run.powerCrystalCount = arenaState.crystals;
+
+        const rvExtraHp = (rv.relics || []).includes("vital_elixir") ? 30 : 0;
+        const arenaEnemyId = rv.spriteId || "nanaha";
+        const baseTemplate = ENEMY_DB[arenaEnemyId] || ENEMY_DB.nanaha;
+        ENEMY_DB._arena_rival = {
+          id: arenaEnemyId,
+          name: rv.name,
+          emoji: rv.emoji,
+          songId: rv.bgTheme || "arena",
+          bpm: baseTemplate.bpm || 126,
+          maxHp: ARENA_DUEL_HP + rvExtraHp,
+          weakness: rv.weakness || null,
+          resist: rv.resist || null,
+          script: baseTemplate.script
+        };
+        startBattle("_arena_rival", { isElite: false, isBoss: false }).then(() => {
+          if (battle) {
+            battle.arenaRival = rv;
+            battle.enemyMaxHp = ARENA_DUEL_HP + rvExtraHp;
+            battle.enemyHp = battle.enemyMaxHp;
+            updateBattleHud();
+          }
+        });
+      }
+
+      function showArenaResult(victory) {
+        if (!battle) return;
+        battle.finished = true;
+        stopBattleLoop();
+        playSceneBgm(victory ? "victory" : "defeat");
+        const rv = battle.arenaRival || getSelectedArenaRival();
+        const st = battle.stats;
+        const total = st.perfect + st.good + st.miss;
+        const acc = total > 0 ? Math.round(((st.perfect + st.good * 0.6) / total) * 100) : 0;
+        const bannerEl = document.getElementById("brScoreBanner");
+        if (bannerEl) {
+          bannerEl.style.display = "flex";
+          const mySp = run.spells.map(s => `${SPELL_DB[s.id]?.icon || ""}${SPELL_DB[s.id]?.name || s.id}Lv${s.level}`).join(" ");
+          const rvSp = (rv.spells || []).map(s => `${SPELL_DB[s.id]?.icon || ""}${SPELL_DB[s.id]?.name || s.id}Lv${s.level}`).join(" ");
+          bannerEl.innerHTML = `
+            <div class="br-score-head"><span>⚔️ 対戦ビルド比較</span><span class="br-score-diff-badge">${arenaState.budget}Gルール</span></div>
+            <div style="font-size:0.72rem;color:#bae6fd;line-height:1.45;text-align:left;width:100%;">
+              <div><strong>🧙 自分:</strong> ${mySp}${arenaState.crystals > 0 ? ` 💎+${arenaState.crystals*10}%` : ""}</div>
+              <div><strong>${rv.emoji} 相手:</strong> ${rvSp}${(rv.crystals || 0) > 0 ? ` 💎+${rv.crystals*10}%` : ""}</div>
+            </div>
+          `;
+        }
+        const brColsEl = document.getElementById("brMainCols");
+        if (brColsEl) brColsEl.classList.remove("single-col");
+        el.brRankBadge.textContent = victory ? "🏆 ARENA VICTORY!" : "💀 ARENA DEFEAT";
+        el.brTitle.textContent = victory ? `${rv.emoji} ${rv.name} に勝利！` : `${rv.emoji} ${rv.name} に敗北…`;
+        el.brSub.textContent = victory
+          ? `残りHP ${run.hp}/${run.maxHp}（${st.measures}小節決着）`
+          : `相手の残りHP ${battle.enemyHp}/${battle.enemyMaxHp}（${st.measures}小節）`;
+        el.brStatsGrid.innerHTML = `
+          <div><div class="br-cell-label">リズム精度</div><div class="br-cell-val" style="color:var(--accent-step);">${acc}%</div></div>
+          <div><div class="br-cell-label">MAX COMBO</div><div class="br-cell-val" style="color:var(--gold);">${battle.maxCombo}</div></div>
+          <div><div class="br-cell-label">JUST GUARD</div><div class="br-cell-val" style="color:var(--accent-guard);">${st.justGuard}回</div></div>
+          <div><div class="br-cell-label">PERFECT</div><div class="br-cell-val">${st.perfect}</div></div>
+          <div><div class="br-cell-label">GOOD / MISS</div><div class="br-cell-val">${st.good} / ${st.miss}</div></div>
+          <div><div class="br-cell-label">詠唱 / 小節</div><div class="br-cell-val">${st.spellsCast} / ${st.measures}</div></div>
+        `;
+        el.btnBattleResultNext.textContent = "🔄 アリーナへ戻ってビルド調整・再戦 ➔";
+        el.battleResultOverlay.classList.add("open");
+      }
+
+      const btnOpenArenaEl = document.getElementById("btnOpenArena");
+      if (btnOpenArenaEl) {
+        btnOpenArenaEl.addEventListener("click", () => {
+          audio.init(); audio.playInputSe("CAST");
+          openArenaLobby();
+        });
+      }
+      const btnArenaBackTitleEl = document.getElementById("btnArenaBackTitle");
+      if (btnArenaBackTitleEl) {
+        btnArenaBackTitleEl.addEventListener("click", () => {
+          audio.init(); audio.playInputSe("STEP");
+          switchScreen("title");
+        });
+      }
+      document.querySelectorAll(".arena-budget-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          audio.init(); audio.playInputSe("STEP");
+          resetArenaBuild(Number(btn.dataset.budget) || 350);
+        });
+      });
+      document.querySelectorAll(".arena-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          audio.init(); audio.playInputSe("STEP");
+          arenaState.activeTab = btn.dataset.atab || "spells";
+          renderArenaLobby();
+        });
+      });
+      const btnArenaResetEl = document.getElementById("btnArenaReset");
+      if (btnArenaResetEl) btnArenaResetEl.addEventListener("click", () => { audio.init(); audio.playInputSe("STEP"); resetArenaBuild(); });
+      const btnArenaRandomEl = document.getElementById("btnArenaRandom");
+      if (btnArenaRandomEl) btnArenaRandomEl.addEventListener("click", () => { audio.init(); audio.playInputSe("STEP"); randomizeArenaBuild(); });
+      const btnArenaStartDuelEl = document.getElementById("btnArenaStartDuel");
+      if (btnArenaStartDuelEl) btnArenaStartDuelEl.addEventListener("click", () => { audio.init(); audio.playInputSe("CAST"); startArenaDuel(); });
+      const btnArenaCopyCodeEl = document.getElementById("btnArenaCopyCode");
+      if (btnArenaCopyCodeEl) {
+        btnArenaCopyCodeEl.addEventListener("click", () => {
+          const code = encodeArenaBuildCode();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => showToast("📋 ビルドコードをコピーしました！")).catch(() => prompt("ビルドコードをコピーしてください:", code));
+          } else {
+            prompt("ビルドコードをコピーしてください:", code);
+          }
+        });
+      }
+      const btnArenaLoadRivalEl = document.getElementById("btnArenaLoadRival");
+      if (btnArenaLoadRivalEl) {
+        btnArenaLoadRivalEl.addEventListener("click", () => {
+          const input = prompt("相手のビルドコード（BSR1:...）を貼り付けてください:");
+          if (!input) return;
+          try {
+            const rv = decodeArenaBuildCode(input);
+            if (!rv) { showToast("❌ 無効なビルドコードです"); return; }
+            arenaState.customRival = rv;
+            arenaState.selectedRivalId = "custom";
+            arenaState.activeTab = "rivals";
+            renderArenaLobby();
+            showToast(`📥 ${rv.name} を対戦相手にセットしました！`);
+          } catch (e) {
+            showToast("❌ ビルドコードの読み込みに失敗しました");
+          }
+        });
+      }
+
       el.btnStartRun.addEventListener("click", () => {
         audio.init();
         run = createNewRun(false);
@@ -12822,6 +13892,10 @@
         audio.init();
         audio.playInputSe("STEP");
         if (el.battleResultOverlay) el.battleResultOverlay.classList.remove("open");
+        if (run && run.isArena) {
+          openArenaLobby();
+          return;
+        }
         onBattleWin();
       });
 
@@ -12842,8 +13916,13 @@
       }
 
       el.btnQuit.addEventListener("click", () => {
+        const wasArena = Boolean(run && run.isArena);
         stopBattleLoop();
-        switchScreen("title");
+        if (wasArena) {
+          openArenaLobby();
+        } else {
+          switchScreen("title");
+        }
       });
 
       el.btnMute.addEventListener("click", () => {
@@ -14738,6 +15817,30 @@
           "現在の魔法構成を維持した": "Kept current spell deck",
           "ショップを出てマップへ戻る": "Leave Shop & Return to Map",
           "ラルゴ": "Largo",
+          "クレンズ": "Cleanse",
+          "⚔️ ビルド対戦": "⚔️ Build Arena",
+          "⚔️ ビルド対戦アリーナ": "⚔️ Build Duel Arena",
+          "🚫 ヒール禁止": "🚫 Heal Banned",
+          "📉 ドレイン/クレンズ回復50%": "📉 Drain/Cleanse Heal -50%",
+          "🔥 12小節〜サドンデス(+15%/小節)": "🔥 Sudden Death @Bar 12 (+15%/bar)",
+          "❤️ HP 350 / ハートなし1本勝負": "❤️ 350 HP / Sudden KO",
+          "🔒 魔法最大Lv.4 / 最大4枠・レリック2枠": "🔒 Max Lv.4 / 4 Spells / 2 Relics",
+          "🧙 あなたのビルド": "🧙 Your Build",
+          "📋 ビルドコード発行": "📋 Copy Build Code",
+          "📥 相手コード読込": "📥 Load Rival Code",
+          "🪄 魔法購入": "🪄 Spells",
+          "💎 レリック・結晶": "💎 Relics & Crystals",
+          "👤 対戦相手": "👤 Rivals",
+          "🔄 初期化": "🔄 Reset",
+          "🎲 おまかせ編成": "🎲 Randomize",
+          "⚔️ 対戦開始！": "⚔️ Start Duel!",
+          "← タイトル": "← Title",
+          "🚫 禁止": "🚫 Banned",
+          "対人戦では千日手防止のため使用禁止です。": "Banned in Arena duels to prevent stalemates.",
+          "🔄 アリーナへ戻ってビルド調整・再戦 ➔": "🔄 Back to Arena / Rematch ➔",
+          "【浄化・解除】自分の弱体＆過熱を全解除＋敵のATK↑/障壁も消去＆小回復(解除成功で回復1.5倍＆コンボ+2)。短所：1拍休符＆攻撃不可。": "[Purify / Dispel] Clears your Weak & Overheat + strips Enemy ATK↑ & Shield + minor heal (1.5x heal & +2 Combo on dispel). Con: 1-beat rest, no DMG.",
+          "弱体・過熱・敵バフ全解除": "Clears Debuffs, Overheat & Enemy Buffs",
+          "弱体＆敵バフ全解除": "Clears Debuffs & Enemy Buffs",
           "攻撃なし・練習": "No Attacks / Chill",
           "敵攻撃なし・純詠唱モード": "No Enemy Attacks • Pure Casting",
           "攻撃なし": "No Attack",
