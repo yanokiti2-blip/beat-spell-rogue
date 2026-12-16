@@ -3477,6 +3477,103 @@
       }
     }
 
+
+    /* ============================================================
+     * MAP WEAKNESS BADGES & RESULT BUILD DISPLAY (v41)
+     * ============================================================ */
+    .mn-weak-tag {
+      position: absolute;
+      bottom: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.58rem;
+      font-weight: 900;
+      line-height: 1.25;
+      white-space: nowrap;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.72);
+      z-index: 8;
+      pointer-events: none;
+    }
+    .mn-weak-tag.el-fire    { background: #9a3412; border-color: #fb923c; color: #ffedd5; }
+    .mn-weak-tag.el-thunder { background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe; }
+    .mn-weak-tag.el-ice     { background: #164e63; border-color: #67e8f9; color: #cffafe; }
+    .mn-weak-tag.el-wind    { background: #065f46; border-color: #34d399; color: #d1fae5; }
+    .mn-weak-tag.el-earth   { background: #78350f; border-color: #fbbf24; color: #fef3c7; }
+    .mn-weak-tag.el-light   { background: #713f12; border-color: #fde047; color: #fef9c3; }
+    .mn-weak-tag.el-dark    { background: #581c87; border-color: #c084fc; color: #f3e8ff; }
+    .mn-resist-tag {
+      position: absolute;
+      top: -9px;
+      right: -8px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.2px solid #94a3b8;
+      color: #cbd5e1;
+      font-size: 0.54rem;
+      font-weight: 900;
+      line-height: 1.3;
+      white-space: nowrap;
+      z-index: 8;
+      pointer-events: none;
+    }
+    .map-node .mn-lbl {
+      display: block !important;
+      font-size: 0.62rem !important;
+      line-height: 1 !important;
+      margin-top: -1px;
+    }
+    .result-build-box {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(21, 27, 43, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .result-build-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .result-build-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #fde047;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .build-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.70rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      white-space: nowrap;
+    }
+    .build-chip.relic {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fef08a;
+      background: rgba(120, 53, 15, 0.35);
+    }
+    .build-chip.empty {
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #94a3b8;
+    }
+
   </style>
 </head>
 <body>
@@ -3687,6 +3784,7 @@
       <h2 style="margin:0; font-size:1.35rem; font-weight:900;" id="resultTitle">DUNGEON CLEAR!</h2>
       <p style="margin:0; color:var(--text-sub); font-size:0.82rem;" id="resultDesc">見事リズムで魔王を打ち倒した！</p>
       <div class="result-score-hero" id="resultScoreHero"></div>
+      <div class="result-build-box" id="resultBuildBox"></div>
       <div class="result-stats" id="resultStats"></div>
       <div class="result-cols">
         <div class="result-panel">
@@ -4065,9 +4163,9 @@
           icon: "🔥",
           element: "fire",
           type: "attack",
-          basePower: 28,
+          basePower: 30,
           levelBonus: 10,
-          desc: "基本の表2拍炎魔法。どの表拍からでも素早く連発できる。",
+          desc: "【速射・火傷】表2拍で連射＆火傷付与(最大4層・毎小節追加ダメ)。短所：単発火力は低い。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 1, act: "CAST" }
@@ -4097,7 +4195,7 @@
           isTechnical: true,
           basePower: 3,
           levelBonus: 1,
-          desc: "裏拍を刻む速攻バフ。数小節、火力1.5倍。",
+          desc: "【諸刃の強化】数小節、火力1.45倍。短所：効果中は被ダメージ+20%。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 0.5, act: "STEP" },
@@ -4111,9 +4209,9 @@
           element: "thunder",
           type: "attack",
           isTechnical: true,
-          basePower: 60,
+          basePower: 62,
           levelBonus: 18,
-          desc: "1拍半後の裏拍から繋ぐ雷魔法。水・騎士系に特効。",
+          desc: "【連続帯電】ボルト連続命中で威力UP(最大+90%)。短所：他攻撃やミスで帯電リセット。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 1.5, act: "STEP" },
@@ -4127,9 +4225,9 @@
           element: "ice",
           type: "attack",
           isTechnical: true,
-          basePower: 44,
+          basePower: 46,
           levelBonus: 14,
-          desc: "キャスト始動の裏拍2連氷魔法。敵の次攻撃35%軽減。",
+          desc: "【氷結・砕氷】敵の次攻撃35%軽減＆氷結付与。氷結中の敵へ氷/地で1.55倍！短所：初撃は低火力。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 1.5, act: "STEP" },
@@ -4143,9 +4241,9 @@
           element: "light",
           type: "attack",
           isTechnical: true,
-          basePower: 84,
+          basePower: 86,
           levelBonus: 24,
-          desc: "1拍休符を挟む光の大技。スタン中の敵に1.75倍！",
+          desc: "【反撃必殺】スタン中の敵に2.2倍＆障壁貫通！短所：1拍休符で通常時は隙が大きい。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 1, act: "STEP" },
@@ -4159,9 +4257,9 @@
           element: "dark",
           type: "drain",
           isTechnical: true,
-          basePower: 58,
+          basePower: 60,
           levelBonus: 18,
-          desc: "裏拍を連続で繋ぐ4打吸収魔法。HPも24回復。",
+          desc: "【高HP維持】HP24回復＆HP80%以上なら威力1.45倍！短所：4打裏拍＆HP低下で火力減。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 0.5, act: "STEP" },
@@ -4177,7 +4275,7 @@
           type: "barrier",
           basePower: 3,
           levelBonus: 1,
-          desc: "表2拍キャスト連打の結界魔法。被ダメ50%減＆HP0でもハートを1回守る。",
+          desc: "【鉄壁反撃】被ダメ50%減＆ハート守護＋ガード成功時に30反撃！短所：直接攻撃ではない。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 1, act: "CAST" }
@@ -4192,7 +4290,7 @@
           isTechnical: true,
           basePower: 42,
           levelBonus: 13,
-          desc: "キャスト始動の裏拍速攻風魔法。命中時にコンボが+2伸びる。",
+          desc: "【コンボ嵐】コンボ+2＆現在コンボ数で威力大幅UP(最大+105%)！短所：ミスでコンボ0に戻ると弱い。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 0.5, act: "STEP" },
@@ -4208,7 +4306,7 @@
           isTechnical: true,
           basePower: 3,
           levelBonus: 1,
-          desc: "キャスト始動の集中バフ。数小節、全攻撃が会心1.4倍＆PERFECT扱い。",
+          desc: "【安定会心】全攻撃が会心1.45倍＆強制PERFECT＋コンボ維持。短所：アタップより上限倍率は控えめ。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 1, act: "STEP" },
@@ -4222,9 +4320,9 @@
           element: "earth",
           type: "attack",
           isTechnical: true,
-          basePower: 76,
+          basePower: 78,
           levelBonus: 22,
-          desc: "1拍休符を挟む重撃の地魔法。敵の次攻撃ダメージも25%軽減。",
+          desc: "【障壁粉砕】敵障壁を即破壊(1.6倍)＆氷結に砕氷1.55倍＋敵火力-25%。短所：1拍休符で手数が遅い。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 2, act: "STEP" },
@@ -4238,9 +4336,9 @@
           element: "fire",
           type: "attack",
           isTechnical: true,
-          basePower: 135,
-          levelBonus: 36,
-          desc: "5打の裏拍連打で放つ超高火力の炎大魔法。強敵を削る切り札！",
+          basePower: 112,
+          levelBonus: 28,
+          desc: "【諸刃の大砲】5打裏拍の超高火力。短所：反動で自傷12ダメ＆1小節過熱(連打時0.7倍)。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 0.5, act: "STEP" },
@@ -4352,19 +4450,19 @@
           id: "wind_feather",
           name: "鉄壁の羽根",
           icon: "🪶",
-          desc: "ジャストガードの受付幅+35ms＆成功時に35ダメージ反撃。"
+          desc: "ジャストガード幅+35ms＆成功時に45反撃＋次の一撃1.25倍。"
         },
         {
           id: "flame_pendant",
           name: "紅蓮のペンダント",
           icon: "🔥",
-          desc: "ファイア（炎属性）のダメージが+40%上昇。"
+          desc: "炎魔法の威力+35%＆命中時に火傷+1層付与。"
         },
         {
           id: "thunder_brooch",
           name: "雷鳴のブローチ",
           icon: "⚡",
-          desc: "裏拍・休符魔法（ボルト・フロスト・ゲイル・クエイク・エクソス・ドレイン・メテオ）威力+45%。"
+          desc: "裏拍・休符魔法の威力+35%（メテオは+20%）。"
         },
         {
           id: "guard_charm",
@@ -4376,13 +4474,13 @@
           id: "metronome_heart",
           name: "メトロノームの心",
           icon: "🎵",
-          desc: "PERFECT時の火力+25%。コンボ5以上で毎小節HP+4。"
+          desc: "PERFECT時火力+28%。コンボ5以上で毎小節HP+5。"
         },
         {
           id: "mana_amp",
           name: "魔力増幅器",
           icon: "💎",
-          desc: "アタップの倍率1.75倍＆持続+2小節。"
+          desc: "アタップ(1.65倍)・フォーカス(1.60倍)・バリア(+10%)強化＆持続+2小節。"
         },
         {
           id: "vital_elixir",
@@ -7307,10 +7405,22 @@
               + (isSelected ? " selected" : "");
             btn.style.left = `${node.xPct}%`;
             btn.style.top = `${node.yPct}%`;
-            const subLbl = (node.type === "battle" || node.type === "elite" || node.type === "boss")
-              ? (ENEMY_DB[node.enemyId]?.emoji || meta.label)
-              : meta.label;
-            btn.innerHTML = `<span class="mn-ico">${meta.icon}</span><span class="mn-lbl">${subLbl}</span>`;
+            const isCombatNode = (node.type === "battle" || node.type === "elite" || node.type === "boss");
+            const enemyObj = isCombatNode ? ENEMY_DB[node.enemyId] : null;
+            const subLbl = enemyObj ? (enemyObj.emoji || meta.label) : meta.label;
+            const elShortMap = {
+              fire: "🔥炎", thunder: "🌩️雷", ice: "❄️氷", wind: "🌪️風", earth: "🪨地", light: "✨光", dark: "🩸闇"
+            };
+            let weakBadgeHtml = "";
+            if (enemyObj && enemyObj.weak) {
+              const wShort = elShortMap[enemyObj.weak] || enemyObj.weakLabel || "";
+              weakBadgeHtml += `<span class="mn-weak-tag el-${enemyObj.weak}">弱:${wShort}</span>`;
+            }
+            if (enemyObj && enemyObj.resist) {
+              const rShort = elShortMap[enemyObj.resist] || "";
+              weakBadgeHtml += `<span class="mn-resist-tag">耐:${rShort}</span>`;
+            }
+            btn.innerHTML = `<span class="mn-ico">${meta.icon}</span><span class="mn-lbl">${subLbl}</span>${weakBadgeHtml}`;
             btn.addEventListener("click", () => {
               if (!isAvail) {
                 const info = getNodePreviewInfo(node);
@@ -8689,8 +8799,13 @@
         battle.battleStats.measures++;
 
         if (hasRelic("metronome_heart") && battle.combo >= 5 && run.hp > 0 && run.hp < run.maxHp) {
-          run.hp = Math.min(run.maxHp, run.hp + 4);
+          run.hp = Math.min(run.maxHp, run.hp + 5);
         }
+        if (battle.enemyBurnStacks > 0 && !battle.finished && !battle.victoryPending) {
+          const burnDmg = battle.enemyBurnStacks * 10;
+          applyDamageToEnemy(burnDmg, `🔥火傷x${battle.enemyBurnStacks}`);
+        }
+        if (battle.meteorOverheatMeasures > 0) battle.meteorOverheatMeasures--;
 
         if (battle.buffMeasures > 0) battle.buffMeasures--;
         if (battle.barrierMeasures > 0) battle.barrierMeasures--;
@@ -8741,6 +8856,40 @@
       function handleActionInput(act, eventTimeStamp) {
         if (!battle || battle.finished) return;
         if (battle.demoPlay) {
+          if (battle.enemyDef && battle.enemyDef.id === "dummy" && !battle.isTutorial && (act === "STEP" || act === "CAST")) {
+            audio.init();
+            audio.playInputSe(act);
+            const tapNow = audio.getEventAudioTime(eventTimeStamp) - (settings.offsetMs / 1000);
+            const tapAbsBeat = getCurrentAbsBeat(tapNow);
+            const bSec = getBeatSec(tapNow);
+            const demoSteps = battle.demoPlay.steps || [];
+            let bestStep = null;
+            let bestBeatDiff = Infinity;
+            for (const st of demoSteps) {
+              const d0 = Math.abs(tapAbsBeat - st.absBeat);
+              const dPrev = Math.abs(tapAbsBeat - (st.absBeat - 4));
+              const dNext = Math.abs(tapAbsBeat - (st.absBeat + 4));
+              const dMin = Math.min(d0, dPrev, dNext);
+              if (dMin < bestBeatDiff) {
+                bestBeatDiff = dMin;
+                bestStep = st;
+              }
+            }
+            const secDiff = bestBeatDiff * bSec;
+            battle.playerAnim = 1;
+            battle.playerStepAnim = 1;
+            if (bestStep && bestStep.act === act && secDiff <= 0.085) {
+              addPopup(0.5, 0.20, "🎯 SYNC PERFECT!", "#34d399", "judge");
+              spawnParticles(0.5, 0.5, "#34d399", 10);
+            } else if (bestStep && bestStep.act === act && secDiff <= 0.165) {
+              addPopup(0.5, 0.20, "✨ SYNC GOOD!", "#38bdf8", "judge");
+              spawnParticles(0.5, 0.5, "#38bdf8", 6);
+            } else {
+              const wrongBtn = bestStep && bestStep.act !== act;
+              addPopup(0.5, 0.20, wrongBtn ? "❌ ボタン違い" : "❌ タイミングズレ", "#fb7185", "judge");
+            }
+            return;
+          }
           cancelBattleSpellDemo();
         }
         audio.init();
@@ -8800,7 +8949,11 @@
             spawnParticles(0.26, 0.48, "#34d399", 16);
 
             if (hasRelic("wind_feather")) {
-              applyDamageToEnemy(35, "反撃");
+              battle.jgBoostReady = true;
+              applyDamageToEnemy(45, "🪶反撃");
+            }
+            if (battle.barrierMeasures > 0) {
+              applyDamageToEnemy(30, "🛡️結界反撃");
             }
             updateBattleHud();
           } else if (target && bestDiff <= normalGuardWin) {
@@ -8826,6 +8979,9 @@
             if (run.hp > 0) {
               run.hp = Math.max(1, run.hp - chipDmg);
               battle.tookDamage = true;
+            }
+            if (battle.barrierMeasures > 0) {
+              applyDamageToEnemy(30, "🛡️結界反撃");
             }
             addPopup(0.32, 0.36, settings.lang === "en" ? `🛡️ GUARD! -${chipDmg}` : `🛡️ ガード! -${chipDmg}`, "#38bdf8");
             if (typeof onTutorialEvent === "function") onTutorialEvent("guard");
@@ -9005,19 +9161,19 @@
 
         if (def.type === "buff") {
           const addM = baseVal + (hasRelic("mana_amp") ? 2 : 0);
-          const baseBonus = (hasRelic("mana_amp") ? 0.75 : 0.50) + lvBonusPct / 100;
+          const baseBonus = (hasRelic("mana_amp") ? 0.65 : 0.45) + lvBonusPct / 100;
           const newMult = Number((1 + baseBonus * accMult).toFixed(2));
           battle.buffMult = battle.buffMeasures > 0 ? Math.max(battle.buffMult || 1, newMult) : newMult;
           battle.buffMeasures = Math.max(battle.buffMeasures, addM);
           battle.buffMaxMeasures = Math.max(addM, battle.buffMeasures);
-          addPopup(0.18, 0.34, `⚡ ATK ${battle.buffMult.toFixed(2)}x`, "#fbbf24", "status");
+          addPopup(0.18, 0.34, `⚡ ATK ${battle.buffMult.toFixed(2)}x (被ダメ+20%)`, "#fbbf24", "status");
           spawnParticles(0.20, 0.52, "#fbbf24", 28);
           return;
         }
 
         if (def.type === "barrier") {
           const addM = baseVal + (hasRelic("mana_amp") ? 2 : 0);
-          const baseRed = Math.min(0.70, 0.50 + lvBonusPct / 100);
+          const baseRed = Math.min(0.75, (hasRelic("mana_amp") ? 0.60 : 0.50) + lvBonusPct / 100);
           const newRed = Number((baseRed * accMult).toFixed(2));
           battle.barrierReduce = battle.barrierMeasures > 0 ? Math.max(battle.barrierReduce || 0, newRed) : newRed;
           battle.barrierMeasures = Math.max(battle.barrierMeasures, addM);
@@ -9029,7 +9185,7 @@
 
         if (def.type === "focus") {
           const addM = baseVal + (hasRelic("mana_amp") ? 2 : 0);
-          const baseFocus = 0.40 + lvBonusPct / 100;
+          const baseFocus = (hasRelic("mana_amp") ? 0.60 : 0.45) + lvBonusPct / 100;
           const newFocus = Number((1 + baseFocus * accMult).toFixed(2));
           battle.focusMult = battle.focusMeasures > 0 ? Math.max(battle.focusMult || 1, newFocus) : newFocus;
           battle.focusMeasures = Math.max(battle.focusMeasures, addM);
@@ -9044,17 +9200,60 @@
           battle.maxCombo = Math.max(battle.maxCombo, battle.combo);
         }
 
+        if (def.id === "bolt") {
+          battle.boltChain = Math.min(5, (battle.boltChain || 0) + 1);
+        } else {
+          battle.boltChain = 0;
+        }
+
         const isFocused = battle.focusMeasures > 0;
         let mult = isFocused ? 1.0 : accMult;
-        if (battle.buffMeasures > 0) mult *= (battle.buffMult || (hasRelic("mana_amp") ? 1.75 : 1.5));
-        if (isFocused) mult *= (battle.focusMult || 1.4);
-        if (battle.enemyStunMeasures > 0) mult *= (def.id === "exos" ? 1.75 : 1.5);
+        if (battle.buffMeasures > 0) mult *= (battle.buffMult || (hasRelic("mana_amp") ? 1.65 : 1.45));
+        if (isFocused) mult *= (battle.focusMult || 1.45);
+        if (battle.enemyStunMeasures > 0) mult *= (def.id === "exos" ? 2.20 : 1.50);
         if (hasRelic("crisis_ring") && run.hp === 0) mult *= 1.6;
-        if (hasRelic("flame_pendant") && def.element === "fire") mult *= 1.4;
-        if (hasRelic("thunder_brooch") && def.isTechnical) mult *= 1.45;
-        if (hasRelic("metronome_heart") && (allPerfect || isFocused)) mult *= 1.25;
+        if (hasRelic("flame_pendant") && def.element === "fire") mult *= 1.35;
+        if (hasRelic("thunder_brooch") && def.isTechnical) mult *= (def.id === "meteor" ? 1.20 : 1.35);
+        if (hasRelic("metronome_heart") && (allPerfect || isFocused)) mult *= 1.28;
 
         let tag = def.name;
+        if (battle.jgBoostReady) {
+          mult *= 1.25;
+          battle.jgBoostReady = false;
+          tag += " 🪶反撃強化!";
+        }
+        if (def.id === "bolt" && battle.boltChain > 1) {
+          const chainMult = 1 + (battle.boltChain - 1) * 0.18;
+          mult *= chainMult;
+          tag += ` ⚡帯電x${battle.boltChain}`;
+        }
+        if (def.id === "gale") {
+          const galeBonus = Math.min(1.05, battle.combo * 0.035);
+          mult *= (1 + galeBonus);
+          if (battle.combo >= 6) tag += ` 🌪️嵐+${Math.round(galeBonus * 100)}%`;
+        }
+        if (def.id === "drain" && run.maxHp > 0 && (run.hp / run.maxHp) >= 0.80) {
+          mult *= 1.45;
+          tag += " 🧛満潮!";
+        }
+        if ((def.id === "frost" || def.id === "quake") && battle.enemyChilled) {
+          mult *= 1.55;
+          battle.enemyChilled = false;
+          tag += " ❄️砕氷!";
+        }
+        if (def.id === "meteor") {
+          if (battle.meteorOverheatMeasures > 0) {
+            mult *= 0.70;
+            tag += " 🌡️過熱";
+          }
+          battle.meteorOverheatMeasures = 1;
+          if (!opts.isDemo && !run.isPractice && run.hp > 1) {
+            const recoil = 12;
+            run.hp = Math.max(1, run.hp - recoil);
+            addPopup(0.18, 0.46, `🔥 反動 -${recoil}`, "#fb7185", "status");
+          }
+        }
+
         if (isFocused) tag += " CRIT!";
         if (battle.enemyDef.weak === def.element) {
           mult *= 1.5;
@@ -9067,12 +9266,28 @@
           mult *= 0.75;
         }
         if (battle.enemyShieldMeasures > 0) {
-          mult *= 0.70;
-          tag += " 🛡️軽減";
+          if (def.id === "quake") {
+            mult *= 1.60;
+            battle.enemyShieldMeasures = 0;
+            tag += " 💥障壁粉砕!";
+          } else if (def.id === "exos" && battle.enemyStunMeasures > 0) {
+            tag += " ✨貫通!";
+          } else {
+            mult *= 0.70;
+            tag += " 🛡️軽減";
+          }
         }
 
         const dmg = Math.max(1, Math.round(baseVal * mult));
         applyDamageToEnemy(dmg, tag, def.id);
+
+        if (def.id === "fire" || (hasRelic("flame_pendant") && def.element === "fire")) {
+          battle.enemyBurnStacks = Math.min(4, (battle.enemyBurnStacks || 0) + 1);
+          addPopup(0.83, 0.34, `🔥火傷x${battle.enemyBurnStacks}`, "#fb923c", "status");
+        }
+        if (def.id === "frost") {
+          battle.enemyChilled = true;
+        }
 
         if (def.id === "frost") {
           const red = Number((0.35 * accMult).toFixed(2));
@@ -9194,6 +9409,9 @@
               battle.enemyQuakeDebuff = false;
               battle.enemyQuakeReduce = 0;
             }
+            if (battle.buffMeasures > 0) {
+              dmg = Math.round(dmg * 1.20);
+            }
             if (battle.barrierMeasures > 0) {
               dmg = Math.round(dmg * (1 - (battle.barrierReduce || 0.5)));
             }
@@ -9202,7 +9420,8 @@
             battle.playerHurtAnim = 1;
             battle.tookDamage = true;
             battle.screenShake = 10;
-            battle.combo = 0;
+            if (battle.focusMeasures <= 0) battle.combo = 0;
+            battle.boltChain = 0;
             audio.playHitSe(false);
 
             const hitType = atk.type || battle.currentAction.type;
@@ -9465,6 +9684,10 @@
             bonuses.push({ label: `💎 完全縛り制覇ボーナス (×${diffMult})`, pts: Math.round(8000 * diffMult) });
             earnedTags.push("💎");
           }
+          if ((run.gold || 0) > 0) {
+            const goldPts = Math.round((run.gold || 0) * 10 * diffMult);
+            bonuses.push({ label: `💰 所持ゴールド (${run.gold}G ×10 ×${diffMult})`, pts: goldPts });
+          }
         }
 
         const bonusSum = bonuses.reduce((acc, b) => acc + b.pts, 0);
@@ -9522,9 +9745,41 @@
           rankBoxEl.innerHTML = renderRankingHtml(boardRes.list, 5, entryId);
         }
 
+        const buildBoxEl = document.getElementById("resultBuildBox");
+        if (buildBoxEl) {
+          const spellChips = (run.spells || []).map(sp => {
+            const sd = SPELL_DB[sp.id];
+            return sd ? `<span class="build-chip">${sd.icon}${sd.name} Lv.${sp.level}</span>` : "";
+          }).join("");
+          const relicChips = (run.relics || []).length > 0
+            ? run.relics.map(rid => {
+                const rd = RELIC_DB.find(r => r.id === rid);
+                return rd ? `<span class="build-chip relic">${rd.icon}${rd.name}</span>` : "";
+              }).join("")
+            : `<span class="build-chip empty">🚫 レリックなし</span>`;
+          buildBoxEl.innerHTML = `
+            <div class="result-build-row">
+              <span class="result-build-label">🪄 最終魔法ビルド</span>
+              ${spellChips}
+            </div>
+            <div class="result-build-row">
+              <span class="result-build-label">💎 所持レリック</span>
+              ${relicChips}
+              <span class="build-chip relic" style="margin-left:auto;">💰 残金 ${run.gold || 0}G</span>
+            </div>
+          `;
+        }
+
+        const buildSpellsTxt = (run.spells || []).map(sp => `${SPELL_DB[sp.id]?.name || sp.id} Lv.${sp.level}`).join(" / ");
+        const buildRelicsTxt = (run.relics || []).length
+          ? run.relics.map(rid => RELIC_DB.find(r => r.id === rid)?.name || rid).join(" / ")
+          : "なし";
+
         run.lastFinalScoreText = [
           `🎵 BEAT SPELL ROGUE ${victory ? "DUNGEON CLEAR!" : `FLOOR ${run.floor} GAME OVER`}`,
           `🏆 SCORE: ${finalScore.toLocaleString()} pt (Lv.${resDiff.level} ${resDiff.name} ×${diffMult})`,
+          `🪄 魔法: ${buildSpellsTxt}`,
+          `💎 レリック: ${buildRelicsTxt} / 💰 残金: ${run.gold || 0}G`,
           `🎯 精度: ${accRate}% / 🛡️ JG: ${run.stats.justGuard}回 / ノーダメ勝利: ${run.noDamageBattles || 0}戦`,
           bonuses.length ? `🎁 ボーナス: ${bonuses.map(b => b.label.replace(/ \(×[^)]+\)/, "")).join("・")}` : ""
         ].filter(Boolean).join("\n");
@@ -14022,6 +14277,28 @@
       // ============================================================
       (function wireFullBilingualEngine() {
         const EXACT_MAP = {
+          "【速射・火傷】表2拍で連射＆火傷付与(最大4層・毎小節追加ダメ)。短所：単発火力は低い。": "[Rapid Burn] Fast 2-beat fire + Burn DoT (up to 4 stacks/bar). Con: Low single-hit DMG.",
+          "【諸刃の強化】数小節、火力1.45倍。短所：効果中は被ダメージ+20%。": "[Glass Cannon] Boosts ATK 1.45x for several bars. Con: Take +20% damage while active.",
+          "【連続帯電】ボルト連続命中で威力UP(最大+90%)。短所：他攻撃やミスで帯電リセット。": "[Chain Charge] Consecutive Bolts ramp power up to +90%. Con: Resets on other spells or miss.",
+          "【氷結・砕氷】敵の次攻撃35%軽減＆氷結付与。氷結中の敵へ氷/地で1.55倍！短所：初撃は低火力。": "[Frost Shatter] Enemy ATK -35% & Chill. Ice/Earth deals 1.55x to Chilled foes! Con: Weak opener.",
+          "【反撃必殺】スタン中の敵に2.2倍＆障壁貫通！短所：1拍休符で通常時は隙が大きい。": "[Stun Finisher] 2.2x DMG & pierces armor vs Stunned foes! Con: Slow 1-beat rest normally.",
+          "【高HP維持】HP24回復＆HP80%以上なら威力1.45倍！短所：4打裏拍＆HP低下で火力減。": "[Blood Surge] Heal 24 HP & 1.45x DMG at 80%+ HP! Con: Hard 4-hit off-beat & weaker at low HP.",
+          "【鉄壁反撃】被ダメ50%減＆ハート守護＋ガード成功時に30反撃！短所：直接攻撃ではない。": "[Guard Counter] -50% DMG, protects Heart & 30-DMG counter on Guard! Con: No direct attack.",
+          "【コンボ嵐】コンボ+2＆現在コンボ数で威力大幅UP(最大+105%)！短所：ミスでコンボ0に戻ると弱い。": "[Combo Storm] +2 Combo & scales with Combo (up to +105%)! Con: Weak if combo drops.",
+          "【安定会心】全攻撃が会心1.45倍＆強制PERFECT＋コンボ維持。短所：アタップより上限倍率は控えめ。": "[Safe Crit] All hits 1.45x CRIT & forced PERFECT. Con: Slightly lower peak than AttUp.",
+          "【障壁粉砕】敵障壁を即破壊(1.6倍)＆氷結に砕氷1.55倍＋敵火力-25%。短所：1拍休符で手数が遅い。": "[Armor Breaker] Shatters shields (1.6x) & Chilled foes (1.55x), enemy ATK -25%. Con: Slow rest.",
+          "【諸刃の大砲】5打裏拍の超高火力。短所：反動で自傷12ダメ＆1小節過熱(連打時0.7倍)。": "[Risky Cannon] Massive 5-hit off-beat blast. Con: 12 recoil DMG & 1-bar Overheat (0.7x if spammed).",
+          "ジャストガード幅+35ms＆成功時に45反撃＋次の一撃1.25倍。": "Just Guard window +35ms, 45-DMG counter & next hit 1.25x.",
+          "炎魔法の威力+35%＆命中時に火傷+1層付与。": "Fire spells +35% DMG & apply +1 Burn stack on hit.",
+          "裏拍・休符魔法の威力+35%（メテオは+20%）。": "Off-beat & rest spells +35% DMG (Meteor +20%).",
+          "PERFECT時火力+28%。コンボ5以上で毎小節HP+5。": "PERFECT DMG +28%. Recover +5 HP/bar at 5+ combo.",
+          "アタップ(1.65倍)・フォーカス(1.60倍)・バリア(+10%)強化＆持続+2小節。": "Empowers AttUp (1.65x), Focus (1.60x), Barrier (+10%) & +2 bars duration.",
+          "🪄 最終魔法ビルド": "🪄 Final Spell Build",
+          "💎 所持レリック": "💎 Relics",
+          "❌ ボタン違い": "❌ Wrong Button",
+          "❌ タイミングズレ": "❌ Off Beat",
+          "🪶反撃": "🪶COUNTER",
+          "🛡️結界反撃": "🛡️BARRIER COUNTER",
           "⚔️ もう一度挑戦": "⚔️ Try Again",
           "🎁 クリア・縛りボーナス内訳": "🎁 Clear & Challenge Bonuses",
           "🏆 ハイスコアランキング (TOP 5)": "🏆 High Score Ranking (TOP 5)",
@@ -14444,6 +14721,20 @@
         };
 
         const PHRASE_REPLACEMENTS = [
+          [/^💰\s*所持ゴールド\s*\((\d+)G\s*×10\s*×([0-9.]+)\)$/, "💰 Gold Bonus ($1G ×10 ×$2)"],
+          [/^💰\s*残金\s*(\d+)G$/, "💰 Gold $1G"],
+          [/^弱:(.+)$/, (_, s) => `W:${translateStringToEn(s)}`],
+          [/^耐:(.+)$/, (_, s) => `R:${translateStringToEn(s)}`],
+          [/🔥火傷x(\d+)/g, "🔥BURN x$1"],
+          [/🔥\s*反動\s*-(\d+)/g, "🔥 RECOIL -$1"],
+          [/⚡帯電x(\d+)/g, "⚡CHAIN x$1"],
+          [/🌪️嵐\+(\d+)%/g, "🌪️STORM +$1%"],
+          [/🧛満潮!/g, "🧛SURGE!"],
+          [/❄️砕氷!/g, "❄️SHATTER!"],
+          [/🌡️過熱/g, "🌡️OVERHEAT"],
+          [/💥障壁粉砕!/g, "💥SHIELD BREAK!"],
+          [/✨貫通!/g, "✨PIERCE!"],
+          [/🪶反撃強化!/g, "🪶COUNTER BOOST!"],
           // Dynamic sentence templates (must come BEFORE short tokens!)
           [/^次小節:\s*(.+)$/, (_, s) => `Next: ${translateStringToEn(s)}`],
           [/^(.+?)\s*を倒した！$/, (_, s) => `Defeated ${translateStringToEn(s)}!`],
