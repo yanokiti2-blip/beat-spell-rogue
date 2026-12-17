@@ -3196,10 +3196,89 @@
       color: #6ee7b7;
     }
     .result-screen {
-      justify-content: flex-start !important;
-      padding: 10px 16px 14px !important;
-      gap: 8px !important;
+      justify-content: center !important;
+      padding: 12px 16px !important;
+      gap: 9px !important;
       overflow-y: auto !important;
+    }
+    .result-top-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .result-top-head .stars-display {
+      font-size: 1.45rem;
+      letter-spacing: 5px;
+      line-height: 1.1;
+    }
+    .result-core-row {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 9px;
+      align-items: stretch;
+    }
+    .result-core-row .result-score-hero {
+      max-width: none !important;
+      padding: 10px 13px !important;
+    }
+    .result-core-row .result-stats {
+      max-width: none !important;
+      padding: 9px 12px !important;
+      align-content: center;
+    }
+    .result-drawers {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .result-drawer {
+      background: rgba(21, 27, 43, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      text-align: left;
+    }
+    .result-drawer > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .result-drawer > summary::-webkit-details-marker { display: none; }
+    .result-drawer > summary::after {
+      content: "▼ 開く";
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+    .result-drawer[open] > summary::after { content: "▲ 閉じる"; }
+    .result-drawer > summary:hover { background: rgba(30, 41, 59, 0.65); }
+    .result-drawer-body {
+      padding: 6px 12px 10px;
+      border-top: 1px solid rgba(71, 85, 105, 0.45);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .result-drawer-body .result-build-box {
+      max-width: none !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+    }
+    @media (max-width: 620px) {
+      .result-core-row { grid-template-columns: 1fr; }
     }
     .result-score-hero {
       width: 100%;
@@ -4676,23 +4755,30 @@
 
     <!-- RESULT SCREEN -->
     <section class="screen result-screen" id="screenResult">
-      <div class="stars-display" id="resultStars">★★★★★</div>
-      <h2 style="margin:0; font-size:1.35rem; font-weight:900;" id="resultTitle">DUNGEON CLEAR!</h2>
-      <p style="margin:0; color:var(--text-sub); font-size:0.82rem;" id="resultDesc">見事リズムで魔王を打ち倒した！</p>
-      <div class="result-score-hero" id="resultScoreHero"></div>
-      <div class="result-build-box" id="resultBuildBox"></div>
-      <div class="result-stats" id="resultStats"></div>
-      <div class="result-cols">
-        <div class="result-panel">
-          <h4 id="resultBonusTitle">🎁 クリア・縛りボーナス内訳</h4>
-          <div id="resultBonusList"></div>
-        </div>
-        <div class="result-panel">
-          <h4 id="resultRankTitle">🏆 ハイスコアランキング (TOP 5)</h4>
-          <div id="resultRankingBox"></div>
-        </div>
+      <div class="result-top-head">
+        <div class="stars-display" id="resultStars">★★★★★</div>
+        <h2 style="margin:0; font-size:1.25rem; font-weight:900;" id="resultTitle">DUNGEON CLEAR!</h2>
+        <p style="margin:0; color:var(--text-sub); font-size:0.78rem;" id="resultDesc">見事リズムで魔王を打ち倒した！</p>
       </div>
-      <div class="title-buttons" style="max-width:520px !important; grid-template-columns: 1fr 1fr 1fr !important;">
+      <div class="result-core-row">
+        <div class="result-score-hero" id="resultScoreHero"></div>
+        <div class="result-stats" id="resultStats"></div>
+      </div>
+      <div class="result-drawers">
+        <details class="result-drawer" id="resultBonusDrawer">
+          <summary id="resultBonusTitle">🎁 ボーナス内訳</summary>
+          <div class="result-drawer-body" id="resultBonusList"></div>
+        </details>
+        <details class="result-drawer" id="resultRankDrawer">
+          <summary id="resultRankTitle">🏆 ハイスコアランキング (TOP 5)</summary>
+          <div class="result-drawer-body" id="resultRankingBox"></div>
+        </details>
+        <details class="result-drawer" id="resultBuildDrawer">
+          <summary id="resultBuildTitle">🎒 クリア時のビルド</summary>
+          <div class="result-drawer-body"><div class="result-build-box" id="resultBuildBox"></div></div>
+        </details>
+      </div>
+      <div class="title-buttons" style="max-width:540px !important; grid-template-columns: 1fr 1fr 1fr !important; margin-top:2px;">
         <button class="primary-btn" id="btnRetry" type="button">⚔️ もう一度挑戦</button>
         <button class="secondary-btn" id="btnCopyScore" type="button">📋 スコアをコピー</button>
         <button class="secondary-btn" id="btnBackTitle" type="button">タイトルへ</button>
@@ -5437,6 +5523,199 @@
             { beat: 0, act: "CAST" },
             { beat: 2, act: "CAST" }
           ]
+        },
+        // === CHARACTER-EXCLUSIVE SPELLS ===
+        fermata: {
+          id: "fermata",
+          ownerChar: "legato",
+          name: "フェルマータ",
+          icon: "🎼",
+          element: "light",
+          type: "attack",
+          basePower: 38,
+          levelBonus: 12,
+          desc: "【レガート専用】敵の次の攻撃1拍を遅延！スタン中の敵には威力1.5倍。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 2, act: "CAST" }
+          ]
+        },
+        resonance: {
+          id: "resonance",
+          ownerChar: "legato",
+          name: "レゾナンス",
+          icon: "🎵",
+          element: "wind",
+          type: "attack",
+          basePower: 44,
+          levelBonus: 14,
+          desc: "【レガート専用】直前の魔法と同属性、またはコンボ6以上で威力1.4倍！",
+          pattern: [
+            { beat: 0, act: "CAST" },
+            { beat: 2, act: "STEP" },
+            { beat: 3, act: "CAST" }
+          ]
+        },
+        blood_slash: {
+          id: "blood_slash",
+          ownerChar: "forte",
+          name: "ブラッドスラッシュ",
+          icon: "🩸",
+          element: "fire",
+          type: "attack",
+          isTechnical: true,
+          basePower: 68,
+          levelBonus: 20,
+          desc: "【フォルテ専用】自傷HP-6で特大炎斬撃！HP50%以下でさらに威力+35%。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1.5, act: "CAST" }
+          ]
+        },
+        war_crescendo: {
+          id: "war_crescendo",
+          ownerChar: "forte",
+          name: "クレッシェンド",
+          icon: "🥁",
+          element: "buff",
+          type: "buff",
+          isTechnical: true,
+          basePower: 8,
+          levelBonus: 2,
+          desc: "【フォルテ専用】自傷HP-4で戦闘中永続ATK+8%累積(Lv強化)＆次撃+25%。",
+          pattern: [
+            { beat: 0, act: "CAST" },
+            { beat: 0.5, act: "CAST" }
+          ]
+        },
+        venom_trill: {
+          id: "venom_trill",
+          ownerChar: "trill",
+          name: "ヴェノムトリル",
+          icon: "🐍",
+          element: "dark",
+          type: "attack",
+          isTechnical: true,
+          basePower: 26,
+          levelBonus: 8,
+          desc: "【トリル専用】超速裏拍で連撃＋毒+5付与(Lv毎に毒+1)＆コンボ+1。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 0.5, act: "CAST" }
+          ]
+        },
+        pest_catalyst: {
+          id: "pest_catalyst",
+          ownerChar: "trill",
+          name: "ペストカタリスト",
+          icon: "🧪",
+          element: "dark",
+          type: "buff",
+          basePower: 180,
+          levelBonus: 25,
+          desc: "【トリル専用】敵の現在毒層を1.8倍(Lv毎に+0.25倍)へ増幅！毒0なら毒+6。",
+          pattern: [
+            { beat: 0, act: "CAST" },
+            { beat: 2, act: "STEP" },
+            { beat: 3, act: "CAST" }
+          ]
+        },
+        fatal_burst: {
+          id: "fatal_burst",
+          ownerChar: "trill",
+          name: "フェイタルバースト",
+          icon: "💥",
+          element: "dark",
+          type: "attack",
+          isTechnical: true,
+          basePower: 4,
+          levelBonus: 1,
+          desc: "【トリル専用】敵の現在毒層×(4+Lv-1)の貫通特大ダメを与え、毒層を半分消費！",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1, act: "STEP" },
+            { beat: 1.5, act: "CAST" }
+          ]
+        },
+        triple_arp: {
+          id: "triple_arp",
+          ownerChar: "arpeggio",
+          name: "トリプルアルペジオ",
+          icon: "🌺",
+          element: "buff",
+          type: "buff",
+          isTechnical: true,
+          basePower: 18,
+          levelBonus: 10,
+          desc: "【アルペジオ専用】炎・氷・雷の3オーブを一気に装填＆共鳴ダメージ！",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1, act: "STEP" },
+            { beat: 1.5, act: "CAST" }
+          ]
+        },
+        coda_burst: {
+          id: "coda_burst",
+          ownerChar: "arpeggio",
+          name: "コーダバースト",
+          icon: "🌌",
+          element: "light",
+          type: "attack",
+          basePower: 22,
+          levelBonus: 8,
+          desc: "【アルペジオ専用】装填中の全オーブをスロット維持のまま即時一斉発動！",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 2, act: "CAST" }
+          ]
+        },
+        complex_seed: {
+          id: "complex_seed",
+          ownerChar: "arpeggio",
+          name: "コンプレックスシード",
+          icon: "🌱",
+          element: "buff",
+          type: "buff",
+          isTechnical: true,
+          basePower: 2,
+          levelBonus: 1,
+          desc: "【アルペジオ専用】2小節(Lv毎に+1)、毎拍オーブの威力＆障壁量を+50%強化！",
+          pattern: [
+            { beat: 0, act: "CAST" },
+            { beat: 0.5, act: "CAST" }
+          ]
+        },
+        accelerando: {
+          id: "accelerando",
+          ownerChar: "accele",
+          name: "アッチェレランド",
+          icon: "🌀",
+          element: "buff",
+          type: "buff",
+          isTechnical: true,
+          basePower: 40,
+          levelBonus: 12,
+          desc: "【アッチェレ専用】烈⇔静スタンスを強制反転しつつ、次撃を+40%(Lv毎に+12%)強化！",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 0.5, act: "CAST" }
+          ]
+        },
+        death_counter: {
+          id: "death_counter",
+          ownerChar: "accele",
+          name: "デスカウンター",
+          icon: "⚔️",
+          element: "buff",
+          type: "buff",
+          basePower: 2,
+          levelBonus: 1,
+          desc: "【アッチェレ専用】🔥烈スタンスへ移行し、2小節(Lv毎に+1)JG背水反撃を2倍化！",
+          pattern: [
+            { beat: 0, act: "CAST" },
+            { beat: 2, act: "STEP" },
+            { beat: 3, act: "CAST" }
+          ]
         }
       };
 
@@ -5578,6 +5857,76 @@
           name: "戦士の秘薬",
           icon: "🧪",
           desc: "最大HP+30。毎戦闘の開始時にHPを35回復。"
+        },
+        {
+          id: "conductor_baton",
+          ownerChar: "legato",
+          name: "指揮者のタクト",
+          icon: "🪄",
+          desc: "【レガート専用】スタン中の敵への与ダメージ+25%（JGスタンでも火力UP解禁）。"
+        },
+        {
+          id: "blue_score",
+          ownerChar: "legato",
+          name: "青色の楽譜",
+          icon: "📖",
+          desc: "【レガート専用】異なる魔法を3連続で詠唱するたび、吸収障壁+10を獲得。"
+        },
+        {
+          id: "blood_spur",
+          ownerChar: "forte",
+          name: "血染めの拍車",
+          icon: "⛓️",
+          desc: "【フォルテ専用】自傷ダメージを受けるたびに戦闘中永続ATK+4%累積。"
+        },
+        {
+          id: "crimson_chalice",
+          ownerChar: "forte",
+          name: "紅蓮の盃",
+          icon: "🏆",
+          desc: "【フォルテ専用】勝利時HP回復が+6→+12に倍増＆HP50%以下で被ダメ20%軽減。"
+        },
+        {
+          id: "venom_flask",
+          ownerChar: "trill",
+          name: "猛毒の調合瓶",
+          icon: "⚗️",
+          desc: "【トリル専用】毎拍の毒減衰を「2拍に1回」へ半減し、高毒層を維持しやすくする。"
+        },
+        {
+          id: "fang_dagger",
+          ownerChar: "trill",
+          name: "蛇牙のダガー",
+          icon: "🗡️",
+          desc: "【トリル専用】毒状態の敵への直接攻撃ダメ+20%＆JG毒付与量を+6→+9に強化。"
+        },
+        {
+          id: "seed_pouch",
+          ownerChar: "arpeggio",
+          name: "共鳴の種袋",
+          icon: "🧺",
+          desc: "【アルペジオ専用】開幕オーブが2個→4個フル装填になり、オーブ威力+25%。"
+        },
+        {
+          id: "seasonal_crown",
+          ownerChar: "arpeggio",
+          name: "季節の根冠",
+          icon: "👑",
+          desc: "【アルペジオ専用】炎・氷・雷の3種が揃っている間、オーブ発動ごとに追加8貫通ダメ＆氷障壁+2。"
+        },
+        {
+          id: "yinyang_fan",
+          ownerChar: "accele",
+          name: "陰陽の扇子",
+          icon: "🪭",
+          desc: "【アッチェレ専用】烈⇔静スタンスが切り替わるたびにHP+3回復＆吸収障壁+4。"
+        },
+        {
+          id: "unbroken_will",
+          ownerChar: "accele",
+          name: "砕けぬ覚悟",
+          icon: "🔥",
+          desc: "【アッチェレ専用】HP50%以下なら、烈スタンス中でもガード幅+12.5%補正を適用。"
         }
       ];
 
@@ -7929,6 +8278,12 @@
         return run && run.relics.includes(id);
       }
 
+      function isItemAllowedForChar(item, charId) {
+        if (!item || !item.ownerChar) return true;
+        const cid = charId || (run && run.characterId) || settings.characterId || "legato";
+        return item.ownerChar === cid;
+      }
+
       /* ========================
        * DOM REFERENCES
        * ======================== */
@@ -9185,8 +9540,9 @@
         renderHubStatus();
 
         const ownedSpellIds = new Set(run.spells.map(s => s.id));
-        const shopSpells = shuffle(Object.values(SPELL_DB).filter(s => !ownedSpellIds.has(s.id))).slice(0, 2);
-        const shopRelics = shuffle(RELIC_DB.filter(r => !run.relics.includes(r.id))).slice(0, 2);
+        const curCid = (run && run.characterId) || settings.characterId;
+        const shopSpells = shuffle(Object.values(SPELL_DB).filter(s => !ownedSpellIds.has(s.id) && isItemAllowedForChar(s, curCid))).slice(0, 2);
+        const shopRelics = shuffle(RELIC_DB.filter(r => !run.relics.includes(r.id) && isItemAllowedForChar(r, curCid))).slice(0, 2);
 
         const stock = [
           {
@@ -9555,7 +9911,7 @@
         showHubSubView();
         renderHubStatus();
         const owned = new Set(run.spells.map(s => s.id));
-        const pool = Object.values(SPELL_DB).filter(s => !owned.has(s.id));
+        const pool = Object.values(SPELL_DB).filter(s => !owned.has(s.id) && isItemAllowedForChar(s));
         const picks = shuffle(pool).slice(0, 3);
         if (picks.length === 0) {
           openSpellUpgrade(onDone);
@@ -9602,7 +9958,7 @@
         switchScreen("hub");
         showHubSubView();
         renderHubStatus();
-        const pool = RELIC_DB.filter(r => !run.relics.includes(r.id));
+        const pool = RELIC_DB.filter(r => !run.relics.includes(r.id) && isItemAllowedForChar(r));
         const picks = shuffle(pool).slice(0, 3);
         el.hubHeading.textContent = "🎁 宝箱を開けた！";
         el.hubSub.textContent = "パッシブ効果を持つレリックを1つ選ぼう";
@@ -9819,13 +10175,21 @@
           forteJgAtkStacks: 0,
           enemyPoison: 0,
           arpeggioOrbs: ((run && run.characterId) || settings.characterId) === "arpeggio"
-            ? ["fire", "ice", null, null]
+            ? (hasRelic("seed_pouch") ? ["fire", "ice", "thunder", "fire"] : ["fire", "ice", null, null])
             : [null, null, null, null],
-          arpeggioOrbCursor: 2,
+          arpeggioOrbCursor: hasRelic("seed_pouch") ? 0 : 2,
           arpeggioOrbPulse: [0, 0, 0, 0],
           arpeggioIceGuard: 0,
+          arpeggioSeedMeasures: 0,
+          forteBloodSpurStacks: 0,
+          forteNextBoostReady: false,
+          legatoLastSpellElem: null,
+          legatoDistinctHistory: [],
+          trillPoisonTickParity: 0,
           acceleStance: "calm", // "calm" | "wrath"
           acceleCalmBoost: false,
+          acceleNextBoostPct: 0,
+          acceleCounterDoubleMeasures: 0,
           lastProcessedWholeBeat: -1
         };
 
@@ -10444,29 +10808,65 @@
         battle.arpeggioOrbPulse[idx] = 1;
       }
 
+      function applyForteSelfDamage(amount, isDemo = false) {
+        if (isDemo || !run || run.isPractice || run.hp <= 1 || amount <= 0) return;
+        run.hp = Math.max(1, run.hp - amount);
+        if (run.isOnlinePvp) syncOnlineMyHp();
+        addPopup(0.18, 0.48, `🩸 -${amount}`, "#fb7185", "status");
+        if (hasRelic("blood_spur") && battle) {
+          battle.forteBloodSpurStacks = Math.min(20, (battle.forteBloodSpurStacks || 0) + 1);
+          addPopup(0.24, 0.36, `⛓️拍車 ATK+${battle.forteBloodSpurStacks * 4}%`, "#fb7185", "status");
+        }
+      }
+
+      function setAcceleStance(nextStance) {
+        if (!battle || battle.characterId !== "accele") return;
+        const prev = battle.acceleStance;
+        battle.acceleStance = nextStance;
+        if (prev && prev !== nextStance && hasRelic("yinyang_fan")) {
+          const aMods = battle && battle.ascMods;
+          if (!(aMods && aMods.noSpellHeal) && run && run.hp > 0 && run.hp < run.maxHp) {
+            run.hp = Math.min(run.maxHp, run.hp + 3);
+            if (run.isOnlinePvp) syncOnlineMyHp();
+          }
+          battle.arpeggioIceGuard = Math.min(40, (battle.arpeggioIceGuard || 0) + 4);
+          addPopup(0.24, 0.36, "🪭陰陽反転 HP+3＆障壁+4", "#f472b6", "status");
+        }
+      }
+
       function triggerArpeggioOrbSlot(slotIdx, labelPrefix = "") {
         if (!battle || battle.finished || battle.victoryPending) return;
         const orb = battle.arpeggioOrbs && battle.arpeggioOrbs[slotIdx];
         if (!orb) return;
         battle.arpeggioOrbPulse[slotIdx] = 1;
         const arenaMult = (run && run.isArena) ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
+        const orbPowerMult = (hasRelic("seed_pouch") ? 1.25 : 1.0) * (battle.arpeggioSeedMeasures > 0 ? 1.50 : 1.0);
         if (orb === "fire") {
-          const d = Math.max(3, Math.round(14 * arenaMult));
+          const d = Math.max(3, Math.round(14 * orbPowerMult * arenaMult));
           applyDamageToEnemy(d, `${labelPrefix}🔥炎オーブ`);
           spawnParticles(0.76, 0.50, "#f97316", 8);
         } else if (orb === "thunder") {
-          const d = Math.max(4, Math.round(17 * arenaMult));
+          const d = Math.max(4, Math.round(17 * orbPowerMult * arenaMult));
           applyDamageToEnemy(d, `${labelPrefix}⚡雷オーブ`);
           spawnParticles(0.78, 0.48, "#38bdf8", 8);
         } else if (orb === "ice") {
-          battle.arpeggioIceGuard = Math.min(30, (battle.arpeggioIceGuard || 0) + 5);
+          const guardAdd = Math.max(5, Math.round(5 * (battle.arpeggioSeedMeasures > 0 ? 1.50 : 1.0)));
+          battle.arpeggioIceGuard = Math.min(40, (battle.arpeggioIceGuard || 0) + guardAdd);
           const aMods = battle && battle.ascMods;
           if (!(aMods && aMods.noSpellHeal) && run.hp > 0 && run.hp < run.maxHp) {
             run.hp = Math.min(run.maxHp, run.hp + 2);
             if (run.isOnlinePvp) syncOnlineMyHp();
           }
-          addPopup(0.24, 0.42, `${labelPrefix}❄️氷障壁+5`, "#7dd3fc", "status");
+          addPopup(0.24, 0.42, `${labelPrefix}❄️氷障壁+${guardAdd}`, "#7dd3fc", "status");
           spawnParticles(0.24, 0.52, "#7dd3fc", 8);
+        }
+        if (hasRelic("seasonal_crown") && battle.arpeggioOrbs && !battle.finished && !battle.victoryPending) {
+          const hasAll3 = battle.arpeggioOrbs.includes("fire") && battle.arpeggioOrbs.includes("ice") && battle.arpeggioOrbs.includes("thunder");
+          if (hasAll3) {
+            const crownDmg = Math.max(2, Math.round(8 * arenaMult));
+            applyDamageToEnemy(crownDmg, "👑三季共鳴");
+            battle.arpeggioIceGuard = Math.min(40, (battle.arpeggioIceGuard || 0) + 2);
+          }
         }
       }
 
@@ -10477,7 +10877,14 @@
           const arenaMult = (run && run.isArena) ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
           const pDmg = Math.max(1, Math.round(battle.enemyPoison * arenaMult));
           applyDamageToEnemy(pDmg, `☠️毒(${battle.enemyPoison})`);
-          battle.enemyPoison = Math.max(0, battle.enemyPoison - 1);
+          if (hasRelic("venom_flask")) {
+            battle.trillPoisonTickParity = (battle.trillPoisonTickParity || 0) + 1;
+            if (battle.trillPoisonTickParity % 2 === 0) {
+              battle.enemyPoison = Math.max(0, battle.enemyPoison - 1);
+            }
+          } else {
+            battle.enemyPoison = Math.max(0, battle.enemyPoison - 1);
+          }
           spawnParticles(0.79, 0.52, "#4ade80", 7);
           changed = true;
         }
@@ -10523,6 +10930,8 @@
         if (battle.enemyStunMeasures > 0) battle.enemyStunMeasures--;
         if (battle.enemyAtkUpMeasures > 0) battle.enemyAtkUpMeasures--;
         if (battle.enemyShieldMeasures > 0) battle.enemyShieldMeasures--;
+        if (battle.arpeggioSeedMeasures > 0) battle.arpeggioSeedMeasures--;
+        if (battle.acceleCounterDoubleMeasures > 0) battle.acceleCounterDoubleMeasures--;
 
         const isStunned = battle.enemyStunMeasures > 0 || battle.measureIndex < battle.stunUntilMeasure;
         battle.currentAction = isStunned
@@ -10624,7 +11033,9 @@
           battle.playerGuardAnim = 1;
           const winMult = (battle && battle.diff) ? battle.diff.winMult : 1.0;
           const isArenaMode = Boolean(run && run.isArena);
-          const calmGuardMult = (battle.characterId === "accele" && battle.acceleStance === "calm") ? 1.25 : 1.0;
+          const calmGuardMult = (battle.characterId === "accele" && battle.acceleStance === "calm")
+            ? 1.25
+            : ((battle.characterId === "accele" && hasRelic("unbroken_will") && run && run.maxHp > 0 && run.hp <= run.maxHp * 0.5) ? 1.125 : 1.0);
           const justGuardWin = (isArenaMode
             ? getArenaJgWindowSec()
             : (hasRelic("wind_feather") ? 0.085 : 0.068) * winMult) * calmGuardMult;
@@ -10678,8 +11089,9 @@
               addPopup(0.32, 0.34, `🩸 完全ガード! 永続ATK+${totalPct}%`, "#fb7185");
               spawnParticles(0.24, 0.50, "#f43f5e", 18);
             } else if (cid === "trill") {
-              battle.enemyPoison = (battle.enemyPoison || 0) + 6;
-              addPopup(0.32, 0.34, `☠️ 完全ガード! 毒+6 (計${battle.enemyPoison})`, "#4ade80");
+              const jgPoisonAdd = hasRelic("fang_dagger") ? 9 : 6;
+              battle.enemyPoison = (battle.enemyPoison || 0) + jgPoisonAdd;
+              addPopup(0.32, 0.34, `☠️ 完全ガード! 毒+${jgPoisonAdd} (計${battle.enemyPoison})`, "#4ade80");
               spawnParticles(0.78, 0.50, "#4ade80", 18);
             } else if (cid === "arpeggio") {
               const loaded = (battle.arpeggioOrbs || []).filter(Boolean).length;
@@ -10692,7 +11104,8 @@
             } else if (cid === "accele") {
               const missingRatio = run.maxHp > 0 ? Math.max(0, Math.min(1, 1 - (run.hp / run.maxHp))) : 1;
               const stanceBoost = battle.acceleStance === "wrath" ? 1.5 : 1.0;
-              const counterDmg = Math.max(8, Math.round((20 + 75 * missingRatio) * stanceBoost * arenaCounterMult));
+              const dcMult = (battle.acceleCounterDoubleMeasures > 0) ? 2.0 : 1.0;
+              const counterDmg = Math.max(8, Math.round((20 + 75 * missingRatio) * stanceBoost * dcMult * arenaCounterMult));
               extraOnlineCounterDmg += counterDmg;
               applyDamageToEnemy(counterDmg, `☯️背水反撃(${Math.round(missingRatio * 100)}%)`);
               addPopup(0.32, 0.34, `☯️ 完全ガード! 背水反撃 ${counterDmg}!`, "#f472b6");
@@ -10919,11 +11332,26 @@
         battle.playerCastColor = elemColors[def.element] || "#38bdf8";
         spawnSpellVfx(def.id);
 
-        if (battle.characterId === "arpeggio") {
+        if (hasRelic("blue_score") && battle) {
+          const hist = battle.legatoDistinctHistory || [];
+          if (hist.length === 0 || hist[hist.length - 1] !== def.id) {
+            hist.push(def.id);
+          } else {
+            hist.length = 0;
+            hist.push(def.id);
+          }
+          if (hist.length >= 3 && new Set(hist.slice(-3)).size === 3) {
+            battle.arpeggioIceGuard = Math.min(40, (battle.arpeggioIceGuard || 0) + 10);
+            hist.length = 0;
+            addPopup(0.22, 0.30, "📖青色の楽譜 障壁+10!", "#38bdf8", "status");
+          }
+          battle.legatoDistinctHistory = hist;
+        }
+        if (battle.characterId === "arpeggio" && def.id !== "triple_arp") {
           chargeArpeggioOrb(getArpeggioOrbElemForSpell(def));
         }
-        if (battle.characterId === "accele" && def.type !== "attack" && def.type !== "drain") {
-          battle.acceleStance = "calm";
+        if (battle.characterId === "accele" && def.type !== "attack" && def.type !== "drain" && def.id !== "accelerando" && def.id !== "death_counter") {
+          setAcceleStance("calm");
           battle.acceleCalmBoost = true;
           addPopup(0.24, 0.28, "💧 静スタンス（守備UP＆次撃+30%）", "#7dd3fc", "status");
         }
@@ -11002,6 +11430,74 @@
           return;
         }
 
+        if (def.id === "war_crescendo") {
+          applyForteSelfDamage(4, opts.isDemo);
+          const atkAdd = baseVal;
+          battle.forteJgAtkStacks = Math.min(18, (battle.forteJgAtkStacks || 0) + (atkAdd / 8));
+          battle.forteNextBoostReady = true;
+          addPopup(0.20, 0.34, `🥁 クレッシェンド! 永続ATK+${atkAdd}%＆次撃+25%`, "#fb7185", "status");
+          spawnParticles(0.22, 0.50, "#f43f5e", 24);
+          battle.legatoLastSpellElem = def.element;
+          return;
+        }
+
+        if (def.id === "pest_catalyst") {
+          const curP = battle.enemyPoison || 0;
+          if (curP <= 0) {
+            battle.enemyPoison = 6;
+            addPopup(0.76, 0.34, "🧪 毒付与 +6!", "#4ade80", "status");
+          } else {
+            const multP = baseVal / 100;
+            const nextP = Math.max(curP + 3, Math.round(curP * multP));
+            battle.enemyPoison = Math.min(999, nextP);
+            addPopup(0.76, 0.34, `🧪 毒増幅 ${curP}→${battle.enemyPoison}!`, "#4ade80", "status");
+          }
+          spawnParticles(0.78, 0.50, "#4ade80", 26);
+          battle.legatoLastSpellElem = def.element;
+          return;
+        }
+
+        if (def.id === "triple_arp") {
+          chargeArpeggioOrb("fire");
+          chargeArpeggioOrb("ice");
+          chargeArpeggioOrb("thunder");
+          const arenaMult = (run && run.isArena) ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
+          const resDmg = Math.max(5, Math.round(baseVal * accMult * arenaMult));
+          applyDamageToEnemy(resDmg, "🌺三属性共鳴");
+          addPopup(0.22, 0.34, "🌺 炎・氷・雷オーブ装填！", "#c4b5fd", "status");
+          spawnParticles(0.24, 0.50, "#c4b5fd", 26);
+          battle.legatoLastSpellElem = def.element;
+          return;
+        }
+
+        if (def.id === "complex_seed") {
+          battle.arpeggioSeedMeasures = Math.max(battle.arpeggioSeedMeasures || 0, baseVal);
+          addPopup(0.22, 0.34, `🌱 オーブ強化+50% (${battle.arpeggioSeedMeasures}小節)`, "#34d399", "status");
+          spawnParticles(0.24, 0.50, "#34d399", 24);
+          battle.legatoLastSpellElem = def.element;
+          return;
+        }
+
+        if (def.id === "accelerando") {
+          const nextS = battle.acceleStance === "wrath" ? "calm" : "wrath";
+          setAcceleStance(nextS);
+          battle.acceleNextBoostPct = Math.max(battle.acceleNextBoostPct || 0, baseVal);
+          const sTxt = nextS === "wrath" ? "🔥烈へ反転" : "💧静へ反転";
+          addPopup(0.22, 0.34, `🌀 ${sTxt}＆次撃+${baseVal}%!`, "#f472b6", "status");
+          spawnParticles(0.22, 0.50, "#f472b6", 24);
+          battle.legatoLastSpellElem = def.element;
+          return;
+        }
+
+        if (def.id === "death_counter") {
+          setAcceleStance("wrath");
+          battle.acceleCounterDoubleMeasures = Math.max(battle.acceleCounterDoubleMeasures || 0, baseVal);
+          addPopup(0.22, 0.34, `⚔️ 🔥烈移行＆JG背水2倍 (${battle.acceleCounterDoubleMeasures}小節)`, "#f43f5e", "status");
+          spawnParticles(0.22, 0.50, "#f43f5e", 26);
+          battle.legatoLastSpellElem = def.element;
+          return;
+        }
+
         if (def.type === "buff") {
           const addM = baseVal + (hasRelic("mana_amp") ? 2 : 0);
           const baseBonus = (hasRelic("mana_amp") ? 0.65 : 0.45) + lvBonusPct / 100;
@@ -11059,7 +11555,13 @@
         let mult = isFocused ? 1.0 : accMult;
         if (battle.buffMeasures > 0) mult *= (battle.buffMult || (hasRelic("mana_amp") ? 1.65 : 1.45));
         if (isFocused) mult *= (battle.focusMult || 1.45);
-        if (battle.enemyStunMeasures > 0 && !battle.enemyStunNoDmgBoost) mult *= (def.id === "exos" ? 2.20 : 1.50);
+        if (battle.enemyStunMeasures > 0) {
+          if (!battle.enemyStunNoDmgBoost) {
+            mult *= (def.id === "exos" ? 2.20 : 1.50);
+          } else if (hasRelic("conductor_baton")) {
+            mult *= 1.25;
+          }
+        }
         if (hasRelic("crisis_ring") && run.hp === 0) mult *= 1.6;
         if (hasRelic("flame_pendant") && def.element === "fire") mult *= 1.35;
         if (hasRelic("thunder_brooch") && def.isTechnical) mult *= (def.id === "meteor" ? 1.20 : 1.35);
@@ -11070,21 +11572,31 @@
           if ((battle.forteJgAtkStacks || 0) > 0) {
             mult *= (1 + battle.forteJgAtkStacks * 0.08);
           }
-          if (!opts.isDemo && !run.isPractice && run.hp > 1) {
-            run.hp = Math.max(1, run.hp - 2);
-            if (run.isOnlinePvp) syncOnlineMyHp();
-            addPopup(0.18, 0.48, "🩸 -2", "#fb7185", "status");
+          if ((battle.forteBloodSpurStacks || 0) > 0) {
+            mult *= (1 + battle.forteBloodSpurStacks * 0.04);
           }
+          if (battle.forteNextBoostReady) {
+            mult *= 1.25;
+            battle.forteNextBoostReady = false;
+          }
+          applyForteSelfDamage(2, opts.isDemo);
         } else if (battle.characterId === "trill") {
           const trillComboBonus = Math.min(0.30, battle.combo * 0.015);
           mult *= (1 + trillComboBonus);
+          if (hasRelic("fang_dagger") && (battle.enemyPoison || 0) > 0) {
+            mult *= 1.20;
+          }
           battle.enemyPoison = (battle.enemyPoison || 0) + 2;
         } else if (battle.characterId === "accele") {
           if (battle.acceleCalmBoost) {
             mult *= 1.30;
             battle.acceleCalmBoost = false;
           }
-          battle.acceleStance = "wrath";
+          if ((battle.acceleNextBoostPct || 0) > 0) {
+            mult *= (1 + battle.acceleNextBoostPct / 100);
+            battle.acceleNextBoostPct = 0;
+          }
+          setAcceleStance("wrath");
           mult *= 1.50;
         }
         if (run && run.isArena) mult *= getArenaDmgScale() * getArenaSuddenDeathMult();
@@ -11114,6 +11626,57 @@
           battle.enemyChilled = false;
           tag += " ❄️砕氷!";
         }
+        if (def.id === "fermata") {
+          const nextAtk = (battle.attackStates || []).find(a => !a.resolved && a.time > audio.now());
+          if (nextAtk) {
+            const beatSec = 60 / (battle.bpm || 120);
+            nextAtk.time += beatSec;
+            tag += " 🎼1拍遅延!";
+          }
+          if (battle.enemyStunMeasures > 0) {
+            mult *= 1.50;
+            tag += " スタン特効!";
+          }
+        }
+        if (def.id === "resonance") {
+          if (battle.legatoLastSpellElem === def.element || battle.combo >= 6) {
+            mult *= 1.40;
+            tag += " 🎵共鳴1.4x!";
+          }
+        }
+        if (def.id === "blood_slash") {
+          applyForteSelfDamage(6, opts.isDemo);
+          if (run && run.maxHp > 0 && run.hp <= run.maxHp * 0.5) {
+            mult *= 1.35;
+            tag += " 🩸背水斬!";
+          }
+        }
+        if (def.id === "venom_trill") {
+          const addP = 5 + Math.max(0, (spellState.level || 1) - 1);
+          battle.enemyPoison = (battle.enemyPoison || 0) + addP;
+          battle.combo += 1;
+          battle.maxCombo = Math.max(battle.maxCombo, battle.combo);
+          tag += ` 🐍毒+${addP}`;
+        }
+        if (def.id === "fatal_burst") {
+          const curP = battle.enemyPoison || 0;
+          const burstDmg = Math.max(12, Math.round(curP * baseVal * ((run && run.isArena) ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0)));
+          const consumed = Math.floor(curP / 2);
+          battle.enemyPoison = Math.max(0, curP - consumed);
+          applyDamageToEnemy(burstDmg, `💥毒起爆(${curP}層)`);
+          spawnParticles(0.78, 0.48, "#4ade80", 30);
+          battle.legatoLastSpellElem = def.element;
+          return;
+        }
+        if (def.id === "coda_burst") {
+          for (let si = 0; si < 4; si++) {
+            if (battle.arpeggioOrbs && battle.arpeggioOrbs[si]) {
+              triggerArpeggioOrbSlot(si, "🌌");
+            }
+          }
+          tag += " 🌌全オーブ発動!";
+        }
+        battle.legatoLastSpellElem = def.element;
         if (def.id === "meteor") {
           if (battle.meteorOverheatMeasures > 0) {
             mult *= 0.70;
@@ -11239,7 +11802,8 @@
           bRef.victoryAnim = 0;
           bRef.diamondFade = 1.0;
           if (bRef.characterId === "forte" && !run.isPractice && !run.isArena && run.hp > 0) {
-            const healed = Math.min(6, run.maxHp - run.hp);
+            const forteHealBase = hasRelic("crimson_chalice") ? 12 : 6;
+            const healed = Math.min(forteHealBase, run.maxHp - run.hp);
             if (healed > 0) {
               run.hp += healed;
               addPopup(0.22, 0.38, `🩸 勝利吸収 +${healed}`, "#fb7185", "status");
@@ -11307,6 +11871,7 @@
             let dmg = typeof atk.dmg === "number" ? atk.dmg : battle.currentAction.dmg;
             if (battle.enemyAtkUpMeasures > 0) dmg = Math.round(dmg * 1.35);
             if (hasRelic("guard_charm")) dmg = Math.round(dmg * 0.75);
+            if (hasRelic("crimson_chalice") && run && run.maxHp > 0 && run.hp <= run.maxHp * 0.5) dmg = Math.round(dmg * 0.80);
             if (battle.enemyFrostDebuff) {
               dmg = Math.round(dmg * (1 - (battle.enemyFrostReduce || 0.35)));
               battle.enemyFrostDebuff = false;
@@ -11660,6 +12225,10 @@
           });
         }
 
+        ["resultBonusDrawer", "resultRankDrawer", "resultBuildDrawer"].forEach(id => {
+          const d = document.getElementById(id);
+          if (d) d.open = false;
+        });
         el.resultStars.textContent = victory ? "★".repeat(stars) + "☆".repeat(5 - stars) : "💔 GAME OVER";
         const unlockTags = [];
         if (newlyUnlockedDiff) unlockTags.push(`Lv.${newlyUnlockedDiff}`);
@@ -15197,7 +15766,7 @@
         grid.className = "arena-shop-grid";
 
         if (arenaState.activeTab === "spells") {
-          Object.values(SPELL_DB).forEach(def => {
+          Object.values(SPELL_DB).filter(def => isItemAllowedForChar(def, settings.characterId)).forEach(def => {
             const isBanned = Boolean(getArenaRules().banHeal && def.id === "heal");
             const owned = arenaState.spells.some(s => s.id === def.id);
             const full = arenaState.spells.length >= ARENA_MAX_SPELLS;
@@ -15245,7 +15814,7 @@
           }
           grid.appendChild(cCard);
 
-          RELIC_DB.forEach(r => {
+          RELIC_DB.filter(r => isItemAllowedForChar(r, settings.characterId)).forEach(r => {
             const owned = arenaState.relics.includes(r.id);
             const full = arenaState.relics.length >= ARENA_MAX_RELICS;
             const cantAfford = arenaState.goldLeft < ARENA_PRICES.relic;
