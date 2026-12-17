@@ -4,7 +4,7 @@
       "file": "chasing_the_golden_horizon.mp3",
       "title": "chasing_the_golden_horizon",
       "bpm": 123,
-      "offsetMs": 10810,
+      "offsetMs": 41,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -12,7 +12,7 @@
       "file": "unbroken_pace.mp3",
       "title": "unbroken_pace",
       "bpm": 119.9,
-      "offsetMs": 1989,
+      "offsetMs": 10465,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -20,7 +20,7 @@
       "file": "apex_performance.mp3",
       "title": "apex_performance",
       "bpm": 156,
-      "offsetMs": 80,
+      "offsetMs": 70,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -28,7 +28,7 @@
       "file": "boss_fight_momentum.mp3",
       "title": "boss_fight_momentum",
       "bpm": 120,
-      "offsetMs": 122,
+      "offsetMs": 112,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -36,7 +36,7 @@
       "file": "seven_steel_petals.mp3",
       "title": "seven_steel_petals",
       "bpm": 82,
-      "offsetMs": 89,
+      "offsetMs": 39,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -49,18 +49,10 @@
       "loopStartBar": 0
     },
     {
-      "file": "gold_clave_sunset.mp3",
-      "title": "gold_clave_sunset",
-      "bpm": 134.7,
-      "offsetMs": 1132,
-      "loopBars": 0,
-      "loopStartBar": 0
-    },
-    {
       "file": "a_map_of_morning.mp3",
       "title": "a_map_of_morning",
       "bpm": 120,
-      "offsetMs": 65,
+      "offsetMs": 55,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -68,7 +60,7 @@
       "file": "crown_of_the_arcade.mp3",
       "title": "crown_of_the_arcade",
       "bpm": 150,
-      "offsetMs": 102,
+      "offsetMs": 52,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -76,7 +68,7 @@
       "file": "quickstep_for_the_gatekeeper.mp3",
       "title": "quickstep_for_the_gatekeeper",
       "bpm": 140,
-      "offsetMs": 112,
+      "offsetMs": 92,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -84,7 +76,7 @@
       "file": "the_clockwork_chase.mp3",
       "title": "the_clockwork_chase",
       "bpm": 156,
-      "offsetMs": 74,
+      "offsetMs": 54,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -92,7 +84,7 @@
       "file": "the_great_ivory_chase.mp3",
       "title": "the_great_ivory_chase",
       "bpm": 150,
-      "offsetMs": 75,
+      "offsetMs": 55,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -146,25 +138,19 @@
     }
   ],
   "enemySongs": {
-    "slime": "url_chasing_the_golden_horizon.mp3",
-    "wisp": "url_apex_performance.mp3",
-    "sphinx": "url_seven_steel_petals.mp3",
-    "knight": "url_gold_clave_sunset.mp3",
-    "wyvern": "url_crown_of_the_arcade.mp3",
-    "dummy": "meadow",
-    "sprite": "url_unbroken_pace.mp3",
-    "golem": "url_boss_fight_momentum.mp3",
-    "automaton": "url_titan_s_pace.mp3",
-    "phantom": "url_a_map_of_morning.mp3",
-    "boss": "url_the_clockwork_chase.mp3",
+    "slime": "url_a_map_of_morning.mp3",
     "sprout": "url_unbroken_pace.mp3",
-    "griffin": "url_apex_performance.mp3",
-    "nanaha": "url_boss_fight_momentum.mp3",
-    "ogre": "url_seven_steel_petals.mp3",
+    "griffin": "url_chasing_the_golden_horizon.mp3",
+    "nanaha": "url_seven_steel_petals.mp3",
+    "ogre": "url_boss_fight_momentum.mp3",
+    "golem": "url_titan_s_pace.mp3",
     "matador": "url_rooftop_gambit.mp3",
-    "gatekeeper": "url_a_map_of_morning.mp3",
+    "gatekeeper": "url_quickstep_for_the_gatekeeper.mp3",
     "arcade": "url_crown_of_the_arcade.mp3",
-    "mammoth": "url_quickstep_for_the_gatekeeper.mp3"
+    "mammoth": "url_the_great_ivory_chase.mp3",
+    "phantom": "url_apex_performance.mp3",
+    "boss": "url_the_clockwork_chase.mp3",
+    "dummy": "meadow"
   },
   "sceneSongs": {
     "title": "url_beyond_the_iron_gates.mp3",
