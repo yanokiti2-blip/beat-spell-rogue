@@ -654,12 +654,12 @@
     }
     .side-pad-col::before {
       content: "";
-      flex: var(--pad-top-flex, 0.15) 1 0px;
+      flex: var(--pad-top-flex, 0.5) 1 0px;
       pointer-events: none;
     }
     .side-pad-col::after {
       content: "";
-      flex: var(--pad-bot-flex, 0.85) 1 0px;
+      flex: var(--pad-bot-flex, 0.5) 1 0px;
       pointer-events: none;
     }
 
@@ -1168,6 +1168,71 @@
     .setting-row:last-of-type {
       border-bottom: none;
       padding-bottom: 0;
+    }
+
+    .settings-card {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(51, 65, 85, 0.78);
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.81rem;
+    }
+
+    .settings-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+    }
+
+    .settings-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(51, 65, 85, 0.5);
+    }
+
+    .settings-item:first-of-type {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .settings-details {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+
+    .settings-details summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--text-sub);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .settings-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .settings-details[open] summary {
+      color: #e0f2fe;
+      margin-bottom: 7px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
     }
 
     .setting-row-inline {
@@ -4101,6 +4166,234 @@
       border: 1px solid rgba(52, 211, 153, 0.5);
       color: #a7f3d0;
     }
+
+    /* ============================================================
+     * CLEAN 2-COLUMN TITLE SCREEN & 5-CHARACTER SELECTOR (v45)
+     * ============================================================ */
+    #screenTitle {
+      padding: 8px 14px !important;
+      overflow-y: auto !important;
+    }
+    .title-v45-wrap {
+      width: 100%;
+      max-width: 820px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .title-v45-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 2px 2px 6px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    }
+    .title-v45-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .title-v45-brand .title-h1 {
+      font-size: clamp(1.32rem, 2.8vw, 1.85rem) !important;
+      margin: 0 !important;
+      line-height: 1.08 !important;
+    }
+    .title-v45-brand .title-sub {
+      font-size: 0.76rem !important;
+      margin: 0 !important;
+      color: var(--text-sub);
+    }
+    .title-v45-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .title-panel-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      border-radius: 13px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .title-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #e0f2fe;
+    }
+    .char-pills-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .char-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 3px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(71, 85, 105, 0.7);
+      background: rgba(15, 23, 42, 0.82);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .char-pill:active { transform: scale(0.95); }
+    .char-pill.active {
+      border-color: var(--char-col, #38bdf8);
+      background: rgba(30, 41, 59, 0.96);
+      box-shadow: 0 0 0 1px var(--char-col, #38bdf8), 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .char-pill.locked {
+      opacity: 0.52;
+      filter: grayscale(0.75);
+      border-style: dashed;
+      border-color: rgba(100, 116, 139, 0.55);
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .char-pill.locked:hover {
+      opacity: 0.72;
+    }
+    .char-pill-ico { font-size: 1.08rem; line-height: 1; }
+    .char-pill-name { font-size: 0.68rem; font-weight: 900; white-space: nowrap; }
+    .char-detail-card {
+      background: rgba(9, 13, 24, 0.68);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-left: 3px solid var(--char-col, #38bdf8);
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+    }
+    .char-detail-thumb {
+      width: 66px;
+      height: 66px;
+      flex: 0 0 66px;
+      border-radius: 9px;
+      border: 1.5px solid var(--char-col, #38bdf8);
+      background-color: rgba(15, 23, 42, 0.85);
+      background-repeat: no-repeat;
+      background-size: 200% 200%;
+      background-position: 0% 0%;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      overflow: hidden;
+    }
+    .char-detail-thumb.has-sprite span { opacity: 0; }
+    .char-detail-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .char-detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+    .char-detail-meta {
+      font-size: 0.71rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+    .char-detail-line {
+      font-size: 0.72rem;
+      line-height: 1.35;
+      color: #e2e8f0;
+    }
+    .diff-select-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .diff-step-btn {
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.88);
+      color: var(--text-main);
+      font-weight: 900;
+      font-size: 0.78rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .diff-step-btn:active { transform: scale(0.94); }
+    .diff-select-el {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(9, 13, 24, 0.88);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .title-start-big {
+      width: 100%;
+      padding: 11px 14px !important;
+      font-size: 0.98rem !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.04em;
+    }
+    .title-sub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .title-sub-grid .secondary-btn {
+      padding: 7px 6px !important;
+      font-size: 0.76rem !important;
+      font-weight: 800 !important;
+      border-radius: 9px !important;
+      white-space: nowrap;
+    }
+    .buff-pill.poison {
+      background: rgba(74, 222, 128, 0.2);
+      border: 1px solid rgba(74, 222, 128, 0.65);
+      color: #bbf7d0;
+    }
+    .buff-pill.wrath {
+      background: rgba(236, 72, 153, 0.24);
+      border: 1px solid rgba(236, 72, 153, 0.75);
+      color: #fbcfe8;
+    }
+    .buff-pill.calm {
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.72);
+      color: #e0f2fe;
+    }
+    .buff-pill.orbs {
+      background: rgba(167, 139, 250, 0.22);
+      border: 1px solid rgba(167, 139, 250, 0.72);
+      color: #ede9fe;
+    }
+    @media (max-width: 640px) {
+      .title-v45-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -4130,28 +4423,46 @@
 
     <!-- TITLE SCREEN -->
     <section class="screen title-screen active" id="screenTitle">
-      <div class="title-clean-wrap">
-        <div class="title-clean-head">
-          <h1 class="title-h1">BEAT SPELL ROGUE</h1>
-          <p class="title-sub">4拍のリズムで魔法を刻むローグライク（横画面専用）</p>
+      <div class="title-v45-wrap">
+        <div class="title-v45-top">
+          <div class="title-v45-brand">
+            <h1 class="title-h1">BEAT SPELL ROGUE</h1>
+            <p class="title-sub">4拍リズム魔法ローグライク</p>
+          </div>
           <button type="button" class="title-best-banner" id="titleBestBanner">🏆 BEST SCORE: ---</button>
         </div>
 
-        <div class="diff-picker" id="diffPicker">
-          <div class="diff-picker-head">
-            <span>🎼 難易度</span>
-            <span id="diffCurrentBadge" style="color:var(--accent-step);">Lv.2 モデラート（標準）</span>
+        <div class="title-v45-grid">
+          <div class="title-panel-card" id="titleCharPanel">
+            <div class="title-panel-head">
+              <span>🎭 キャラクター選択</span>
+              <span id="charRoleBadge" style="color:#38bdf8; font-size:0.72rem;">バランス型</span>
+            </div>
+            <div class="char-pills-row" id="charPillsRow"></div>
+            <div class="char-detail-card" id="charDetailCard"></div>
           </div>
-          <div class="diff-pills" id="diffPills"></div>
-          <div class="diff-summary" id="diffSummary"></div>
-        </div>
 
-        <div class="title-buttons">
-          <button class="primary-btn" id="btnStartRun" type="button">⚔️ 冒険を始める</button>
-          <button class="secondary-btn" id="btnTutorial" type="button">🎓 チュートリアル</button>
-          <button class="secondary-btn arena-entry-btn" id="btnOpenArena" type="button">⚔️ ビルド対戦</button>
-          <button class="secondary-btn" id="btnPractice" type="button">🎵 道場練習</button>
-          <button class="secondary-btn" id="btnOpenHowTo" type="button">📖 操作説明</button>
+          <div class="title-panel-card" id="diffPicker">
+            <div class="title-panel-head diff-picker-head">
+              <span>🎼 難易度</span>
+              <span id="diffCurrentBadge" style="color:var(--accent-step); font-size:0.74rem;">Lv.2 モデラート</span>
+            </div>
+            <div class="diff-select-row">
+              <button class="diff-step-btn" id="btnDiffPrev" type="button" aria-label="前の難易度">◀</button>
+              <select class="diff-select-el" id="diffSelect" aria-label="難易度選択"></select>
+              <button class="diff-step-btn" id="btnDiffNext" type="button" aria-label="次の難易度">▶</button>
+            </div>
+            <div class="diff-pills" id="diffPills" style="display:none;"></div>
+            <div class="diff-summary" id="diffSummary" style="font-size:0.71rem !important; min-height:2.4em;"></div>
+
+            <button class="primary-btn title-start-big" id="btnStartRun" type="button">⚔️ 冒険を始める</button>
+            <div class="title-sub-grid">
+              <button class="secondary-btn arena-entry-btn" id="btnOpenArena" type="button">⚔️ ビルド対戦</button>
+              <button class="secondary-btn" id="btnPractice" type="button">🎵 道場練習</button>
+              <button class="secondary-btn" id="btnTutorial" type="button">🎓 チュートリアル</button>
+              <button class="secondary-btn" id="btnOpenHowTo" type="button">📖 操作説明</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -4244,7 +4555,7 @@
       <div class="battle-hud">
         <div class="unit-box player">
           <div class="unit-name">
-            <span>🧙 魔法使い</span>
+            <span id="battlePlayerName">🧙 レガート</span>
             <span id="battleHearts" style="font-size:0.76rem;">❤️❤️❤️</span>
           </div>
           <div class="hp-bar-wrap">
@@ -4548,22 +4859,192 @@
     <div class="modal-backdrop" id="settingsModal">
       <div class="modal-box">
         <h3 class="modal-title">
-          <span>🎛️ 楽曲・敵カスタマイザー</span>
+          <span id="settingsModalTitle">⚙️ ゲーム設定・曲カスタマイズ</span>
           <button class="icon-btn" id="btnCloseSettings" type="button">✕</button>
         </h3>
 
         <div class="modal-tabs" role="tablist">
-          <button class="modal-tab-btn active" type="button" data-tab="tracks">🎵 曲ライブラリ</button>
-          <button class="modal-tab-btn" type="button" data-tab="enemies">👾 敵×曲 紐付け</button>
-          <button class="modal-tab-btn" type="button" data-tab="general">⚙️ 判定・書出</button>
+          <button class="modal-tab-btn active" type="button" data-tab="general">⚙️ 基本・操作</button>
+          <button class="modal-tab-btn" type="button" data-tab="timing">🎧 ズレ補正</button>
+          <button class="modal-tab-btn" type="button" data-tab="tracks">🎵 曲管理</button>
+          <button class="modal-tab-btn" type="button" data-tab="enemies">👾 曲割当</button>
         </div>
 
-        <!-- TAB 1: TRACK LIBRARY & SYNC -->
-        <div class="modal-tab-pane active" id="tabPaneTracks">
-          <div class="setting-row">
+        <!-- TAB 1: GENERAL & CONTROLS -->
+        <div class="modal-tab-pane active" id="tabPaneGeneral">
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span>🎮 画面・操作ガイド</span>
+            </div>
+
+            <div class="settings-item">
+              <div class="setting-row-inline">
+                <span>左右ボタン列の上下位置</span>
+                <b id="padPosValue">中央 (50%)</b>
+              </div>
+              <input type="range" id="padPosSlider" min="0" max="100" step="5" value="50">
+              <div class="sync-btn-group" style="margin-top:2px; justify-content:flex-start;">
+                <button class="sync-btn-sm" id="btnPadPosTop" type="button">⬆️ 上寄せ</button>
+                <button class="sync-btn-sm" id="btnPadPosMid" type="button">⏺️ 中央</button>
+                <button class="sync-btn-sm" id="btnPadPosBot" type="button">⬇️ 下寄せ</button>
+              </div>
+              <span class="sync-hint">親指が届きやすい高さへ調整できます（戦闘中でも変更可）</span>
+            </div>
+
+            <div class="settings-item">
+              <div class="setting-row-inline">
+                <span>ビートガイド（目印リング）</span>
+                <button class="icon-btn active" id="btnToggleGuide" type="button">表示 ON</button>
+              </div>
+              <span class="sync-hint">OFFにすると耳だけで戦う上級モードになります</span>
+            </div>
+
+            <div class="settings-item">
+              <div class="setting-row-inline">
+                <span id="lblCircleGuideTitle">魔法陣の次拍タイミングガイド</span>
+                <button class="icon-btn active" id="btnToggleCircleGuide" type="button">表示 ON</button>
+              </div>
+              <span class="sync-hint" id="lblCircleGuideHint">STEP後に発動可能な魔法の次拍位置を魔法陣へ表示します</span>
+            </div>
+          </div>
+
+          <div class="settings-card" id="tapSeSettingsRow">
+            <div class="settings-card-head">
+              <span id="lblTapSeTitle">🥁 戦闘タップSE設定</span>
+              <button class="sync-btn-sm accent" id="btnToggleTapSe" type="button">SE: ON</button>
+            </div>
+            <div class="sync-subrow" style="align-items:center;">
+              <select class="select-input" id="tapSeTypeSelect" style="flex:1;" aria-label="タップSE音色">
+                <option value="standard">🎹 標準（クリア電子音）</option>
+                <option value="wood">🪵 ウッドブロック（拍子木風）</option>
+                <option value="clap">👏 ハンドクラップ（パーカッション）</option>
+                <option value="bell">🔔 クリスタル（魔法チャイム）</option>
+              </select>
+              <button class="sync-btn-sm" id="btnTestTapStep" type="button">● STEP</button>
+              <button class="sync-btn-sm" id="btnTestTapCast" type="button">◆ CAST</button>
+              <button class="sync-btn-sm" id="btnTestTapGuard" type="button">🛡️ GUARD</button>
+            </div>
             <div class="setting-row-inline">
-              <span><b>再生モード</b></span>
-              <select id="bgmModeSelect" style="max-width:290px;">
+              <span id="lblTapSeVol" style="font-size:0.76rem; color:var(--text-sub);">タップSE音量</span>
+              <b id="tapSeVolValue">100%</b>
+            </div>
+            <input type="range" id="tapSeVolSlider" min="0" max="150" step="10" value="100">
+          </div>
+
+          <div class="settings-card" id="diffUnlockRow">
+            <div class="settings-card-head">
+              <span>🔓 全難易度＆全キャラ解禁</span>
+              <span id="diffUnlockStatus" style="font-size:0.73rem;font-weight:800;color:#fde047;">Lv.5まで / キャラ 1/5体</span>
+            </div>
+            <div class="sync-subrow" style="align-items:center; gap:6px;">
+              <input class="select-input" id="inpDiffPass" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" style="flex:0 1 110px;text-align:center;font-weight:900;letter-spacing:0.15em;" placeholder="4桁パス">
+              <button class="sync-btn-sm accent" id="btnUnlockDiffPass" type="button">🔓 パスワード解除</button>
+            </div>
+            <span class="sync-hint">通常はLv.5以降クリアで次難易度、Lv.3以上クリアで次キャラが順番に解禁。パスワード入力で全難易度＆全キャラを即時解禁できます。</span>
+          </div>
+        </div>
+
+        <!-- TAB 2: BLUETOOTH TIMING & CALIBRATION -->
+        <div class="modal-tab-pane" id="tabPaneTiming">
+          <div class="settings-card" id="btTimingRow">
+            <div class="settings-card-head">
+              <span>⚡ クイックプリセット</span>
+              <span id="btTotalOffsetBadge" style="font-size:0.72rem;font-weight:800;color:var(--accent-step);">合計判定補正: 0 ms</span>
+            </div>
+            <div class="sync-subrow" style="flex-wrap:wrap; gap:4px;">
+              <button class="sync-btn-sm" id="btnBtPresetWired" type="button">🔌 標準 (0ms)</button>
+              <button class="sync-btn-sm" id="btnBtPresetEar180" type="button">🎧 BTイヤホン (+180ms)</button>
+              <button class="sync-btn-sm" id="btnBtPresetEar280" type="button">🎧 BT大遅延 (+280ms)</button>
+              <button class="sync-btn-sm" id="btnBtPresetPad40" type="button">🎮 BTコントローラー (+40ms)</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span>🎧 音声・映像ズレ補正（イヤホン遅延）</span>
+              <b id="offsetValue" style="color:var(--gold);">0 ms</b>
+            </div>
+            <input type="range" id="offsetSlider" min="-200" max="500" step="5" value="0">
+            <div class="sync-subrow" style="gap:4px; flex-wrap:wrap;">
+              <button class="sync-btn-sm" id="btnAudioOffM50" type="button">-50</button>
+              <button class="sync-btn-sm" id="btnAudioOffM10" type="button">-10</button>
+              <button class="sync-btn-sm" id="btnAudioOffM5" type="button">-5</button>
+              <button class="sync-btn-sm" id="btnAudioOff0" type="button">0</button>
+              <button class="sync-btn-sm" id="btnAudioOffP5" type="button">+5</button>
+              <button class="sync-btn-sm" id="btnAudioOffP10" type="button">+10</button>
+              <button class="sync-btn-sm" id="btnAudioOffP50" type="button">+50</button>
+            </div>
+            <span class="sync-hint">Bluetoothイヤホンで音が遅れる場合はプラス側へ（映像と判定が音に追従します）</span>
+            <div id="btTapSeTip" style="display:none; padding:5px 8px; border-radius:7px; background:rgba(251,146,60,0.14); border:1px solid rgba(251,146,60,0.45); font-size:0.72rem; color:#ffedd5; align-items:center; justify-content:space-between; gap:6px;">
+              <span>💡 BTイヤホン時は「戦闘タップSE」をOFFにするとズレ感なく快適です</span>
+              <button class="sync-btn-sm warn" id="btnBtDisableTapSe" type="button" style="white-space:nowrap;">SEをOFF</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span>🎮 入力・判定ズレ補正（コントローラー遅延）</span>
+              <b id="inputOffsetValue" style="color:var(--accent-step);">0 ms</b>
+            </div>
+            <input type="range" id="inputOffsetSlider" min="-150" max="250" step="5" value="0">
+            <div class="sync-subrow" style="gap:4px; flex-wrap:wrap;">
+              <button class="sync-btn-sm" id="btnInputOffM20" type="button">-20</button>
+              <button class="sync-btn-sm" id="btnInputOffM5" type="button">-5</button>
+              <button class="sync-btn-sm" id="btnInputOff0" type="button">0</button>
+              <button class="sync-btn-sm" id="btnInputOffP5" type="button">+5</button>
+              <button class="sync-btn-sm" id="btnInputOffP20" type="button">+20</button>
+            </div>
+            <span class="sync-hint">音と映像は合っているのにボタン判定だけ遅れる（LATE）場合はプラス側へ</span>
+          </div>
+
+          <div class="settings-card" style="border-color:rgba(56,189,248,0.42);">
+            <div class="settings-card-head">
+              <span>🎯 自動タップ測定（8回タップで自動検出）</span>
+              <div class="sync-beat-dots" id="btCalibDots">
+                <span class="sync-dot beat1"></span>
+                <span class="sync-dot"></span>
+                <span class="sync-dot"></span>
+                <span class="sync-dot"></span>
+              </div>
+            </div>
+            <div class="sync-subrow" style="gap:4px; flex-wrap:wrap;">
+              <button class="sync-btn-sm accent" id="btnBtCalibModeAudio" type="button">🎧 イヤホン遅延を測定</button>
+              <button class="sync-btn-sm" id="btnBtCalibModeInput" type="button">🎮 コントローラー遅延を測定</button>
+              <button class="sync-btn-sm" id="btnBtCalibToggle" type="button" style="margin-left:auto;">▶ 測定スタート</button>
+            </div>
+            <button class="sync-btn-sm" id="btnBtCalibTap" type="button" disabled style="width:100%; padding:10px 8px; font-size:0.82rem; font-weight:900; border-color:rgba(56,189,248,0.45); background:rgba(30,41,59,0.85);">
+              👆 測定スタート後、クリック音に合わせて8回タップ（キー・コントローラー対応）
+            </button>
+            <div class="setting-row-inline">
+              <span id="btCalibStatus" class="sync-hint" style="color:#cbd5e1;">イヤホン遅延を先に測定→必要ならコントローラー遅延を測定してください</span>
+              <button class="sync-btn-sm playing" id="btnBtCalibApply" type="button" style="display:none; white-space:nowrap;">✅ 適用</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span>📊 補助表示 &amp; コントローラー状態</span>
+            </div>
+            <div class="setting-row-inline">
+              <span style="font-size:0.78rem;">戦闘中に FAST / LATE (ms) を表示</span>
+              <button class="icon-btn" id="btnToggleTimingDiff" type="button">OFF</button>
+            </div>
+            <div style="padding:5px 8px; border-radius:7px; background:rgba(9,13,24,0.65); border:1px solid rgba(71,85,105,0.45); font-size:0.72rem; color:var(--text-sub);">
+              <div id="gamepadStatusBadge" style="font-weight:700; color:#cbd5e1;">🎮 Bluetoothコントローラー: 未接続（ボタンを押すと自動認識）</div>
+              <div style="margin-top:2px; opacity:0.85;">対応ボタン: A/X/←→/L1 = STEP ・ B/Y/↑/R1 = CAST ・ L2/R2/↓ = GUARD</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: TRACK LIBRARY & SYNC -->
+        <div class="modal-tab-pane" id="tabPaneTracks">
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span>🎵 曲ライブラリ &amp; 再生モード</span>
+            </div>
+            <div class="setting-row-inline">
+              <span>再生モード</span>
+              <select id="bgmModeSelect" style="max-width:260px;">
                 <option value="auto">ステージ自動（敵ごとの割当曲）</option>
               </select>
             </div>
@@ -4653,198 +5134,43 @@
             </div>
             <span class="builtin-preview-info" id="builtinPreviewInfo">内蔵8曲を試聴できます</span>
           </div>
-        </div>
 
-        <!-- TAB 2: ENEMY x SONG MAPPING -->
-        <div class="modal-tab-pane" id="tabPaneEnemies">
-          <div class="setting-row" style="margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">
-            <div class="sync-subrow" style="justify-content:space-between; align-items:center;">
-              <b style="font-size:0.84rem; color:#7dd3fc;">🎬 シーン別BGM割当</b>
-              <button class="sync-btn-sm" id="btnResetSceneSongs" type="button">↺ シーン初期割当に戻す</button>
-            </div>
-            <div class="sync-hint">
-              タイトル・マップ・勝利・敗北・ゲームクリアの各画面で流れるBGMを自由に設定できます。
-            </div>
-            <div class="enemy-map-list" id="sceneSongList"></div>
-          </div>
-
-          <div class="sync-subrow">
-            <button class="sync-btn-sm accent" id="btnAutoAssignEnemies" type="button">🎲 取り込んだ曲を全敵へ自動割当</button>
-            <button class="sync-btn-sm" id="btnResetEnemySongs" type="button">↺ 敵の初期割当に戻す</button>
-          </div>
-          <div class="sync-hint">
-            各敵と戦うときに流れる曲を自由に紐付けできます（再生モードが「ステージ自動」のときに反映されます）。
-          </div>
-          <div class="enemy-map-list" id="enemySongList"></div>
-        </div>
-
-        <!-- TAB 3: TIMING, GUIDE & SERVER EXPORT -->
-        <div class="modal-tab-pane" id="tabPaneGeneral">
-          <div class="setting-row" id="tapSeSettingsRow">
-            <div class="setting-row-inline">
-              <span id="lblTapSeTitle"><b>🥁 戦闘タップSE設定</b></span>
-              <button class="sync-btn-sm accent" id="btnToggleTapSe" type="button">SE: ON</button>
-            </div>
-            <div class="sync-subrow" style="margin-top:4px; align-items:center;">
-              <select class="select-input" id="tapSeTypeSelect" style="flex:1;" aria-label="タップSE音色">
-                <option value="standard">🎹 標準（クリア電子音）</option>
-                <option value="wood">🪵 ウッドブロック（拍子木風）</option>
-                <option value="clap">👏 ハンドクラップ（パーカッション）</option>
-                <option value="bell">🔔 クリスタル（魔法チャイム）</option>
-              </select>
-              <button class="sync-btn-sm" id="btnTestTapStep" type="button">● STEP</button>
-              <button class="sync-btn-sm" id="btnTestTapCast" type="button">◆ CAST</button>
-              <button class="sync-btn-sm" id="btnTestTapGuard" type="button">🛡️ GUARD</button>
-            </div>
-            <div class="setting-row-inline" style="margin-top:4px;">
-              <span id="lblTapSeVol" style="font-size:0.76rem; color:var(--text-sub);">タップSE音量</span>
-              <b id="tapSeVolValue">100%</b>
-            </div>
-            <input type="range" id="tapSeVolSlider" min="0" max="150" step="10" value="100">
-          </div>
-
-          <div class="setting-row" id="btTimingRow">
-            <div class="setting-row-inline">
-              <span><b>🎧🎮 Bluetooth遅延・タイミング補正</b></span>
-              <span id="btTotalOffsetBadge" style="font-size:0.72rem;font-weight:800;color:var(--accent-step);">合計判定補正: 0 ms</span>
-            </div>
-            <div class="sync-subrow" style="margin-top:2px; flex-wrap:wrap; gap:4px;">
-              <button class="sync-btn-sm" id="btnBtPresetWired" type="button">🔌 標準 (0ms)</button>
-              <button class="sync-btn-sm" id="btnBtPresetEar180" type="button">🎧 BTイヤホン (+180ms)</button>
-              <button class="sync-btn-sm" id="btnBtPresetEar280" type="button">🎧 BT大遅延 (+280ms)</button>
-              <button class="sync-btn-sm" id="btnBtPresetPad40" type="button">🎮 BTコントローラー (+40ms)</button>
-            </div>
-
-            <div style="margin-top:6px;">
-              <div class="setting-row-inline">
-                <span>🎧 音声・映像ズレ補正（イヤホン遅延）</span>
-                <b id="offsetValue" style="color:var(--gold);">0 ms</b>
-              </div>
-              <input type="range" id="offsetSlider" min="-200" max="500" step="5" value="0">
-              <div class="sync-subrow" style="margin-top:2px; gap:4px; flex-wrap:wrap;">
-                <button class="sync-btn-sm" id="btnAudioOffM50" type="button">-50</button>
-                <button class="sync-btn-sm" id="btnAudioOffM10" type="button">-10</button>
-                <button class="sync-btn-sm" id="btnAudioOffM5" type="button">-5</button>
-                <button class="sync-btn-sm" id="btnAudioOff0" type="button">0</button>
-                <button class="sync-btn-sm" id="btnAudioOffP5" type="button">+5</button>
-                <button class="sync-btn-sm" id="btnAudioOffP10" type="button">+10</button>
-                <button class="sync-btn-sm" id="btnAudioOffP50" type="button">+50</button>
-              </div>
-              <span class="sync-hint">Bluetoothイヤホンで音が遅れる場合はプラス側へ（映像と判定が音に追従します）</span>
-              <div id="btTapSeTip" style="display:none; margin-top:4px; padding:5px 8px; border-radius:7px; background:rgba(251,146,60,0.14); border:1px solid rgba(251,146,60,0.45); font-size:0.72rem; color:#ffedd5; align-items:center; justify-content:space-between; gap:6px;">
-                <span>💡 BTイヤホン時は「戦闘タップSE」をOFFにするとズレ感なく快適です</span>
-                <button class="sync-btn-sm warn" id="btnBtDisableTapSe" type="button" style="white-space:nowrap;">SEをOFF</button>
-              </div>
-            </div>
-
-            <div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(71,85,105,0.45);">
-              <div class="setting-row-inline">
-                <span>🎮 入力・判定ズレ補正（コントローラー遅延）</span>
-                <b id="inputOffsetValue" style="color:var(--accent-step);">0 ms</b>
-              </div>
-              <input type="range" id="inputOffsetSlider" min="-150" max="250" step="5" value="0">
-              <div class="sync-subrow" style="margin-top:2px; gap:4px; flex-wrap:wrap;">
-                <button class="sync-btn-sm" id="btnInputOffM20" type="button">-20</button>
-                <button class="sync-btn-sm" id="btnInputOffM5" type="button">-5</button>
-                <button class="sync-btn-sm" id="btnInputOff0" type="button">0</button>
-                <button class="sync-btn-sm" id="btnInputOffP5" type="button">+5</button>
-                <button class="sync-btn-sm" id="btnInputOffP20" type="button">+20</button>
-              </div>
-              <span class="sync-hint">音と映像は合っているのにボタン判定だけ遅れる（LATEになる）場合はプラス側へ</span>
-            </div>
-
-            <div style="margin-top:8px; padding:8px; border-radius:9px; background:rgba(9,13,24,0.65); border:1px solid rgba(56,189,248,0.32);">
-              <div class="setting-row-inline" style="margin-bottom:5px;">
-                <span style="font-weight:800; color:#e0f2fe;">🎯 自動タップ測定（ズレ自動検出）</span>
-                <div class="sync-beat-dots" id="btCalibDots">
-                  <span class="sync-dot beat1"></span>
-                  <span class="sync-dot"></span>
-                  <span class="sync-dot"></span>
-                  <span class="sync-dot"></span>
-                </div>
-              </div>
-              <div class="sync-subrow" style="gap:4px; margin-bottom:5px; flex-wrap:wrap;">
-                <button class="sync-btn-sm accent" id="btnBtCalibModeAudio" type="button">🎧 イヤホン遅延を測定</button>
-                <button class="sync-btn-sm" id="btnBtCalibModeInput" type="button">🎮 コントローラー遅延を測定</button>
-                <button class="sync-btn-sm" id="btnBtCalibToggle" type="button" style="margin-left:auto;">▶ 測定スタート</button>
-              </div>
-              <button class="sync-btn-sm" id="btnBtCalibTap" type="button" disabled style="width:100%; padding:10px 8px; font-size:0.82rem; font-weight:900; border-color:rgba(56,189,248,0.45); background:rgba(30,41,59,0.85);">
-                👆 測定スタート後、クリック音に合わせて8回タップ（キー・コントローラー対応）
-              </button>
-              <div class="setting-row-inline" style="margin-top:5px;">
-                <span id="btCalibStatus" class="sync-hint" style="color:#cbd5e1;">イヤホン遅延を先に測定→必要ならコントローラー遅延を測定してください</span>
-                <button class="sync-btn-sm playing" id="btnBtCalibApply" type="button" style="display:none; white-space:nowrap;">✅ 適用</button>
-              </div>
-            </div>
-
-            <div class="setting-row-inline" style="margin-top:6px;">
-              <span style="font-size:0.76rem;">📊 戦闘中に FAST / LATE (ms) を表示</span>
-              <button class="icon-btn" id="btnToggleTimingDiff" type="button">OFF</button>
-            </div>
-            <div style="margin-top:3px; padding:5px 8px; border-radius:7px; background:rgba(15,23,42,0.7); border:1px solid rgba(71,85,105,0.45); font-size:0.72rem; color:var(--text-sub);">
-              <div id="gamepadStatusBadge" style="font-weight:700; color:#cbd5e1;">🎮 Bluetoothコントローラー: 未接続（ボタンを押すと自動認識）</div>
-              <div style="margin-top:2px; opacity:0.85;">対応ボタン: A/X/←→/L1 = STEP ・ B/Y/↑/R1 = CAST ・ L2/R2/↓ = GUARD</div>
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-row-inline">
-              <span>ビートガイド（目印リング）</span>
-              <button class="icon-btn active" id="btnToggleGuide" type="button">表示 ON</button>
-            </div>
-            <span class="sync-hint">
-              OFFにすると耳だけで戦う上級モードになります
-            </span>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-row-inline">
-              <span id="lblCircleGuideTitle">魔法陣の次拍タイミングガイド</span>
-              <button class="icon-btn active" id="btnToggleCircleGuide" type="button">表示 ON</button>
-            </div>
-            <span class="sync-hint" id="lblCircleGuideHint">
-              STEP後に発動可能な魔法の次拍位置を魔法陣へ表示します（OFFで自力入力）
-            </span>
-          </div>
-
-          <div class="setting-row" id="diffUnlockRow">
-            <div class="setting-row-inline">
-              <span><b>🔓 難易度全解禁（Lv.0〜Lv.20）</b></span>
-              <span id="diffUnlockStatus" style="font-size:0.74rem;font-weight:800;color:#fde047;">現在: Lv.5まで解禁</span>
-            </div>
-            <div class="sync-subrow" style="margin-top:4px; align-items:center; gap:6px;">
-              <input class="select-input" id="inpDiffPass" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" style="flex:0 1 110px;text-align:center;font-weight:900;letter-spacing:0.15em;" placeholder="4桁パス">
-              <button class="sync-btn-sm accent" id="btnUnlockDiffPass" type="button">🔓 パスワード解除</button>
-            </div>
-            <span class="sync-hint">
-              通常はLv.5以降をクリアするごとに1段階ずつLv.20まで解禁されます。パスワード入力で最初から全レベルを解禁できます。
-            </span>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-row-inline">
-              <span>左右ボタン列の上下位置</span>
-              <b id="padPosValue">上寄り (15%)</b>
-            </div>
-            <input type="range" id="padPosSlider" min="0" max="100" step="5" value="15">
-            <div class="sync-btn-group" style="margin-top:4px; justify-content:flex-start;">
-              <button class="sync-btn-sm" id="btnPadPosTop" type="button">⬆️ 上寄せ</button>
-              <button class="sync-btn-sm" id="btnPadPosMid" type="button">⏺️ 中央</button>
-              <button class="sync-btn-sm" id="btnPadPosBot" type="button">⬇️ 下寄せ</button>
-            </div>
-            <span class="sync-hint">
-              親指が届きやすい高さへ自由に調整できます（戦闘中でも変更可）
-            </span>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-row-inline">
-              <span><b>Web公開用データ書出</b></span>
+          <details class="settings-details">
+            <summary>
+              <span>🛠️ Web公開用データ書出（tracks.json）</span>
+              <span style="font-size:0.7rem; opacity:0.8;">▼ 開く</span>
+            </summary>
+            <div class="setting-row-inline" style="margin-bottom:5px;">
+              <span>配信用の曲・敵割当JSONを書き出す</span>
               <button class="sync-btn-sm accent" id="btnExportTracksJson" type="button">💾 tracks.json 書出</button>
             </div>
             <span class="sync-hint">
-              通常プレイ時はHTML編集不要です。GitHub Pages等へ公開して全員に同じ曲＋敵割当を配信したい場合のみ、このJSONと曲ファイルを同じ <code>audio/</code> フォルダへ置けば自動読込されます。
+              通常プレイ時は不要です。Web公開して全員に同じ曲＋敵割当を配信したい場合、このJSONと曲ファイルを <code>audio/</code> フォルダへ配置します。
             </span>
+          </details>
+        </div>
+
+        <!-- TAB 4: ENEMY & SCENE BGM MAPPING -->
+        <div class="modal-tab-pane" id="tabPaneEnemies">
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span>🎬 シーン別BGM割当</span>
+              <button class="sync-btn-sm" id="btnResetSceneSongs" type="button">↺ 初期割当</button>
+            </div>
+            <div class="sync-hint">タイトル・マップ・勝利・敗北・クリア画面のBGMを設定できます。</div>
+            <div class="enemy-map-list" id="sceneSongList"></div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span>👾 敵キャラ別BGM割当</span>
+              <div class="sync-btn-group">
+                <button class="sync-btn-sm accent" id="btnAutoAssignEnemies" type="button">🎲 自動割当</button>
+                <button class="sync-btn-sm" id="btnResetEnemySongs" type="button">↺ 初期割当</button>
+              </div>
+            </div>
+            <div class="sync-hint">再生モードが「ステージ自動」のときに各敵との戦闘で再生されます。</div>
+            <div class="enemy-map-list" id="enemySongList"></div>
           </div>
         </div>
 
@@ -5306,13 +5632,13 @@
           name: "鋼花のくノ一・ナナハ",
           emoji: "🌸",
           songId: "meadow",
-          defaultTrackFile: "seven_steel_petals.mp3",
+          defaultTrackFile: "apex_performance.mp3",
           theme: "knight",
           maxHp: 900,
-          bpm: 82,
+          bpm: 156,
           weak: "thunder",
           weakLabel: "弱点:🌩️雷",
-          desc: "7枚の鋼の桜花弁を操るくノ一。ゆったりした拍に鋭い連撃と裏拍を潜ませる。",
+          desc: "7枚の鋼の桜花弁を操るくノ一。鋭い高速ビートに連撃と裏拍を潜ませる。",
           script: [
             { type: "idle" },
             { type: "attack", beats: [2, 3], dmg: 24, label: "3・4拍 鋼花二連" },
@@ -5447,13 +5773,13 @@
           name: "アペックス・ファントム",
           emoji: "🎩",
           songId: "meadow",
-          defaultTrackFile: "apex_performance.mp3",
+          defaultTrackFile: "the_bard_s_gambit.mp3",
           theme: "cyber",
           maxHp: 1680,
-          bpm: 156,
+          bpm: 150,
           weak: "light",
           weakLabel: "弱点:✨光",
-          desc: "BPM156の超高速オーケストラ斬撃を操る仮面の指揮者。",
+          desc: "BPM150の高速オーケストラ斬撃を操る仮面の指揮者。",
           script: [
             { type: "idle" },
             { type: "attack", beats: [1.5, 3], dmg: 27, label: "指揮棒の裏拍斬撃" },
@@ -7083,7 +7409,110 @@
         };
       }
 
+      /* ========================
+       * PLAYABLE CHARACTERS (5 Musical Archetypes)
+       * ======================== */
+      const CHAR_DB = [
+        {
+          id: "legato",
+          name: "レガート",
+          icon: "🧙",
+          role: "王道バランス型（女性）",
+          spriteId: "hero",
+          color: "#38bdf8",
+          baseHp: 100,
+          startSpells: ["fire", "heal"],
+          passiveText: "扱いやすい標準性能。どんな魔法・レリック構築にも適応",
+          jgText: "敵をスタンさせて行動を阻止（スタン中のダメージ増加なし）"
+        },
+        {
+          id: "forte",
+          name: "フォルテ",
+          icon: "🩸",
+          role: "自傷×永続火力型（男性）",
+          spriteId: "forte",
+          color: "#f43f5e",
+          baseHp: 115,
+          startSpells: ["fire", "attup"],
+          passiveText: "攻撃魔法の威力+15%（発動時HP-2自傷）・戦闘勝利でHP+6回復",
+          jgText: "攻撃力が戦闘中ずっと永続+8%累積（長期戦ほど高火力）"
+        },
+        {
+          id: "trill",
+          name: "トリル",
+          icon: "⚡",
+          role: "連撃×貫通毒型（女性）",
+          spriteId: "trill",
+          color: "#4ade80",
+          baseHp: 90,
+          startSpells: ["bolt", "gale"],
+          passiveText: "攻撃魔法ごとに敵へ毒+2付与・コンボ数に応じて火力上昇",
+          jgText: "敵に毒+6付与（重複可・毎拍シールド貫通ダメージ＆毎拍-1減衰）"
+        },
+        {
+          id: "arpeggio",
+          name: "アルペジオ",
+          icon: "🔮",
+          role: "4拍オーブ型（植物娘）",
+          spriteId: "arpeggio",
+          color: "#a78bfa",
+          baseHp: 95,
+          startSpells: ["fire", "frost"],
+          passiveText: "1〜4拍枠へ炎/氷/雷オーブを装填し毎拍自動発動（開幕2個装填）",
+          jgText: "装填中の全オーブをその場で即時1回一斉発動！"
+        },
+        {
+          id: "accele",
+          name: "アッチェレ",
+          icon: "☯️",
+          role: "スタンス×背水型（男性）",
+          spriteId: "accele",
+          color: "#ec4899",
+          baseHp: 90,
+          startSpells: ["fire", "barrier"],
+          passiveText: "攻撃→🔥烈(与ダメ1.5x/被ダメ1.4x)、補助/回復→💧静(ガード幅1.25x＆次撃+30%)",
+          jgText: "残りHPが少ないほど高威力の背水カウンターダメージ！"
+        }
+      ];
+
+      const CHAR_UNLOCK_LS_KEY = "beat_spell_rogue_unlocked_chars_v1";
+
+      function getUnlockedCharCount() {
+        const raw = Number(localStorage.getItem(CHAR_UNLOCK_LS_KEY));
+        if (!isNaN(raw) && raw >= 1) return Math.min(CHAR_DB.length, Math.round(raw));
+        return 1;
+      }
+
+      function unlockCharsUpTo(count) {
+        const cur = getUnlockedCharCount();
+        const next = Math.max(cur, Math.min(CHAR_DB.length, Math.round(count)));
+        localStorage.setItem(CHAR_UNLOCK_LS_KEY, String(next));
+        return next > cur ? next : 0;
+      }
+
+      function isCharacterUnlocked(charId) {
+        const idx = CHAR_DB.findIndex(c => c.id === charId);
+        return idx >= 0 && idx < getUnlockedCharCount();
+      }
+
+      function unlockNextCharOnClear() {
+        const cur = getUnlockedCharCount();
+        if (cur >= CHAR_DB.length) return null;
+        const next = unlockCharsUpTo(cur + 1);
+        return next > 0 ? CHAR_DB[next - 1] : null;
+      }
+
+      function getCharacterDef(id) {
+        return CHAR_DB.find(c => c.id === id) || CHAR_DB[0];
+      }
+
+      function getActiveCharDef() {
+        const cid = (run && run.characterId) ? run.characterId : settings.characterId;
+        return getCharacterDef(cid);
+      }
+
       const settings = {
+        characterId: "legato",
         offsetMs: 0,
         inputOffsetMs: 0,
         showTimingDiff: false,
@@ -7092,7 +7521,7 @@
         bgmMode: "auto",
         customClick: true,
         difficulty: 2,
-        padPosPct: 15,
+        padPosPct: 50,
         tapSeEnabled: true,
         tapSeType: "standard",
         tapSeVol: 100,
@@ -7107,6 +7536,7 @@
           || localStorage.getItem("beat_spell_rogue_settings_v2");
         if (saved) {
           const parsed = JSON.parse(saved);
+          if (typeof parsed.characterId === "string" && isCharacterUnlocked(parsed.characterId)) settings.characterId = parsed.characterId;
           if (typeof parsed.offsetMs === "number") settings.offsetMs = Math.max(-200, Math.min(500, Math.round(parsed.offsetMs)));
           if (typeof parsed.inputOffsetMs === "number") settings.inputOffsetMs = Math.max(-150, Math.min(250, Math.round(parsed.inputOffsetMs)));
           if (typeof parsed.showTimingDiff === "boolean") settings.showTimingDiff = parsed.showTimingDiff;
@@ -7433,20 +7863,26 @@
 
       function createNewRun(isPractice = false) {
         const diff = getDifficultyDef(settings.difficulty);
+        if (!isCharacterUnlocked(settings.characterId)) {
+          settings.characterId = CHAR_DB[0].id;
+          saveSettings();
+        }
+        const charDef = getCharacterDef(settings.characterId);
+        const ascStartHp = isPractice ? 100 : getAscensionMods(diff.level, false, isPractice).startMaxHp;
+        const charHpDelta = (charDef.baseHp || 100) - 100;
+        const finalStartHp = Math.max(50, ascStartHp + charHpDelta);
         const r = {
           isPractice,
+          characterId: charDef.id,
           difficulty: diff.level,
           floor: 1,
           maxFloors: 12,
           gold: 60,
-          hp: isPractice ? 100 : getAscensionMods(diff.level, false, isPractice).startMaxHp,
-          maxHp: isPractice ? 100 : getAscensionMods(diff.level, false, isPractice).startMaxHp,
+          hp: finalStartHp,
+          maxHp: finalStartHp,
           hearts: isPractice ? 3 : getAscensionMods(diff.level, false, isPractice).maxHearts,
           maxHearts: isPractice ? 3 : getAscensionMods(diff.level, false, isPractice).maxHearts,
-          spells: [
-            { id: "fire", level: 1 },
-            { id: "heal", level: 1 }
-          ],
+          spells: (charDef.startSpells || ["fire", "heal"]).map(id => ({ id, level: 1 })),
           relics: [],
           powerCrystalCount: 0,
           map: null,
@@ -7900,91 +8336,176 @@
         const stEl = document.getElementById("diffUnlockStatus");
         if (!stEl) return;
         const maxU = getMaxUnlockedDiff();
-        stEl.textContent = maxU >= 20 ? "✅ 全レベル（Lv.0〜20）解禁済み" : `現在: Lv.${maxU}まで解禁`;
-        stEl.style.color = maxU >= 20 ? "#34d399" : "#fde047";
+        const charU = getUnlockedCharCount();
+        const allDone = maxU >= 20 && charU >= CHAR_DB.length;
+        stEl.textContent = allDone
+          ? "✅ 全難易度＆全キャラ解禁済み"
+          : `Lv.${maxU}まで / キャラ ${charU}/${CHAR_DB.length}体`;
+        stEl.style.color = allDone ? "#34d399" : "#fde047";
+      }
+
+      function renderCharacterPicker() {
+        const row = document.getElementById("charPillsRow");
+        const detail = document.getElementById("charDetailCard");
+        const roleBadge = document.getElementById("charRoleBadge");
+        if (!row || !detail) return;
+        const unlockedCount = getUnlockedCharCount();
+        if (!isCharacterUnlocked(settings.characterId)) {
+          settings.characterId = CHAR_DB[0].id;
+          saveSettings();
+        }
+        const cur = getCharacterDef(settings.characterId);
+        if (roleBadge) {
+          roleBadge.textContent = unlockedCount < CHAR_DB.length ? `${cur.role} (${unlockedCount}/${CHAR_DB.length})` : cur.role;
+          roleBadge.style.color = cur.color;
+        }
+        row.innerHTML = "";
+        CHAR_DB.forEach((c, idx) => {
+          const unlocked = idx < unlockedCount;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "char-pill" + (unlocked ? (c.id === cur.id ? " active" : "") : " locked");
+          btn.style.setProperty("--char-col", c.color);
+          btn.innerHTML = unlocked
+            ? `<span class="char-pill-ico">${c.icon}</span><span class="char-pill-name">${c.name}</span>`
+            : `<span class="char-pill-ico">🔒</span><span class="char-pill-name">${c.name}</span>`;
+          btn.addEventListener("click", () => {
+            audio.init();
+            if (!unlocked) {
+              audio.playHitSe(true);
+              const clearsNeeded = idx - unlockedCount + 1;
+              const nextChar = CHAR_DB[unlockedCount];
+              if (clearsNeeded === 1) {
+                showToast(`🔒 ${c.icon}${c.name} は難易度Lv.3以上をクリアすると解禁されます（設定でパス全解禁可）`);
+              } else {
+                showToast(`🔒 ${c.icon}${c.name} は順番に解禁（Lv.3以上あと${clearsNeeded}回クリア／次: ${nextChar.name}）`);
+              }
+              return;
+            }
+            audio.playInputSe("STEP");
+            settings.characterId = c.id;
+            saveSettings();
+            renderCharacterPicker();
+          });
+          row.appendChild(btn);
+        });
+        const starterNames = (cur.startSpells || []).map(id => {
+          const sp = SPELL_DB[id];
+          return sp ? `${sp.icon}${sp.name}` : id;
+        }).join("・");
+        detail.style.setProperty("--char-col", cur.color);
+        const spUrl = `${SPRITE_BASE_PATH}/${cur.spriteId}.webp`;
+        detail.innerHTML = `
+          <div class="char-detail-thumb" id="charDetailThumb" style="background-image:url('${spUrl}');"><span>${cur.icon}</span></div>
+          <div class="char-detail-body">
+            <div class="char-detail-top">
+              <span style="color:${cur.color};">${cur.icon} ${cur.name}</span>
+              <span class="char-detail-meta">❤️ HP ${cur.baseHp} ｜ 初期: ${starterNames}</span>
+            </div>
+            <div class="char-detail-line"><b>✨ 固有:</b> ${cur.passiveText}</div>
+            <div class="char-detail-line" style="color:#fde047;"><b>🛡️ JG:</b> ${cur.jgText}</div>
+          </div>
+        `;
+        const thumbEl = document.getElementById("charDetailThumb");
+        if (thumbEl) {
+          const preImg = getSpriteSheet(cur.spriteId);
+          if (preImg) {
+            thumbEl.classList.add("has-sprite");
+          } else {
+            const probe = new Image();
+            probe.onload = () => {
+              const t = document.getElementById("charDetailThumb");
+              if (t && t.style.backgroundImage.includes(cur.spriteId)) t.classList.add("has-sprite");
+            };
+            probe.src = spUrl;
+          }
+        }
       }
 
       function renderDifficultyPicker() {
-        if (!el.diffPills) return;
         const maxU = getMaxUnlockedDiff();
         if (settings.difficulty > maxU) {
           settings.difficulty = maxU;
           saveSettings();
         }
         const cur = getDifficultyDef(settings.difficulty);
-        el.diffCurrentBadge.textContent = `Lv.${cur.level} ${cur.name}（${cur.tag}）`;
-        el.diffCurrentBadge.style.color = cur.color;
-        el.diffPills.innerHTML = "";
-        DIFFICULTY_DB.filter(d => d.level <= 5).forEach(d => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "diff-pill" + (d.level === cur.level ? " active" : "");
-          btn.style.setProperty("--diff-col", d.color);
-          btn.innerHTML = `<span class="dp-lv" style="color:${d.color};">Lv.${d.level}</span><span class="dp-name">${d.name}</span>`;
-          btn.addEventListener("click", () => {
-            audio.init();
-            audio.playInputSe("STEP");
-            settings.difficulty = d.level;
-            saveSettings();
-            renderDifficultyPicker();
-          });
-          el.diffPills.appendChild(btn);
-        });
-
-        let ascWrap = document.getElementById("ascSectionWrap");
-        if (!ascWrap && el.diffPills.parentElement) {
-          ascWrap = document.createElement("div");
-          ascWrap.id = "ascSectionWrap";
-          ascWrap.className = "asc-section-wrap";
-          el.diffPills.insertAdjacentElement("afterend", ascWrap);
+        if (el.diffCurrentBadge) {
+          el.diffCurrentBadge.textContent = `Lv.${cur.level} ${cur.name}（${cur.tag}）`;
+          el.diffCurrentBadge.style.color = cur.color;
         }
-        if (ascWrap) {
-          if (maxU > 5) {
-            ascWrap.style.display = "block";
-            ascWrap.innerHTML = `
-              <div class="asc-section-head">
-                <span>🔥 アセンション（Lv.6〜20）</span>
-                <span>解禁済: Lv.${maxU}/20</span>
-              </div>
-              <div class="asc-pills-row" id="ascPillsRow"></div>
-            `;
-            const row = ascWrap.querySelector("#ascPillsRow");
-            DIFFICULTY_DB.filter(d => d.level >= 6).forEach(d => {
-              const locked = d.level > maxU;
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "diff-pill" + (d.level === cur.level ? " active" : "") + (locked ? " locked" : "");
-              btn.style.setProperty("--diff-col", d.color);
-              btn.innerHTML = `<span class="dp-lv" style="color:${locked ? "#94a3b8" : d.color};">${locked ? "🔒" : ""}Lv.${d.level}</span><span class="dp-name">${locked ? "未解禁" : d.tag}</span>`;
-              btn.addEventListener("click", () => {
-                audio.init();
-                if (locked) {
-                  audio.playInputSe("GUARD");
-                  showToast(`🔒 Lv.${d.level - 1} をクリアすると解禁されます（設定からパスワード解除も可）`);
-                  return;
-                }
-                audio.playInputSe("STEP");
-                settings.difficulty = d.level;
-                saveSettings();
+        const sel = document.getElementById("diffSelect");
+        if (sel) {
+          sel.innerHTML = "";
+          DIFFICULTY_DB.forEach(d => {
+            const locked = d.level > maxU;
+            const opt = document.createElement("option");
+            opt.value = String(d.level);
+            opt.disabled = locked;
+            opt.textContent = locked
+              ? `🔒 Lv.${d.level} ${d.name}（未解禁）`
+              : `Lv.${d.level} ${d.name}（${d.tag}・×${(SCORE_DIFF_MULT[d.level] || 1).toFixed(1)}）`;
+            if (d.level === cur.level) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          if (!sel.dataset.wired) {
+            sel.dataset.wired = "1";
+            sel.addEventListener("change", () => {
+              const lv = Number(sel.value);
+              if (lv > getMaxUnlockedDiff()) {
+                showToast(`🔒 Lv.${lv - 1} をクリアすると解禁されます`);
                 renderDifficultyPicker();
-              });
-              row.appendChild(btn);
+                return;
+              }
+              audio.init();
+              audio.playInputSe("STEP");
+              settings.difficulty = lv;
+              saveSettings();
+              renderDifficultyPicker();
             });
-          } else {
-            ascWrap.style.display = "block";
-            ascWrap.innerHTML = `<div class="asc-section-head" style="color:#94a3b8;margin-bottom:0;"><span>🔒 アセンション Lv.6〜20：Lv.5クリアで順次解禁（設定のパスワードでも全解禁可）</span></div>`;
           }
         }
+        const btnPrev = document.getElementById("btnDiffPrev");
+        const btnNext = document.getElementById("btnDiffNext");
+        if (btnPrev && !btnPrev.dataset.wired) {
+          btnPrev.dataset.wired = "1";
+          btnPrev.addEventListener("click", () => {
+            if (settings.difficulty > 0) {
+              audio.init();
+              audio.playInputSe("STEP");
+              settings.difficulty--;
+              saveSettings();
+              renderDifficultyPicker();
+            }
+          });
+        }
+        if (btnNext && !btnNext.dataset.wired) {
+          btnNext.dataset.wired = "1";
+          btnNext.addEventListener("click", () => {
+            const m = getMaxUnlockedDiff();
+            if (settings.difficulty < m) {
+              audio.init();
+              audio.playInputSe("STEP");
+              settings.difficulty++;
+              saveSettings();
+              renderDifficultyPicker();
+            } else if (m < 20) {
+              audio.init();
+              audio.playInputSe("GUARD");
+              showToast(`🔒 Lv.${m} をクリアすると次が解禁されます（設定でパスワード解除可）`);
+            }
+          });
+        }
+        if (btnPrev) btnPrev.disabled = cur.level <= 0;
+        if (btnNext) btnNext.disabled = cur.level >= 20;
 
-        const hpPct = Math.round(cur.hpMult * 100);
-        const dmgPct = Math.round(cur.dmgMult * 100);
-        const winPct = Math.round(cur.winMult * 100);
-        const mods = getAscensionMods(cur.level);
-        const tagsHtml = mods.tags.length > 0
-          ? `<div class="asc-mod-tags">${mods.tags.map(t => `<span class="asc-mod-tag${t.good ? " good" : ""}">${t.text}</span>`).join("")}</div>`
-          : "";
-        el.diffSummary.innerHTML = `<span>敵HP ${hpPct}% / 敵攻撃 ${dmgPct}% / 判定 ${winPct}%</span><span style="color:${cur.color}; font-weight:800;">${cur.freqLabel}</span>${tagsHtml}`;
-        updateDiffUnlockStatusUI();
+        if (el.diffSummary) {
+          const scoreMult = SCORE_DIFF_MULT[cur.level] || 1.0;
+          const descHtml = cur.level >= 6
+            ? `<span style="color:#fda4af;font-weight:800;">${cur.desc}</span>`
+            : cur.desc;
+          el.diffSummary.innerHTML =
+            `敵HP <b>${Math.round(cur.hpMult * 100)}%</b> / 敵火力 <b>${Math.round(cur.dmgMult * 100)}%</b> / 判定幅 <b>${Math.round(cur.winMult * 100)}%</b> / スコア <b>×${scoreMult.toFixed(1)}</b><br>${descHtml}`;
+        }
       }
 
       function getSpellLevelStepGain(levelBonus, lv) {
@@ -9280,7 +9801,20 @@
           demoPlay: null,
           battleStartAudioTime: t0 + 4 * beatSec,
           tookDamage: false,
-          clearTimeSec: 0
+          clearTimeSec: 0,
+          characterId: (run && run.characterId) ? run.characterId : settings.characterId,
+          enemyStunNoDmgBoost: false,
+          forteJgAtkStacks: 0,
+          enemyPoison: 0,
+          arpeggioOrbs: ((run && run.characterId) || settings.characterId) === "arpeggio"
+            ? ["fire", "ice", null, null]
+            : [null, null, null, null],
+          arpeggioOrbCursor: 2,
+          arpeggioOrbPulse: [0, 0, 0, 0],
+          arpeggioIceGuard: 0,
+          acceleStance: "calm", // "calm" | "wrath"
+          acceleCalmBoost: false,
+          lastProcessedWholeBeat: -1
         };
 
         battle.nextAction = getScriptedAction(0);
@@ -9882,6 +10416,69 @@
         });
       }
 
+      function getArpeggioOrbElemForSpell(def) {
+        if (!def) return "fire";
+        if (def.element === "ice" || def.type === "heal" || def.type === "cleanse" || def.type === "barrier") return "ice";
+        if (def.element === "thunder" || def.element === "wind" || def.element === "dark" || def.element === "light" || def.type === "buff" || def.type === "focus") return "thunder";
+        return "fire";
+      }
+
+      function chargeArpeggioOrb(elem) {
+        if (!battle || battle.characterId !== "arpeggio") return;
+        const emptyIdx = battle.arpeggioOrbs.findIndex(o => !o);
+        const idx = emptyIdx >= 0 ? emptyIdx : (battle.arpeggioOrbCursor % 4);
+        battle.arpeggioOrbs[idx] = elem;
+        battle.arpeggioOrbCursor = (idx + 1) % 4;
+        battle.arpeggioOrbPulse[idx] = 1;
+      }
+
+      function triggerArpeggioOrbSlot(slotIdx, labelPrefix = "") {
+        if (!battle || battle.finished || battle.victoryPending) return;
+        const orb = battle.arpeggioOrbs && battle.arpeggioOrbs[slotIdx];
+        if (!orb) return;
+        battle.arpeggioOrbPulse[slotIdx] = 1;
+        const arenaMult = (run && run.isArena) ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
+        if (orb === "fire") {
+          const d = Math.max(3, Math.round(14 * arenaMult));
+          applyDamageToEnemy(d, `${labelPrefix}🔥炎オーブ`);
+          spawnParticles(0.76, 0.50, "#f97316", 8);
+        } else if (orb === "thunder") {
+          const d = Math.max(4, Math.round(17 * arenaMult));
+          applyDamageToEnemy(d, `${labelPrefix}⚡雷オーブ`);
+          spawnParticles(0.78, 0.48, "#38bdf8", 8);
+        } else if (orb === "ice") {
+          battle.arpeggioIceGuard = Math.min(30, (battle.arpeggioIceGuard || 0) + 5);
+          const aMods = battle && battle.ascMods;
+          if (!(aMods && aMods.noSpellHeal) && run.hp > 0 && run.hp < run.maxHp) {
+            run.hp = Math.min(run.maxHp, run.hp + 2);
+            if (run.isOnlinePvp) syncOnlineMyHp();
+          }
+          addPopup(0.24, 0.42, `${labelPrefix}❄️氷障壁+5`, "#7dd3fc", "status");
+          spawnParticles(0.24, 0.52, "#7dd3fc", 8);
+        }
+      }
+
+      function onBattleWholeBeat(beatIdx) {
+        if (!battle || battle.finished || battle.victoryPending || beatIdx < 0) return;
+        let changed = false;
+        if (battle.enemyPoison > 0) {
+          const arenaMult = (run && run.isArena) ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
+          const pDmg = Math.max(1, Math.round(battle.enemyPoison * arenaMult));
+          applyDamageToEnemy(pDmg, `☠️毒(${battle.enemyPoison})`);
+          battle.enemyPoison = Math.max(0, battle.enemyPoison - 1);
+          spawnParticles(0.79, 0.52, "#4ade80", 7);
+          changed = true;
+        }
+        if (battle.characterId === "arpeggio" && battle.arpeggioOrbs && !battle.finished && !battle.victoryPending) {
+          const slotIdx = ((beatIdx % 4) + 4) % 4;
+          if (battle.arpeggioOrbs[slotIdx]) {
+            triggerArpeggioOrbSlot(slotIdx);
+            changed = true;
+          }
+        }
+        if (changed) updateBattleHud();
+      }
+
       function onMeasureStart(time) {
         if (!battle) return;
         battle.measureStartTime = time;
@@ -9917,7 +10514,7 @@
 
         const isStunned = battle.enemyStunMeasures > 0 || battle.measureIndex < battle.stunUntilMeasure;
         battle.currentAction = isStunned
-          ? { type: "stun", beats: [], dmg: 0, label: "スタン中！(1.5倍)" }
+          ? { type: "stun", beats: [], dmg: 0, label: battle.enemyStunNoDmgBoost ? "スタン中！" : "スタン中！(1.5倍)" }
           : getScriptedAction(battle.measureIndex);
 
         if (!isStunned && battle.currentAction.type === "enemy_buff_atk") {
@@ -9941,7 +10538,7 @@
         }
 
         battle.nextAction = (battle.measureIndex + 1 < battle.stunUntilMeasure)
-          ? { type: "stun", beats: [], dmg: 0, label: "スタン中！(1.5倍)" }
+          ? { type: "stun", beats: [], dmg: 0, label: battle.enemyStunNoDmgBoost ? "スタン中！" : "スタン中！(1.5倍)" }
           : getScriptedAction(battle.measureIndex + 1);
 
         // Keep current + next measure attacks queued so attacks are always visible 3+ beats ahead!
@@ -10015,10 +10612,11 @@
           battle.playerGuardAnim = 1;
           const winMult = (battle && battle.diff) ? battle.diff.winMult : 1.0;
           const isArenaMode = Boolean(run && run.isArena);
-          const justGuardWin = isArenaMode
+          const calmGuardMult = (battle.characterId === "accele" && battle.acceleStance === "calm") ? 1.25 : 1.0;
+          const justGuardWin = (isArenaMode
             ? getArenaJgWindowSec()
-            : (hasRelic("wind_feather") ? 0.085 : 0.068) * winMult;
-          const normalGuardWin = (hasRelic("wind_feather") ? 0.135 : 0.112) * winMult;
+            : (hasRelic("wind_feather") ? 0.085 : 0.068) * winMult) * calmGuardMult;
+          const normalGuardWin = (hasRelic("wind_feather") ? 0.135 : 0.112) * winMult * calmGuardMult;
           let target = null;
           let bestDiff = Infinity;
 
@@ -10040,26 +10638,56 @@
             battle.maxCombo = Math.max(battle.maxCombo, battle.combo);
             run.stats.justGuard++;
             battle.battleStats.justGuard++;
-            const stunDur = isArenaMode ? 1 : 2;
-            battle.enemyStunMeasures = stunDur;
-            battle.enemyStunMaxMeasures = stunDur;
+            const arenaCounterMult = isArenaMode ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
+            const cid = battle.characterId || "legato";
             if (battle.enemyShieldMeasures > 0) {
               battle.enemyShieldMeasures = 0;
               addPopup(0.74, 0.28, "💥 敵障壁ブレイク!", "#38bdf8");
             }
-            const curM = Math.max(0, Math.floor(curAbsBeat / 4));
-            battle.stunUntilMeasure = Math.max(battle.stunUntilMeasure, curM + (isArenaMode ? 2 : 3));
-            battle.attackStates.forEach(a => {
-              if (a.measureIdx < battle.stunUntilMeasure) {
-                a.resolved = true;
-                a.guarded = true;
-              }
-            });
-            addPopup(0.32, 0.34, settings.lang === "en" ? "JUST GUARD! STUN!" : "完全ガード! STUN!", "#34d399");
-            if (typeof onTutorialEvent === "function") onTutorialEvent("guard");
-            spawnParticles(0.26, 0.48, "#34d399", 16);
 
-            const arenaCounterMult = isArenaMode ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
+            let extraOnlineCounterDmg = 0;
+            if (cid === "legato") {
+              const stunDur = isArenaMode ? 1 : 2;
+              battle.enemyStunMeasures = stunDur;
+              battle.enemyStunMaxMeasures = stunDur;
+              battle.enemyStunNoDmgBoost = true;
+              const curM = Math.max(0, Math.floor(curAbsBeat / 4));
+              battle.stunUntilMeasure = Math.max(battle.stunUntilMeasure, curM + (isArenaMode ? 2 : 3));
+              battle.attackStates.forEach(a => {
+                if (a.measureIdx < battle.stunUntilMeasure) {
+                  a.resolved = true;
+                  a.guarded = true;
+                }
+              });
+              addPopup(0.32, 0.34, "🛡️ 完全ガード! 敵スタン!", "#38bdf8");
+            } else if (cid === "forte") {
+              battle.forteJgAtkStacks = (battle.forteJgAtkStacks || 0) + 1;
+              const totalPct = battle.forteJgAtkStacks * 8;
+              addPopup(0.32, 0.34, `🩸 完全ガード! 永続ATK+${totalPct}%`, "#fb7185");
+              spawnParticles(0.24, 0.50, "#f43f5e", 18);
+            } else if (cid === "trill") {
+              battle.enemyPoison = (battle.enemyPoison || 0) + 6;
+              addPopup(0.32, 0.34, `☠️ 完全ガード! 毒+6 (計${battle.enemyPoison})`, "#4ade80");
+              spawnParticles(0.78, 0.50, "#4ade80", 18);
+            } else if (cid === "arpeggio") {
+              const loaded = (battle.arpeggioOrbs || []).filter(Boolean).length;
+              addPopup(0.32, 0.34, loaded > 0 ? `🔮 完全ガード! 全オーブ一斉発射(${loaded})!` : "🔮 完全ガード!", "#c4b5fd");
+              for (let si = 0; si < 4; si++) {
+                if (battle.arpeggioOrbs && battle.arpeggioOrbs[si]) {
+                  triggerArpeggioOrbSlot(si, "JG");
+                }
+              }
+            } else if (cid === "accele") {
+              const missingRatio = run.maxHp > 0 ? Math.max(0, Math.min(1, 1 - (run.hp / run.maxHp))) : 1;
+              const stanceBoost = battle.acceleStance === "wrath" ? 1.5 : 1.0;
+              const counterDmg = Math.max(8, Math.round((20 + 75 * missingRatio) * stanceBoost * arenaCounterMult));
+              extraOnlineCounterDmg += counterDmg;
+              applyDamageToEnemy(counterDmg, `☯️背水反撃(${Math.round(missingRatio * 100)}%)`);
+              addPopup(0.32, 0.34, `☯️ 完全ガード! 背水反撃 ${counterDmg}!`, "#f472b6");
+              spawnParticles(0.76, 0.50, "#ec4899", 20);
+            }
+            if (typeof onTutorialEvent === "function") onTutorialEvent("guard");
+            spawnParticles(0.26, 0.48, "#34d399", 14);
             if (hasRelic("wind_feather")) {
               battle.jgBoostReady = true;
               applyDamageToEnemy(Math.max(4, Math.round(45 * arenaCounterMult)), "🪶反撃");
@@ -10068,7 +10696,8 @@
               applyDamageToEnemy(Math.max(3, Math.round(30 * arenaCounterMult)), "🛡️結界反撃");
             }
             if (run && run.isOnlinePvp) {
-              const cDmg = (hasRelic("wind_feather") ? Math.max(4, Math.round(45 * arenaCounterMult)) : 0)
+              const cDmg = extraOnlineCounterDmg
+                + (hasRelic("wind_feather") ? Math.max(4, Math.round(45 * arenaCounterMult)) : 0)
                 + (battle.barrierMeasures > 0 ? Math.max(3, Math.round(30 * arenaCounterMult)) : 0);
               sendOnlineBattleEvent({ kind: "jg_counter", dmg: cDmg, hp: run.hp, maxHp: run.maxHp });
             }
@@ -10278,6 +10907,15 @@
         battle.playerCastColor = elemColors[def.element] || "#38bdf8";
         spawnSpellVfx(def.id);
 
+        if (battle.characterId === "arpeggio") {
+          chargeArpeggioOrb(getArpeggioOrbElemForSpell(def));
+        }
+        if (battle.characterId === "accele" && def.type !== "attack" && def.type !== "drain") {
+          battle.acceleStance = "calm";
+          battle.acceleCalmBoost = true;
+          addPopup(0.24, 0.28, "💧 静スタンス（守備UP＆次撃+30%）", "#7dd3fc", "status");
+        }
+
         const baseVal = calcSpellPower(def, spellState.level);
         const lvBonusPct = calcBuffLvBonusPct(spellState.level);
 
@@ -10409,12 +11047,34 @@
         let mult = isFocused ? 1.0 : accMult;
         if (battle.buffMeasures > 0) mult *= (battle.buffMult || (hasRelic("mana_amp") ? 1.65 : 1.45));
         if (isFocused) mult *= (battle.focusMult || 1.45);
-        if (battle.enemyStunMeasures > 0) mult *= (def.id === "exos" ? 2.20 : 1.50);
+        if (battle.enemyStunMeasures > 0 && !battle.enemyStunNoDmgBoost) mult *= (def.id === "exos" ? 2.20 : 1.50);
         if (hasRelic("crisis_ring") && run.hp === 0) mult *= 1.6;
         if (hasRelic("flame_pendant") && def.element === "fire") mult *= 1.35;
         if (hasRelic("thunder_brooch") && def.isTechnical) mult *= (def.id === "meteor" ? 1.20 : 1.35);
         if (hasRelic("metronome_heart") && (allPerfect || isFocused)) mult *= 1.28;
         if ((run.powerCrystalCount || 0) > 0) mult *= (1 + run.powerCrystalCount * 0.10);
+        if (battle.characterId === "forte") {
+          mult *= 1.15;
+          if ((battle.forteJgAtkStacks || 0) > 0) {
+            mult *= (1 + battle.forteJgAtkStacks * 0.08);
+          }
+          if (!opts.isDemo && !run.isPractice && run.hp > 1) {
+            run.hp = Math.max(1, run.hp - 2);
+            if (run.isOnlinePvp) syncOnlineMyHp();
+            addPopup(0.18, 0.48, "🩸 -2", "#fb7185", "status");
+          }
+        } else if (battle.characterId === "trill") {
+          const trillComboBonus = Math.min(0.30, battle.combo * 0.015);
+          mult *= (1 + trillComboBonus);
+          battle.enemyPoison = (battle.enemyPoison || 0) + 2;
+        } else if (battle.characterId === "accele") {
+          if (battle.acceleCalmBoost) {
+            mult *= 1.30;
+            battle.acceleCalmBoost = false;
+          }
+          battle.acceleStance = "wrath";
+          mult *= 1.50;
+        }
         if (run && run.isArena) mult *= getArenaDmgScale() * getArenaSuddenDeathMult();
 
         let tag = def.name;
@@ -10566,6 +11226,13 @@
           bRef.victoryDissolving = false;
           bRef.victoryAnim = 0;
           bRef.diamondFade = 1.0;
+          if (bRef.characterId === "forte" && !run.isPractice && !run.isArena && run.hp > 0) {
+            const healed = Math.min(6, run.maxHp - run.hp);
+            if (healed > 0) {
+              run.hp += healed;
+              addPopup(0.22, 0.38, `🩸 勝利吸収 +${healed}`, "#fb7185", "status");
+            }
+          }
           audio.fadeOutCustomTrack(0.55);
           if (schedulerId) {
             clearInterval(schedulerId);
@@ -10643,6 +11310,15 @@
             }
             if (battle.barrierMeasures > 0) {
               dmg = Math.round(dmg * (1 - (battle.barrierReduce || 0.5)));
+            }
+            if (battle.characterId === "accele" && battle.acceleStance === "wrath") {
+              dmg = Math.round(dmg * 1.40);
+            }
+            if ((battle.arpeggioIceGuard || 0) > 0 && dmg > 0) {
+              const absorbed = Math.min(dmg, battle.arpeggioIceGuard);
+              dmg -= absorbed;
+              battle.arpeggioIceGuard -= absorbed;
+              addPopup(0.24, 0.44, `❄️障壁 -${absorbed}`, "#7dd3fc", "status");
             }
 
             battle.enemyAnim = 1;
@@ -10913,8 +11589,14 @@
         const earnedTags = [];
 
         let newlyUnlockedDiff = 0;
-        if (victory && !run.isPractice && !run.isArena && resDiff.level >= 5 && resDiff.level < 20) {
-          newlyUnlockedDiff = unlockDiffUpTo(resDiff.level + 1);
+        let newlyUnlockedChar = null;
+        if (victory && !run.isPractice && !run.isArena) {
+          if (resDiff.level >= 5 && resDiff.level < 20) {
+            newlyUnlockedDiff = unlockDiffUpTo(resDiff.level + 1);
+          }
+          if (resDiff.level >= 3) {
+            newlyUnlockedChar = unlockNextCharOnClear();
+          }
         }
         if (victory) {
           bonuses.push({ label: `👑 ダンジョンクリア基本 (×${diffMult})`, pts: Math.round(3000 * diffMult) });
@@ -10967,12 +11649,20 @@
         }
 
         el.resultStars.textContent = victory ? "★".repeat(stars) + "☆".repeat(5 - stars) : "💔 GAME OVER";
+        const unlockTags = [];
+        if (newlyUnlockedDiff) unlockTags.push(`Lv.${newlyUnlockedDiff}`);
+        if (newlyUnlockedChar) unlockTags.push(`${newlyUnlockedChar.icon}${newlyUnlockedChar.name}`);
         el.resultTitle.textContent = victory
-          ? (newlyUnlockedDiff ? `DUNGEON CLEAR! 🔓 Lv.${newlyUnlockedDiff} 解禁！` : "DUNGEON CLEAR!")
+          ? (unlockTags.length > 0 ? `DUNGEON CLEAR! 🔓 ${unlockTags.join(" & ")} 解禁！` : "DUNGEON CLEAR!")
           : `FLOOR ${run.floor} で力尽きた…`;
-        if (newlyUnlockedDiff) {
-          showToast(`🔓 新難易度 Lv.${newlyUnlockedDiff} が解禁されました！`);
-          renderDifficultyPicker();
+        if (newlyUnlockedDiff || newlyUnlockedChar) {
+          const msgs = [];
+          if (newlyUnlockedDiff) msgs.push(`新難易度 Lv.${newlyUnlockedDiff}`);
+          if (newlyUnlockedChar) msgs.push(`新キャラ ${newlyUnlockedChar.icon}${newlyUnlockedChar.name}`);
+          showToast(`🔓 ${msgs.join("＆")} が解禁されました！`);
+          if (newlyUnlockedDiff) renderDifficultyPicker();
+          if (newlyUnlockedChar) renderCharacterPicker();
+          updateDiffUnlockStatusUI();
         }
         el.resultDesc.textContent = victory
           ? "見事なビートとビルドで魔王アルカディアを撃破した！"
@@ -11264,6 +11954,9 @@
 
       function updateBattleHud() {
         if (!battle) return;
+        const charDef = getCharacterDef(battle.characterId || settings.characterId);
+        const pNameEl = document.getElementById("battlePlayerName");
+        if (pNameEl) pNameEl.textContent = `${charDef.icon} ${charDef.name}`;
         const pPct = Math.max(0, Math.min(100, (run.hp / run.maxHp) * 100));
         el.playerHpBar.style.width = `${pPct}%`;
         el.playerHpBar.classList.toggle("danger", run.hp === 0);
@@ -11289,6 +11982,23 @@
         }
         if (battle.playerWeakMeasures > 0) {
           buffs.push(`<span class="buff-pill weak">⬇️ 弱体-25% 残${battle.playerWeakMeasures}</span>`);
+        }
+        if (battle.characterId === "forte" && (battle.forteJgAtkStacks || 0) > 0) {
+          buffs.push(`<span class="buff-pill atk">🩸 闘志+${battle.forteJgAtkStacks * 8}%</span>`);
+        }
+        if (battle.characterId === "arpeggio") {
+          const orbStr = (battle.arpeggioOrbs || []).map(o => o === "fire" ? "🔥" : (o === "ice" ? "❄️" : (o === "thunder" ? "⚡" : "・"))).join("");
+          buffs.push(`<span class="buff-pill orbs">🔮 [${orbStr}]</span>`);
+          if ((battle.arpeggioIceGuard || 0) > 0) {
+            buffs.push(`<span class="buff-pill shield">❄️氷障壁 ${battle.arpeggioIceGuard}</span>`);
+          }
+        }
+        if (battle.characterId === "accele") {
+          if (battle.acceleStance === "wrath") {
+            buffs.push(`<span class="buff-pill wrath">🔥 烈(1.5x)</span>`);
+          } else {
+            buffs.push(`<span class="buff-pill calm">💧 静${battle.acceleCalmBoost ? "(次+30%)" : "(守)"}</span>`);
+          }
         }
         el.playerBuffText.innerHTML = buffs.join(" ");
 
@@ -11330,6 +12040,7 @@
         if (battle.enemyShieldMeasures > 0) eTags.push(`<span class="buff-pill enemy-shield">🛡️ 障壁-30% 残${battle.enemyShieldMeasures}</span>`);
         if (battle.enemyFrostDebuff) eTags.push(`<span class="buff-pill enemy-debuff">❄️ 火力-${Math.round((battle.enemyFrostReduce || 0.35) * 100)}%</span>`);
         if (battle.enemyQuakeDebuff) eTags.push(`<span class="buff-pill enemy-debuff">🪨 火力-${Math.round((battle.enemyQuakeReduce || 0.25) * 100)}%</span>`);
+        if ((battle.enemyPoison || 0) > 0) eTags.push(`<span class="buff-pill poison">☠️ 毒 ${battle.enemyPoison}</span>`);
         el.enemyStatusTag.innerHTML = eTags.join(" ");
         const btnPracAtk = document.getElementById("btnPracticeAtkToggle");
         if (btnPracAtk) {
@@ -12070,7 +12781,9 @@
       }
 
       function drawWizardSprite(ctx, sc, ts, pulse, b) {
-        const heroSheet = getSpriteSheet("hero");
+        const charDef = getCharacterDef((b && b.characterId) || settings.characterId);
+        const charSheet = charDef && charDef.spriteId ? getSpriteSheet(charDef.spriteId) : null;
+        const heroSheet = charSheet || getSpriteSheet("hero");
         if (heroSheet) {
           const isHurt = b.playerHurtAnim > 0.12;
           const isCast = b.playerCastAnim > 0.08;
@@ -12123,7 +12836,38 @@
           if (isHurt) {
             ctx.filter = "brightness(1.45) saturate(1.3)";
           }
+          if (b && b.characterId === "accele") {
+            ctx.save();
+            ctx.globalAlpha = 0.24 + pulse * 0.14;
+            ctx.fillStyle = b.acceleStance === "wrath" ? "#ec4899" : "#38bdf8";
+            ctx.beginPath();
+            ctx.ellipse(0, -40, 56, 62, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
           ctx.drawImage(heroSheet, col * cw, row * ch, cw, ch, -80, -124, 160, 160);
+          if (b && b.characterId === "arpeggio" && Array.isArray(b.arpeggioOrbs)) {
+            const orbCols = { fire: "#f97316", ice: "#7dd3fc", thunder: "#fde047" };
+            for (let oi = 0; oi < 4; oi++) {
+              const ang = -Math.PI * 0.85 + oi * (Math.PI * 0.55) + Math.sin(ts * 0.0022 + oi) * 0.08;
+              const ox = Math.cos(ang) * 62;
+              const oy = -58 + Math.sin(ang) * 34;
+              const orb = b.arpeggioOrbs[oi];
+              const pVal = b.arpeggioOrbPulse ? (b.arpeggioOrbPulse[oi] || 0) : 0;
+              if (b.arpeggioOrbPulse && pVal > 0) b.arpeggioOrbPulse[oi] = Math.max(0, pVal - 0.06);
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(ox, oy, (orb ? 9 : 5) + pVal * 5, 0, Math.PI * 2);
+              ctx.fillStyle = orb ? orbCols[orb] : "rgba(148,163,184,0.3)";
+              ctx.shadowColor = orb ? orbCols[orb] : "transparent";
+              ctx.shadowBlur = orb ? (8 + pVal * 12) : 0;
+              ctx.fill();
+              ctx.lineWidth = 1.5;
+              ctx.strokeStyle = "rgba(255,255,255,0.85)";
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
           ctx.filter = "none";
 
           // Elemental cast burst ring at wand tip
@@ -12430,7 +13174,15 @@
           if (isHit) {
             ctx.filter = "brightness(2.0)";
           }
-          ctx.drawImage(enemySheet, col * cw, row * ch, cw, ch, -78, -122, 156, 156);
+          const flipPlayableOpp = CHAR_DB.some(c => c.spriteId === enemyId);
+          if (flipPlayableOpp) {
+            ctx.save();
+            ctx.scale(-1, 1);
+            ctx.drawImage(enemySheet, col * cw, row * ch, cw, ch, -78, -122, 156, 156);
+            ctx.restore();
+          } else {
+            ctx.drawImage(enemySheet, col * cw, row * ch, cw, ch, -78, -122, 156, 156);
+          }
           ctx.filter = "none";
 
           // Telegraph red danger exclamation & glint
@@ -12918,6 +13670,11 @@
 
         const audioOutNow = audio.getOutputAudioTime();
         const visualNow = audioOutNow - getVisualOffsetSec();
+        const curWholeBeat = Math.floor(getCurrentAbsBeat(visualNow));
+        if (curWholeBeat >= 0 && curWholeBeat > (battle.lastProcessedWholeBeat ?? -1)) {
+          battle.lastProcessedWholeBeat = curWholeBeat;
+          onBattleWholeBeat(curWholeBeat);
+        }
         updateBattleSpellDemo(visualNow);
         checkEnemyAttacks(visualNow);
         if (!battle.demoPlay) checkCastTimeout(visualNow);
@@ -14095,7 +14852,7 @@
         dmgScale: 0.32
       };
 
-      const ARENA_CHAR_CHOICES = ["slime", "sprout", "griffin", "nanaha", "ogre", "golem", "matador", "gatekeeper", "arcade", "mammoth", "phantom", "boss"];
+      const ARENA_CHAR_CHOICES = ["hero", "forte", "trill", "arpeggio", "accele", "slime", "sprout", "griffin", "nanaha", "ogre", "golem", "matador", "gatekeeper", "arcade", "mammoth", "phantom", "boss"];
 
       const arenaState = {
         budget: 350,
@@ -14112,7 +14869,7 @@
       };
 
       function resolveArenaSpriteId(choice) {
-        if (choice && choice !== "random" && ENEMY_DB[choice]) return choice;
+        if (choice && choice !== "random" && (ENEMY_DB[choice] || CHAR_DB.some(c => c.spriteId === choice))) return choice;
         return ARENA_CHAR_CHOICES[Math.floor(Math.random() * ARENA_CHAR_CHOICES.length)];
       }
 
@@ -14128,6 +14885,11 @@
         if (includeRivalOption) opts.push(`<option value="rival"${selectedVal === "rival" ? " selected" : ""}>👤 ライバル固有キャラ</option>`);
         opts.push(`<option value="random"${selectedVal === "random" ? " selected" : ""}>🎲 ランダム</option>`);
         ARENA_CHAR_CHOICES.forEach(id => {
+          const pc = CHAR_DB.find(c => c.spriteId === id);
+          if (pc) {
+            opts.push(`<option value="${id}"${selectedVal === id ? " selected" : ""}>${pc.icon} ${pc.name}</option>`);
+            return;
+          }
           const en = ENEMY_DB[id];
           if (!en) return;
           opts.push(`<option value="${id}"${selectedVal === id ? " selected" : ""}>${en.emoji} ${en.name}</option>`);
@@ -15368,18 +16130,9 @@
       el.btnPractice.addEventListener("click", () => {
         audio.init();
         run = createNewRun(true);
-        run.spells.push(
-          { id: "attup", level: 1 },
-          { id: "barrier", level: 1 },
-          { id: "focus", level: 1 },
-          { id: "bolt", level: 1 },
-          { id: "frost", level: 1 },
-          { id: "gale", level: 1 },
-          { id: "quake", level: 1 },
-          { id: "exos", level: 1 },
-          { id: "drain", level: 1 },
-          { id: "meteor", level: 1 }
-        );
+        ["fire", "heal", "cleanse", "attup", "barrier", "focus", "bolt", "frost", "gale", "quake", "exos", "drain", "meteor"].forEach(sid => {
+          if (!run.spells.some(s => s.id === sid)) run.spells.push({ id: sid, level: 1 });
+        });
         startBattle("dummy");
       });
 
@@ -15438,10 +16191,15 @@
         btn.addEventListener("click", () => {
           const tab = btn.getAttribute("data-tab");
           document.querySelectorAll(".modal-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          document.getElementById("tabPaneGeneral").classList.toggle("active", tab === "general");
+          document.getElementById("tabPaneTiming").classList.toggle("active", tab === "timing");
           document.getElementById("tabPaneTracks").classList.toggle("active", tab === "tracks");
           document.getElementById("tabPaneEnemies").classList.toggle("active", tab === "enemies");
-          document.getElementById("tabPaneGeneral").classList.toggle("active", tab === "general");
-          if (tab !== "general" && typeof stopBtCalibration === "function") stopBtCalibration();
+          if (tab !== "timing" && typeof stopBtCalibration === "function") stopBtCalibration();
+          if (tab !== "tracks") {
+            if (typeof stopSyncPreview === "function") stopSyncPreview();
+            if (typeof stopBuiltinPreview === "function") stopBuiltinPreview();
+          }
         });
       });
 
@@ -16839,6 +17597,7 @@
 
       window.onload = () => {
         document.title = "BEAT SPELL ROGUE - リズム魔法ローグライク";
+        renderCharacterPicker();
         renderDifficultyPicker();
         renderTitleSpellExamples();
         syncSettingsUI();
@@ -17248,11 +18007,13 @@
             .trim();
           if (raw === DIFF_UNLOCK_PASS) {
             unlockDiffUpTo(20);
+            unlockCharsUpTo(CHAR_DB.length);
             updateDiffUnlockStatusUI();
             renderDifficultyPicker();
+            renderCharacterPicker();
             if (inp) inp.value = "";
             audio.playSpellSe("buff");
-            showToast("🔓 全難易度（Lv.0〜Lv.20）を解禁しました！");
+            showToast("🔓 全難易度（Lv.0〜Lv.20）＆全5キャラを解禁しました！");
           } else {
             audio.playHitSe(true);
             showToast("❌ パスワードが違います（4桁の数字）");
@@ -17331,10 +18092,16 @@
         if (diffHeadSpan) diffHeadSpan.textContent = en ? "🎼 Difficulty" : "🎼 難易度";
 
         // Settings Tabs & Tap SE Labels
-        const tabs = document.querySelectorAll(".modal-tab-btn");
-        if (tabs[0]) tabs[0].textContent = en ? "🎵 Music & BPM" : "🎵 曲の読込・BPM調整";
-        if (tabs[1]) tabs[1].textContent = en ? "🎭 Enemy & Scene BGM" : "🎭 敵・シーン曲割当";
-        if (tabs[2]) tabs[2].textContent = en ? "⚙️ SE, Timing & Export" : "⚙️ 判定・書出";
+        const setTabTxt = (dt, ja, enTxt) => {
+          const b = document.querySelector(`.modal-tab-btn[data-tab="${dt}"]`);
+          if (b) b.textContent = en ? enTxt : ja;
+        };
+        setTabTxt("general", "⚙️ 基本・操作", "⚙️ General");
+        setTabTxt("timing", "🎧 ズレ補正", "🎧 BT Timing");
+        setTabTxt("tracks", "🎵 曲管理", "🎵 Music");
+        setTabTxt("enemies", "👾 曲割当", "👾 BGM Map");
+        const sTitle = document.getElementById("settingsModalTitle");
+        if (sTitle) sTitle.textContent = en ? "⚙️ Settings & Music Customizer" : "⚙️ ゲーム設定・曲カスタマイズ";
 
         const lblCircleTitle = document.getElementById("lblCircleGuideTitle");
         if (lblCircleTitle) lblCircleTitle.textContent = en ? "Magic Circle Next-Beat Guide" : "魔法陣の次拍タイミングガイド";

@@ -33,14 +33,6 @@
       "loopStartBar": 0
     },
     {
-      "file": "seven_steel_petals.mp3",
-      "title": "seven_steel_petals",
-      "bpm": 82,
-      "offsetMs": 39,
-      "loopBars": 0,
-      "loopStartBar": 0
-    },
-    {
       "file": "titan_s_pace.mp3",
       "title": "titan_s_pace",
       "bpm": 125,
@@ -135,20 +127,28 @@
       "offsetMs": 106,
       "loopBars": 0,
       "loopStartBar": 0
+    },
+    {
+      "file": "the_bard_s_gambit.mp3",
+      "title": "the_bard_s_gambit",
+      "bpm": 150,
+      "offsetMs": 0,
+      "loopBars": 0,
+      "loopStartBar": 0
     }
   ],
   "enemySongs": {
     "slime": "url_a_map_of_morning.mp3",
     "sprout": "url_unbroken_pace.mp3",
     "griffin": "url_chasing_the_golden_horizon.mp3",
-    "nanaha": "url_seven_steel_petals.mp3",
+    "nanaha": "url_apex_performance.mp3",
     "ogre": "url_boss_fight_momentum.mp3",
     "golem": "url_titan_s_pace.mp3",
     "matador": "url_rooftop_gambit.mp3",
     "gatekeeper": "url_quickstep_for_the_gatekeeper.mp3",
     "arcade": "url_crown_of_the_arcade.mp3",
     "mammoth": "url_the_great_ivory_chase.mp3",
-    "phantom": "url_apex_performance.mp3",
+    "phantom": "url_the_bard_s_gambit.mp3",
     "boss": "url_the_clockwork_chase.mp3",
     "dummy": "meadow"
   },
