@@ -1570,6 +1570,80 @@
       color: var(--text-sub);
       margin-bottom: 6px;
     }
+        .asc-section-wrap {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.28);
+      width: 100%;
+    }
+    .asc-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: #fda4af;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .asc-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-height: 76px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .asc-pills-row .diff-pill {
+      flex: 0 0 calc(20% - 4px);
+      min-width: 54px;
+      padding: 4px 2px;
+    }
+    .diff-pill.locked {
+      opacity: 0.42;
+      filter: grayscale(0.6);
+      border-style: dashed;
+    }
+    .asc-mod-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+      width: 100%;
+    }
+    .asc-mod-tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+    .asc-mod-tag.good {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.48);
+      color: #a7f3d0;
+    }
+    .pad-btn.btn-guard.sealed {
+      opacity: 0.35 !important;
+      filter: grayscale(0.85);
+      border-color: #ef4444 !important;
+      background: rgba(69, 10, 10, 0.65) !important;
+      position: relative;
+    }
+    .pad-btn.btn-guard.sealed::after {
+      content: "🚫封印";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #fca5a5;
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: inherit;
+    }
     .diff-pills {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -4660,6 +4734,20 @@
             </span>
           </div>
 
+          <div class="setting-row" id="diffUnlockRow">
+            <div class="setting-row-inline">
+              <span><b>🔓 難易度全解禁（Lv.0〜Lv.20）</b></span>
+              <span id="diffUnlockStatus" style="font-size:0.74rem;font-weight:800;color:#fde047;">現在: Lv.5まで解禁</span>
+            </div>
+            <div class="sync-subrow" style="margin-top:4px; align-items:center; gap:6px;">
+              <input class="select-input" id="inpDiffPass" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" style="flex:0 1 110px;text-align:center;font-weight:900;letter-spacing:0.15em;" placeholder="4桁パス">
+              <button class="sync-btn-sm accent" id="btnUnlockDiffPass" type="button">🔓 パスワード解除</button>
+            </div>
+            <span class="sync-hint">
+              通常はLv.5以降をクリアするごとに1段階ずつLv.20まで解禁されます。パスワード入力で最初から全レベルを解禁できます。
+            </span>
+          </div>
+
           <div class="setting-row">
             <div class="setting-row-inline">
               <span>左右ボタン列の上下位置</span>
@@ -6821,18 +6909,105 @@
        * GAME STATE
        * ======================== */
       const DIFFICULTY_DB = [
-        { level: 0, name: "ラルゴ",         en: "Largo",    tag: "攻撃なし・練習", hpMult: 0.65, dmgMult: 0.00, winMult: 1.30, goldMult: 0.85, freqLabel: "敵攻撃なし・純詠唱モード",       color: "#2dd4bf" },
-        { level: 1, name: "アダージョ",     en: "Adagio",   tag: "ゆるやか・入門", hpMult: 0.85, dmgMult: 0.85, winMult: 1.12, goldMult: 0.95, freqLabel: "攻撃頻度 低",                    color: "#34d399" },
-        { level: 2, name: "モデラート",     en: "Moderato", tag: "標準（基準）",   hpMult: 1.20, dmgMult: 1.15, winMult: 0.96, goldMult: 1.10, freqLabel: "頻度 標準・バフ/呪詛あり",       color: "#38bdf8" },
-        { level: 3, name: "アレグロ",       en: "Allegro",  tag: "疾走・上級",     hpMult: 1.55, dmgMult: 1.45, winMult: 0.84, goldMult: 1.30, freqLabel: "頻度↑↑・連撃&バフ強化",         color: "#fbbf24" },
-        { level: 4, name: "ヴィヴァーチェ", en: "Vivace",   tag: "激ムズ・猛攻",   hpMult: 2.25, dmgMult: 1.95, winMult: 0.74, goldMult: 1.55, freqLabel: "急上昇・常時連撃&バフ乱舞",     color: "#fb923c" },
-        { level: 5, name: "プレスト",       en: "Presto",   tag: "極限・地獄",     hpMult: 3.10, dmgMult: 2.55, winMult: 0.65, goldMult: 1.85, freqLabel: "極限MAX・毎小節猛攻＆三重連撃", color: "#f43f5e" }
+        { level: 0,  name: "ラルゴ",           en: "Largo",         tag: "攻撃なし・練習", hpMult: 0.65, dmgMult: 0.00, winMult: 1.30, goldMult: 0.85, freqLabel: "敵攻撃なし・純詠唱モード",             color: "#2dd4bf" },
+        { level: 1,  name: "アダージョ",       en: "Adagio",        tag: "ゆるやか・入門", hpMult: 0.85, dmgMult: 0.85, winMult: 1.12, goldMult: 0.95, freqLabel: "攻撃頻度 低",                          color: "#34d399" },
+        { level: 2,  name: "モデラート",       en: "Moderato",      tag: "標準（基準）",   hpMult: 1.20, dmgMult: 1.15, winMult: 0.96, goldMult: 1.10, freqLabel: "頻度 標準・バフ/呪詛あり",             color: "#38bdf8" },
+        { level: 3,  name: "アレグロ",         en: "Allegro",       tag: "疾走・上級",     hpMult: 1.55, dmgMult: 1.45, winMult: 0.84, goldMult: 1.30, freqLabel: "頻度↑↑・連撃&バフ強化",               color: "#fbbf24" },
+        { level: 4,  name: "ヴィヴァーチェ",   en: "Vivace",        tag: "激ムズ・猛攻",   hpMult: 2.25, dmgMult: 1.95, winMult: 0.74, goldMult: 1.55, freqLabel: "急上昇・常時連撃&バフ乱舞",           color: "#fb923c" },
+        { level: 5,  name: "プレスト",         en: "Presto",        tag: "極限・地獄",     hpMult: 3.10, dmgMult: 2.55, winMult: 0.65, goldMult: 1.85, freqLabel: "極限・毎小節猛攻＆三重連撃",           color: "#f43f5e" },
+        { level: 6,  name: "昇天 I",           en: "Ascension 1",   tag: "ハート2",        hpMult: 3.35, dmgMult: 2.70, winMult: 0.63, goldMult: 1.90, freqLabel: "初期ハート2 / 敵ステータス上昇",       color: "#fb7185" },
+        { level: 7,  name: "昇天 II",          en: "Ascension 2",   tag: "店+25%",         hpMult: 3.55, dmgMult: 2.85, winMult: 0.62, goldMult: 1.95, freqLabel: "ショップ+25% / 連撃頻度UP",            color: "#fb7185" },
+        { level: 8,  name: "昇天 III",         en: "Ascension 3",   tag: "魔Lv上限7",      hpMult: 3.75, dmgMult: 3.00, winMult: 0.60, goldMult: 2.00, freqLabel: "魔法上限Lv.7 / 弱体呪詛3小節",         color: "#f472b6" },
+        { level: 9,  name: "昇天 IV",          en: "Ascension 4",   tag: "強敵開幕障壁",   hpMult: 3.95, dmgMult: 3.15, winMult: 0.59, goldMult: 2.05, freqLabel: "エリート&ボス開幕障壁展開",            color: "#f472b6" },
+        { level: 10, name: "昇天 V",           en: "Ascension 5",   tag: "回復魔法禁止",   hpMult: 4.15, dmgMult: 3.25, winMult: 0.58, goldMult: 2.15, freqLabel: "🚫 魔法回復不能（ガード勝負）",        color: "#e879f9" },
+        { level: 11, name: "昇天 VI",          en: "Ascension 6",   tag: "魔Lv5・弱体強",  hpMult: 4.35, dmgMult: 3.40, winMult: 0.57, goldMult: 2.20, freqLabel: "魔法上限Lv.5 / 弱体デバフ-35%",        color: "#e879f9" },
+        { level: 12, name: "昇天 VII",         en: "Ascension 7",   tag: "HP80・店+40%",   hpMult: 4.55, dmgMult: 3.55, winMult: 0.56, goldMult: 2.25, freqLabel: "最大HP80 / ショップ+40%",              color: "#c084fc" },
+        { level: 13, name: "昇天 VIII",        en: "Ascension 8",   tag: "魔法4枠・敵強",  hpMult: 4.75, dmgMult: 3.70, winMult: 0.55, goldMult: 2.30, freqLabel: "魔法最大4枠 / 敵バフ3小節持続",        color: "#c084fc" },
+        { level: 14, name: "昇天 IX",          en: "Ascension 9",   tag: "ハート1",        hpMult: 5.00, dmgMult: 3.85, winMult: 0.54, goldMult: 2.40, freqLabel: "初期ハート1 / 回復禁止の極致",         color: "#a855f7" },
+        { level: 15, name: "昇天 X",           en: "Ascension 10",  tag: "ガード不能",     hpMult: 5.10, dmgMult: 3.50, winMult: 0.55, goldMult: 2.50, freqLabel: "🚫 ガード不能 / 💚 魔法回復復活！",     color: "#f59e0b" },
+        { level: 16, name: "昇天 XI",          en: "Ascension 11",  tag: "魔Lv上限4",      hpMult: 5.35, dmgMult: 3.65, winMult: 0.54, goldMult: 2.60, freqLabel: "ガード不能 / 魔法上限Lv.4",            color: "#f59e0b" },
+        { level: 17, name: "昇天 XII",         en: "Ascension 12",  tag: "開幕弱体",       hpMult: 5.60, dmgMult: 3.80, winMult: 0.53, goldMult: 2.70, freqLabel: "全戦・開幕弱体化(2小節)で開始",        color: "#fb923c" },
+        { level: 18, name: "昇天 XIII",        en: "Ascension 13",  tag: "魔法3枠・回復↓", hpMult: 5.90, dmgMult: 3.95, winMult: 0.52, goldMult: 2.80, freqLabel: "魔法最大3枠 / 回復量-25%",             color: "#f97316" },
+        { level: 19, name: "昇天 XIV",         en: "Ascension 14",  tag: "全敵開幕バフ",   hpMult: 6.25, dmgMult: 4.15, winMult: 0.51, goldMult: 2.95, freqLabel: "全敵開幕ATK↑&障壁 / 店+60%",           color: "#ef4444" },
+        { level: 20, name: "昇天 MAX",         en: "Ascension MAX", tag: "究極試練",       hpMult: 6.75, dmgMult: 4.40, winMult: 0.50, goldMult: 3.20, freqLabel: "🔥 究極：10小節〜敵激昂(+15%/小節)",   color: "#fde047" }
       ];
+
+      const DIFF_UNLOCK_LS_KEY = "beat_spell_rogue_max_diff_v1";
+      const DIFF_UNLOCK_PASS = "5050";
+
+      function getMaxUnlockedDiff() {
+        const raw = Number(localStorage.getItem(DIFF_UNLOCK_LS_KEY));
+        if (!isNaN(raw) && raw >= 5) return Math.min(20, Math.round(raw));
+        return 5;
+      }
+
+      function unlockDiffUpTo(lv) {
+        const cur = getMaxUnlockedDiff();
+        const next = Math.max(cur, Math.min(20, Math.round(lv)));
+        localStorage.setItem(DIFF_UNLOCK_LS_KEY, String(next));
+        return next > cur ? next : 0;
+      }
 
       function getDifficultyDef(lv) {
         const parsed = (lv === 0 || lv === "0") ? 0 : (lv === undefined || lv === null || lv === "" || isNaN(Number(lv)) ? 2 : Number(lv));
-        const n = Math.max(0, Math.min(5, Math.round(parsed)));
+        const n = Math.max(0, Math.min(20, Math.round(parsed)));
         return DIFFICULTY_DB.find(d => d.level === n) || DIFFICULTY_DB[2];
+      }
+
+      function getAscensionMods(lv, isArena = false, isPractice = false) {
+        const n = (isArena || isPractice) ? 0 : Math.max(0, Math.min(20, Math.round(Number(lv) || 0)));
+        const noGuard = n >= 15;
+        const noSpellHeal = n >= 10 && n <= 14;
+        const maxHearts = n >= 14 ? 1 : (n >= 6 ? 2 : 3);
+        const startMaxHp = n >= 12 ? 80 : 100;
+        const shopPriceMult = n >= 19 ? 1.60 : (n >= 12 ? 1.40 : (n >= 7 ? 1.25 : 1.0));
+        const spellLevelCap = n >= 16 ? 4 : (n >= 11 ? 5 : (n >= 8 ? 7 : 99));
+        const maxSpells = n >= 18 ? 3 : (n >= 13 ? 4 : 5);
+        const weakDuration = n >= 8 ? 3 : 2;
+        const weakDmgMult = n >= 11 ? 0.65 : 0.75;
+        const enemyBuffDuration = n >= 13 ? 3 : 2;
+        const healMult = n >= 18 ? 0.75 : 1.0;
+        const eliteStartShield = n >= 9;
+        const playerStartWeak = n >= 17;
+        const allStartBuffs = n >= 19;
+        const enrageMeasure = n >= 20 ? 10 : 0;
+
+        const tags = [];
+        if (maxHearts < 3) tags.push({ text: `❤️ハート${maxHearts}`, good: false });
+        if (startMaxHp < 100) tags.push({ text: `HP${startMaxHp}`, good: false });
+        if (shopPriceMult > 1) tags.push({ text: `店+${Math.round((shopPriceMult - 1) * 100)}%`, good: false });
+        if (spellLevelCap < 99) tags.push({ text: `魔Lv上限${spellLevelCap}`, good: false });
+        if (maxSpells < 5) tags.push({ text: `魔法${maxSpells}枠`, good: false });
+        if (weakDuration > 2 || weakDmgMult < 0.75) tags.push({ text: `弱体${weakDuration}小節/-${Math.round((1 - weakDmgMult) * 100)}%`, good: false });
+        if (eliteStartShield && !allStartBuffs) tags.push({ text: "強敵開幕障壁", good: false });
+        if (allStartBuffs) tags.push({ text: "全敵開幕ATK↑&障壁", good: false });
+        if (noSpellHeal) tags.push({ text: "🚫魔法回復不能", good: false });
+        if (noGuard) {
+          tags.push({ text: "🚫ガード不能", good: false });
+          tags.push({ text: healMult < 1 ? "💚回復復活(-25%)" : "💚魔法回復復活", good: true });
+        }
+        if (playerStartWeak) tags.push({ text: "開幕弱体2小節", good: false });
+        if (enrageMeasure > 0) tags.push({ text: `🔥${enrageMeasure}小節〜激昂`, good: false });
+
+        return {
+          level: n,
+          noGuard,
+          noSpellHeal,
+          maxHearts,
+          startMaxHp,
+          shopPriceMult,
+          spellLevelCap,
+          maxSpells,
+          weakDuration,
+          weakDmgMult,
+          enemyBuffDuration,
+          healMult,
+          eliteStartShield,
+          playerStartWeak,
+          allStartBuffs,
+          enrageMeasure,
+          tags
+        };
       }
 
       const settings = {
@@ -6862,7 +7037,7 @@
           if (typeof parsed.showCircleGuide === "boolean") settings.showCircleGuide = parsed.showCircleGuide;
           if (typeof parsed.bgmMode === "string" && parsed.bgmMode !== "custom") settings.bgmMode = parsed.bgmMode;
           if (typeof parsed.customClick === "boolean") settings.customClick = parsed.customClick;
-          if (typeof parsed.difficulty === "number" && parsed.difficulty >= 0 && parsed.difficulty <= 5) settings.difficulty = Math.round(parsed.difficulty);
+          if (typeof parsed.difficulty === "number" && parsed.difficulty >= 0 && parsed.difficulty <= 20) settings.difficulty = Math.min(getMaxUnlockedDiff(), Math.round(parsed.difficulty));
           if (typeof parsed.padPosPct === "number" && parsed.padPosPct >= 0 && parsed.padPosPct <= 100) settings.padPosPct = Math.round(parsed.padPosPct);
           if (parsed.enemySongs && typeof parsed.enemySongs === "object") settings.enemySongs = parsed.enemySongs;
           if (parsed.sceneSongs && typeof parsed.sceneSongs === "object") settings.sceneSongs = parsed.sceneSongs;
@@ -7161,6 +7336,16 @@
 
       const MAX_SPELLS = 5;
 
+      function getCurrentMaxSpells() {
+        if (!run || run.isPractice || run.isArena) return MAX_SPELLS;
+        return getAscensionMods(run.difficulty).maxSpells;
+      }
+
+      function getCurrentSpellLevelCap() {
+        if (!run || run.isPractice || run.isArena) return 99;
+        return getAscensionMods(run.difficulty).spellLevelCap;
+      }
+
       function createNewRun(isPractice = false) {
         const diff = getDifficultyDef(settings.difficulty);
         const r = {
@@ -7169,10 +7354,10 @@
           floor: 1,
           maxFloors: 12,
           gold: 60,
-          hp: 100,
-          maxHp: 100,
-          hearts: 3,
-          maxHearts: 3,
+          hp: isPractice ? 100 : getAscensionMods(diff.level, false, isPractice).startMaxHp,
+          maxHp: isPractice ? 100 : getAscensionMods(diff.level, false, isPractice).startMaxHp,
+          hearts: isPractice ? 3 : getAscensionMods(diff.level, false, isPractice).maxHearts,
+          maxHearts: isPractice ? 3 : getAscensionMods(diff.level, false, isPractice).maxHearts,
           spells: [
             { id: "fire", level: 1 },
             { id: "heal", level: 1 }
@@ -7612,13 +7797,26 @@
       /* ========================
        * HUB / ROGUELIKE PROGRESSION
        * ======================== */
+      function updateDiffUnlockStatusUI() {
+        const stEl = document.getElementById("diffUnlockStatus");
+        if (!stEl) return;
+        const maxU = getMaxUnlockedDiff();
+        stEl.textContent = maxU >= 20 ? "✅ 全レベル（Lv.0〜20）解禁済み" : `現在: Lv.${maxU}まで解禁`;
+        stEl.style.color = maxU >= 20 ? "#34d399" : "#fde047";
+      }
+
       function renderDifficultyPicker() {
         if (!el.diffPills) return;
+        const maxU = getMaxUnlockedDiff();
+        if (settings.difficulty > maxU) {
+          settings.difficulty = maxU;
+          saveSettings();
+        }
         const cur = getDifficultyDef(settings.difficulty);
         el.diffCurrentBadge.textContent = `Lv.${cur.level} ${cur.name}（${cur.tag}）`;
         el.diffCurrentBadge.style.color = cur.color;
         el.diffPills.innerHTML = "";
-        DIFFICULTY_DB.forEach(d => {
+        DIFFICULTY_DB.filter(d => d.level <= 5).forEach(d => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "diff-pill" + (d.level === cur.level ? " active" : "");
@@ -7633,10 +7831,61 @@
           });
           el.diffPills.appendChild(btn);
         });
+
+        let ascWrap = document.getElementById("ascSectionWrap");
+        if (!ascWrap && el.diffPills.parentElement) {
+          ascWrap = document.createElement("div");
+          ascWrap.id = "ascSectionWrap";
+          ascWrap.className = "asc-section-wrap";
+          el.diffPills.insertAdjacentElement("afterend", ascWrap);
+        }
+        if (ascWrap) {
+          if (maxU > 5) {
+            ascWrap.style.display = "block";
+            ascWrap.innerHTML = `
+              <div class="asc-section-head">
+                <span>🔥 アセンション（Lv.6〜20）</span>
+                <span>解禁済: Lv.${maxU}/20</span>
+              </div>
+              <div class="asc-pills-row" id="ascPillsRow"></div>
+            `;
+            const row = ascWrap.querySelector("#ascPillsRow");
+            DIFFICULTY_DB.filter(d => d.level >= 6).forEach(d => {
+              const locked = d.level > maxU;
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "diff-pill" + (d.level === cur.level ? " active" : "") + (locked ? " locked" : "");
+              btn.style.setProperty("--diff-col", d.color);
+              btn.innerHTML = `<span class="dp-lv" style="color:${locked ? "#94a3b8" : d.color};">${locked ? "🔒" : ""}Lv.${d.level}</span><span class="dp-name">${locked ? "未解禁" : d.tag}</span>`;
+              btn.addEventListener("click", () => {
+                audio.init();
+                if (locked) {
+                  audio.playInputSe("GUARD");
+                  showToast(`🔒 Lv.${d.level - 1} をクリアすると解禁されます（設定からパスワード解除も可）`);
+                  return;
+                }
+                audio.playInputSe("STEP");
+                settings.difficulty = d.level;
+                saveSettings();
+                renderDifficultyPicker();
+              });
+              row.appendChild(btn);
+            });
+          } else {
+            ascWrap.style.display = "block";
+            ascWrap.innerHTML = `<div class="asc-section-head" style="color:#94a3b8;margin-bottom:0;"><span>🔒 アセンション Lv.6〜20：Lv.5クリアで順次解禁（設定のパスワードでも全解禁可）</span></div>`;
+          }
+        }
+
         const hpPct = Math.round(cur.hpMult * 100);
         const dmgPct = Math.round(cur.dmgMult * 100);
         const winPct = Math.round(cur.winMult * 100);
-        el.diffSummary.innerHTML = `<span>敵HP ${hpPct}% / 敵攻撃 ${dmgPct}% / 判定 ${winPct}%</span><span style="color:${cur.color}; font-weight:800;">${cur.freqLabel}</span>`;
+        const mods = getAscensionMods(cur.level);
+        const tagsHtml = mods.tags.length > 0
+          ? `<div class="asc-mod-tags">${mods.tags.map(t => `<span class="asc-mod-tag${t.good ? " good" : ""}">${t.text}</span>`).join("")}</div>`
+          : "";
+        el.diffSummary.innerHTML = `<span>敵HP ${hpPct}% / 敵攻撃 ${dmgPct}% / 判定 ${winPct}%</span><span style="color:${cur.color}; font-weight:800;">${cur.freqLabel}</span>${tagsHtml}`;
+        updateDiffUnlockStatusUI();
       }
 
       function getSpellLevelStepGain(levelBonus, lv) {
@@ -7743,7 +7992,7 @@
           if (hasRelic("thunder_brooch") && def.isTechnical) mult *= 1.45;
           if (battle.enemyDef.weak === def.element) mult *= 1.5;
           else if (battle.enemyDef.resist === def.element) mult *= 0.55;
-          if (battle.playerWeakMeasures > 0) mult *= 0.75;
+          if (battle.playerWeakMeasures > 0) mult *= (battle.ascMods ? battle.ascMods.weakDmgMult : 0.75);
           if (battle.enemyShieldMeasures > 0) mult *= 0.70;
         } else {
           if (hasRelic("flame_pendant") && def.element === "fire") mult *= 1.4;
@@ -7828,7 +8077,7 @@
         }
 
         if (el.hubSpellsTitle) {
-          el.hubSpellsTitle.textContent = `習得中の魔法（${run.spells.length}/${MAX_SPELLS}・どの表拍からでも開始可）`;
+          el.hubSpellsTitle.textContent = `習得中の魔法（${run.spells.length}/${getCurrentMaxSpells()}・どの表拍からでも開始可）`;
         }
         el.hubSpells.innerHTML = "";
         run.spells.forEach(sp => {
@@ -8187,7 +8436,14 @@
                 icon: "🎲", title: "ランダムな楽譜を読む", meta: "無料 → ランダム魔法Lv+1",
                 desc: "どの魔法が強化されるかは運次第。",
                 onPick: () => {
-                  const sp = run.spells[Math.floor(Math.random() * run.spells.length)];
+                  const cap = getCurrentSpellLevelCap();
+                  const cands = run.spells.filter(s => s.level < cap);
+                  if (cands.length === 0) {
+                    showToast(`🔒 全魔法が難易度上限（Lv.${cap}）に達しているため強化できませんでした`);
+                    onDone();
+                    return;
+                  }
+                  const sp = cands[Math.floor(Math.random() * cands.length)];
                   sp.level++;
                   run.upgradedSpell = true;
                   showToast(`${SPELL_DB[sp.id].name} が Lv.${sp.level} になった！`);
@@ -8356,7 +8612,7 @@
             sold: false,
             isSubFlow: true,
             buy: (reopen) => {
-              if (run.spells.length >= MAX_SPELLS) {
+              if (run.spells.length >= getCurrentMaxSpells()) {
                 openSpellReplace(def, () => reopen());
               } else {
                 run.spells.push({ id: def.id, level: 1 });
@@ -8388,6 +8644,10 @@
           });
         });
 
+        const shopMult = (run && !run.isPractice && !run.isArena) ? getAscensionMods(run.difficulty).shopPriceMult : 1.0;
+        if (shopMult > 1.0) {
+          stock.forEach(it => { it.price = Math.round(it.price * shopMult); });
+        }
         function renderShopUI() {
           switchScreen("hub");
           showHubSubView();
@@ -8583,14 +8843,23 @@
         renderHubStatus();
         el.hubHeading.textContent = "戦闘勝利！魔法をレベルアップ";
         el.hubSub.textContent = "強化前後の数値を見比べて、強化する魔法を1つ選択しよう";
+        const lvCap = getCurrentSpellLevelCap();
         const choices = run.spells.map(sp => {
           const def = SPELL_DB[sp.id];
+          const atCap = sp.level >= lvCap;
           return {
-            icon: def.icon,
-            title: `${def.name} Lv.${sp.level} → Lv.${sp.level + 1}`,
-            diagramHtml: `${renderSpellDiagramSVG(def, 0, false)}${getSpellStatsHtml(def, sp.level, sp.level + 1)}`,
-            desc: def.desc,
+            icon: atCap ? "🔒" : def.icon,
+            title: atCap ? `${def.name} Lv.${sp.level}（上限）` : `${def.name} Lv.${sp.level} → Lv.${sp.level + 1}`,
+            diagramHtml: atCap
+              ? `${renderSpellDiagramSVG(def, 0, false)}${getSpellStatsHtml(def, sp.level, null)}`
+              : `${renderSpellDiagramSVG(def, 0, false)}${getSpellStatsHtml(def, sp.level, sp.level + 1)}`,
+            desc: atCap ? `この難易度では魔法レベル上限 Lv.${lvCap} のため強化できません。` : def.desc,
+            disabled: atCap,
             onPick: () => {
+              if (atCap) {
+                showToast(`🔒 この難易度の魔法レベル上限は Lv.${lvCap} です`);
+                return;
+              }
               sp.level++;
               run.upgradedSpell = true;
               showToast(`${def.name}がLv.${sp.level}になった！`);
@@ -8616,7 +8885,7 @@
         showHubSubView();
         renderHubStatus();
         hubExtraSpellIds = [newDef.id];
-        el.hubHeading.textContent = `🔄 魔法の入れ替え（上限 ${MAX_SPELLS}/${MAX_SPELLS}）`;
+        el.hubHeading.textContent = `🔄 魔法の入れ替え（上限 ${getCurrentMaxSpells()}/${getCurrentMaxSpells()}）`;
         el.hubSub.textContent = `外す魔法を選ぶと「${newDef.icon}${newDef.name}」に入れ替わり、元の魔法のレベルを引き継ぎます`;
 
         const replaceChoices = run.spells.map((sp, idx) => {
@@ -8661,10 +8930,10 @@
           return;
         }
         hubExtraSpellIds = picks.map(p => p.id);
-        const isFull = run.spells.length >= MAX_SPELLS;
+        const isFull = run.spells.length >= getCurrentMaxSpells();
         el.hubHeading.textContent = isFull
-          ? `🔮 古代の魔法陣（所持上限 ${run.spells.length}/${MAX_SPELLS}・入替可）`
-          : `🔮 古代の魔法陣（所持 ${run.spells.length}/${MAX_SPELLS}）`;
+          ? `🔮 古代の魔法陣（所持上限 ${run.spells.length}/${getCurrentMaxSpells()}・入替可）`
+          : `🔮 古代の魔法陣（所持 ${run.spells.length}/${getCurrentMaxSpells()}）`;
         el.hubSub.textContent = isFull
           ? "所持上限のため、選んだ魔法は手持ちと入れ替え（レベル引き継ぎ）になります"
           : "譜面と性能値を確認して、新しく習得する魔法を1つ選ぼう";
@@ -8674,7 +8943,7 @@
           diagramHtml: `${renderSpellDiagramSVG(def, 0, false)}${getSpellStatsHtml(def, 1, null)}`,
           desc: def.desc,
           onPick: () => {
-            if (run.spells.length >= MAX_SPELLS) {
+            if (run.spells.length >= getCurrentMaxSpells()) {
               openSpellReplace(def, onDone);
             } else {
               run.spells.push({ id: def.id, level: 1 });
@@ -8932,6 +9201,24 @@
         }
 
         if (el.battleResultOverlay) el.battleResultOverlay.classList.remove("open");
+        const ascMods = getAscensionMods(run ? run.difficulty : 0, Boolean(run && run.isArena), Boolean(run && run.isPractice));
+        battle.ascMods = ascMods;
+        if (ascMods.allStartBuffs) {
+          battle.enemyAtkUpMeasures = ascMods.enemyBuffDuration;
+          battle.enemyAtkUpMaxMeasures = ascMods.enemyBuffDuration;
+          battle.enemyShieldMeasures = ascMods.enemyBuffDuration;
+          battle.enemyShieldMaxMeasures = ascMods.enemyBuffDuration;
+        } else if (ascMods.eliteStartShield && (isElite || isBoss)) {
+          battle.enemyShieldMeasures = ascMods.enemyBuffDuration;
+          battle.enemyShieldMaxMeasures = ascMods.enemyBuffDuration;
+        }
+        if (ascMods.playerStartWeak) {
+          battle.playerWeakMeasures = 2;
+          battle.playerWeakMaxMeasures = 2;
+        }
+        document.querySelectorAll('[data-act="GUARD"]').forEach(btn => {
+          btn.classList.toggle("sealed", Boolean(ascMods.noGuard));
+        });
         switchScreen("battle");
         buildCommandStrip();
         updateBattleHud();
@@ -9083,12 +9370,17 @@
                 act.dmg = Math.max(1, Math.round(act.dmg * 0.82));
                 act.label = `${act.label}・猛連撃`;
               }
-            } else if (act.beats.length === 2 && measureIdx % 2 === 1) {
+            } else if (act.beats.length === 2 && (measureIdx % 2 === 1 || lv >= 7)) {
               if (!act.beats.includes(3.5)) act.beats.push(3.5);
               act.beats.sort((a, b) => a - b);
-              act.dmg = Math.max(1, Math.round(act.dmg * 0.75));
+              act.dmg = Math.max(1, Math.round(act.dmg * (lv >= 14 ? 0.82 : 0.75)));
               act.label = `${act.label}・追撃`;
             }
+          }
+          if (lv >= 20 && measureIdx >= 10 && act.dmg > 0) {
+            const enrageMult = 1 + (measureIdx - 9) * 0.15;
+            act.dmg = Math.max(1, Math.round(act.dmg * enrageMult));
+            act.label = `🔥激昂 ${act.label}`;
           }
         }
 
@@ -9531,16 +9823,18 @@
 
         if (!isStunned && battle.currentAction.type === "enemy_buff_atk") {
           battle.enemyBuffAnim = 1;
-          battle.enemyAtkUpMeasures = 2;
-          battle.enemyAtkUpMaxMeasures = 2;
+          const bDur = (battle && battle.ascMods) ? battle.ascMods.enemyBuffDuration : 2;
+          battle.enemyAtkUpMeasures = bDur;
+          battle.enemyAtkUpMaxMeasures = bDur;
           audio.playSpellSe("buff");
           spawnSpellVfx("enemy_buff_atk");
           addPopup(0.83, 0.32, "🔥 ATK +35%", "#fb923c", "status");
           spawnParticles(0.81, 0.56, "#fb923c", 26);
         } else if (!isStunned && battle.currentAction.type === "enemy_buff_shield") {
           battle.enemyBuffAnim = 1;
-          battle.enemyShieldMeasures = 2;
-          battle.enemyShieldMaxMeasures = 2;
+          const bDur = (battle && battle.ascMods) ? battle.ascMods.enemyBuffDuration : 2;
+          battle.enemyShieldMeasures = bDur;
+          battle.enemyShieldMaxMeasures = bDur;
           audio.playSpellSe("barrier");
           spawnSpellVfx("enemy_buff_shield");
           addPopup(0.83, 0.32, "🛡️ 障壁 -30%", "#38bdf8", "status");
@@ -9613,6 +9907,11 @@
         }
 
         if (act === "GUARD") {
+          if (battle && battle.ascMods && battle.ascMods.noGuard) {
+            audio.playHitSe(true);
+            addPopup(0.28, 0.34, "🚫 ガード封印中！", "#f43f5e", "status");
+            return;
+          }
           audio.playInputSe("GUARD");
           battle.playerGuardAnim = 1;
           const winMult = (battle && battle.diff) ? battle.diff.winMult : 1.0;
@@ -9872,7 +10171,12 @@
         const lvBonusPct = calcBuffLvBonusPct(spellState.level);
 
         if (def.type === "heal") {
-          const arenaHealFactor = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.50) : 1.0;
+          const aMods = battle && battle.ascMods;
+          if (aMods && aMods.noSpellHeal) {
+            addPopup(0.18, 0.34, "🚫 魔法回復封印！", "#f43f5e", "status");
+            return;
+          }
+          const arenaHealFactor = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.50) : (aMods ? aMods.healMult : 1.0);
           const healAmt = Math.max(4, Math.round(baseVal * accMult * arenaHealFactor));
           run.hp = Math.min(run.maxHp, run.hp + healAmt);
           if (run.isOnlinePvp) syncOnlineMyHp();
@@ -9904,9 +10208,10 @@
             cleared.push("敵障壁消去");
           }
           const bonusMult = cleared.length > 0 ? 1.5 : 1.0;
-          const arenaHealPenalty = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.5) : 1.0;
-          const healAmt = Math.max(1, Math.round(baseVal * accMult * bonusMult * arenaHealPenalty));
-          run.hp = Math.min(run.maxHp, run.hp + healAmt);
+          const aMods = battle && battle.ascMods;
+          const arenaHealPenalty = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.5) : (aMods && aMods.noSpellHeal ? 0 : (aMods ? aMods.healMult : 1.0));
+          const healAmt = arenaHealPenalty <= 0 ? 0 : Math.max(1, Math.round(baseVal * accMult * bonusMult * arenaHealPenalty));
+          if (healAmt > 0) run.hp = Math.min(run.maxHp, run.hp + healAmt);
           if (run.isOnlinePvp) syncOnlineMyHp();
           if (cleared.length > 0) {
             battle.combo += 2;
@@ -10049,7 +10354,7 @@
           tag += " RESIST";
         }
         if (battle.playerWeakMeasures > 0) {
-          mult *= 0.75;
+          mult *= (battle.ascMods ? battle.ascMods.weakDmgMult : 0.75);
         }
         if (battle.enemyShieldMeasures > 0) {
           if (def.id === "quake") {
@@ -10104,11 +10409,16 @@
         }
         if (def.type === "drain") {
           const baseHeal = calcDrainHeal(spellState.level);
-          const arenaHealPenalty = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.5) : 1.0;
-          const heal = Math.max(1, Math.round(baseHeal * accMult * arenaHealPenalty));
-          run.hp = Math.min(run.maxHp, run.hp + heal);
-          if (run.isOnlinePvp) syncOnlineMyHp();
-          addPopup(0.18, 0.42, `+${heal}`, "#c084fc", "num");
+          const aMods = battle && battle.ascMods;
+          const arenaHealPenalty = (run && run.isArena) ? (getArenaSuddenDeathMult() > 1 ? 0.25 : 0.5) : (aMods && aMods.noSpellHeal ? 0 : (aMods ? aMods.healMult : 1.0));
+          const heal = arenaHealPenalty <= 0 ? 0 : Math.max(1, Math.round(baseHeal * accMult * arenaHealPenalty));
+          if (heal > 0) {
+            run.hp = Math.min(run.maxHp, run.hp + heal);
+            if (run.isOnlinePvp) syncOnlineMyHp();
+            addPopup(0.18, 0.42, `+${heal}`, "#c084fc", "num");
+          } else {
+            addPopup(0.18, 0.42, "🚫回復封印", "#f43f5e", "status");
+          }
         }
       }
 
@@ -10254,8 +10564,9 @@
               addPopup(0.18, 0.28, "バフ解除!", "#c084fc", "status");
             }
             if (hitType === "curse") {
-              battle.playerWeakMeasures = 2;
-              battle.playerWeakMaxMeasures = 2;
+              const wDur = (battle && battle.ascMods) ? battle.ascMods.weakDuration : 2;
+              battle.playerWeakMeasures = wDur;
+              battle.playerWeakMaxMeasures = wDur;
               addPopup(0.18, 0.28, "⬇️ 魔力弱体 -25%", "#e879f9", "status");
             }
 
@@ -10293,7 +10604,7 @@
         }
       }
 
-      const SCORE_DIFF_MULT = { 0: 0.3, 1: 0.8, 2: 1.1, 3: 1.6, 4: 2.3, 5: 3.2 };
+      const SCORE_DIFF_MULT = { 0: 0.3, 1: 0.8, 2: 1.1, 3: 1.6, 4: 2.3, 5: 3.2, 6: 3.6, 7: 4.0, 8: 4.5, 9: 5.0, 10: 5.6, 11: 6.2, 12: 6.8, 13: 7.4, 14: 8.0, 15: 8.6, 16: 9.2, 17: 9.8, 18: 10.5, 19: 11.2, 20: 12.0 };
       const SCORE_BOARD_KEY = "beat_spell_rogue_scores_v1";
 
       function getScoreDiffMult(level) {
@@ -10490,6 +10801,10 @@
         const bonuses = [];
         const earnedTags = [];
 
+        let newlyUnlockedDiff = 0;
+        if (victory && !run.isPractice && !run.isArena && resDiff.level >= 5 && resDiff.level < 20) {
+          newlyUnlockedDiff = unlockDiffUpTo(resDiff.level + 1);
+        }
         if (victory) {
           bonuses.push({ label: `👑 ダンジョンクリア基本 (×${diffMult})`, pts: Math.round(3000 * diffMult) });
           if (!run.learnedNewSpell) {
@@ -10541,7 +10856,13 @@
         }
 
         el.resultStars.textContent = victory ? "★".repeat(stars) + "☆".repeat(5 - stars) : "💔 GAME OVER";
-        el.resultTitle.textContent = victory ? "DUNGEON CLEAR!" : `FLOOR ${run.floor} で力尽きた…`;
+        el.resultTitle.textContent = victory
+          ? (newlyUnlockedDiff ? `DUNGEON CLEAR! 🔓 Lv.${newlyUnlockedDiff} 解禁！` : "DUNGEON CLEAR!")
+          : `FLOOR ${run.floor} で力尽きた…`;
+        if (newlyUnlockedDiff) {
+          showToast(`🔓 新難易度 Lv.${newlyUnlockedDiff} が解禁されました！`);
+          renderDifficultyPicker();
+        }
         el.resultDesc.textContent = victory
           ? "見事なビートとビルドで魔王アルカディアを撃破した！"
           : "次はジャストガードやレリックの組み合わせを変えて再挑戦しよう。";
@@ -16402,6 +16723,28 @@
         if (btnCast) btnCast.addEventListener("click", () => { audio.init(); audio.playInputSe("CAST", true); });
         if (btnGuard) btnGuard.addEventListener("click", () => { audio.init(); audio.playInputSe("GUARD", true); });
 
+        const btnUnlockDiffPass = document.getElementById("btnUnlockDiffPass");
+      if (btnUnlockDiffPass) {
+        btnUnlockDiffPass.addEventListener("click", () => {
+          audio.init();
+          const inp = document.getElementById("inpDiffPass");
+          const raw = String(inp ? inp.value : "")
+            .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+            .trim();
+          if (raw === DIFF_UNLOCK_PASS) {
+            unlockDiffUpTo(20);
+            updateDiffUnlockStatusUI();
+            renderDifficultyPicker();
+            if (inp) inp.value = "";
+            audio.playSpellSe("buff");
+            showToast("🔓 全難易度（Lv.0〜Lv.20）を解禁しました！");
+          } else {
+            audio.playHitSe(true);
+            showToast("❌ パスワードが違います（4桁の数字）");
+          }
+        });
+      }
+      updateDiffUnlockStatusUI();
         const btnCircleGuide = document.getElementById("btnToggleCircleGuide");
         function syncCircleGuideUI() {
           if (!btnCircleGuide) return;
