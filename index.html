@@ -4703,15 +4703,88 @@
             <input type="range" id="tapSeVolSlider" min="0" max="150" step="10" value="100">
           </div>
 
-          <div class="setting-row">
+          <div class="setting-row" id="btTimingRow">
             <div class="setting-row-inline">
-              <span>判定タイミング補正</span>
-              <b id="offsetValue">0 ms</b>
+              <span><b>🎧🎮 Bluetooth遅延・タイミング補正</b></span>
+              <span id="btTotalOffsetBadge" style="font-size:0.72rem;font-weight:800;color:var(--accent-step);">合計判定補正: 0 ms</span>
             </div>
-            <input type="range" id="offsetSlider" min="-120" max="120" step="5" value="0">
-            <span class="sync-hint">
-              入力が「遅い」と感じる場合はプラス側へ調整
-            </span>
+            <div class="sync-subrow" style="margin-top:2px; flex-wrap:wrap; gap:4px;">
+              <button class="sync-btn-sm" id="btnBtPresetWired" type="button">🔌 標準 (0ms)</button>
+              <button class="sync-btn-sm" id="btnBtPresetEar180" type="button">🎧 BTイヤホン (+180ms)</button>
+              <button class="sync-btn-sm" id="btnBtPresetEar280" type="button">🎧 BT大遅延 (+280ms)</button>
+              <button class="sync-btn-sm" id="btnBtPresetPad40" type="button">🎮 BTコントローラー (+40ms)</button>
+            </div>
+
+            <div style="margin-top:6px;">
+              <div class="setting-row-inline">
+                <span>🎧 音声・映像ズレ補正（イヤホン遅延）</span>
+                <b id="offsetValue" style="color:var(--gold);">0 ms</b>
+              </div>
+              <input type="range" id="offsetSlider" min="-200" max="500" step="5" value="0">
+              <div class="sync-subrow" style="margin-top:2px; gap:4px; flex-wrap:wrap;">
+                <button class="sync-btn-sm" id="btnAudioOffM50" type="button">-50</button>
+                <button class="sync-btn-sm" id="btnAudioOffM10" type="button">-10</button>
+                <button class="sync-btn-sm" id="btnAudioOffM5" type="button">-5</button>
+                <button class="sync-btn-sm" id="btnAudioOff0" type="button">0</button>
+                <button class="sync-btn-sm" id="btnAudioOffP5" type="button">+5</button>
+                <button class="sync-btn-sm" id="btnAudioOffP10" type="button">+10</button>
+                <button class="sync-btn-sm" id="btnAudioOffP50" type="button">+50</button>
+              </div>
+              <span class="sync-hint">Bluetoothイヤホンで音が遅れる場合はプラス側へ（映像と判定が音に追従します）</span>
+              <div id="btTapSeTip" style="display:none; margin-top:4px; padding:5px 8px; border-radius:7px; background:rgba(251,146,60,0.14); border:1px solid rgba(251,146,60,0.45); font-size:0.72rem; color:#ffedd5; align-items:center; justify-content:space-between; gap:6px;">
+                <span>💡 BTイヤホン時は「戦闘タップSE」をOFFにするとズレ感なく快適です</span>
+                <button class="sync-btn-sm warn" id="btnBtDisableTapSe" type="button" style="white-space:nowrap;">SEをOFF</button>
+              </div>
+            </div>
+
+            <div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(71,85,105,0.45);">
+              <div class="setting-row-inline">
+                <span>🎮 入力・判定ズレ補正（コントローラー遅延）</span>
+                <b id="inputOffsetValue" style="color:var(--accent-step);">0 ms</b>
+              </div>
+              <input type="range" id="inputOffsetSlider" min="-150" max="250" step="5" value="0">
+              <div class="sync-subrow" style="margin-top:2px; gap:4px; flex-wrap:wrap;">
+                <button class="sync-btn-sm" id="btnInputOffM20" type="button">-20</button>
+                <button class="sync-btn-sm" id="btnInputOffM5" type="button">-5</button>
+                <button class="sync-btn-sm" id="btnInputOff0" type="button">0</button>
+                <button class="sync-btn-sm" id="btnInputOffP5" type="button">+5</button>
+                <button class="sync-btn-sm" id="btnInputOffP20" type="button">+20</button>
+              </div>
+              <span class="sync-hint">音と映像は合っているのにボタン判定だけ遅れる（LATEになる）場合はプラス側へ</span>
+            </div>
+
+            <div style="margin-top:8px; padding:8px; border-radius:9px; background:rgba(9,13,24,0.65); border:1px solid rgba(56,189,248,0.32);">
+              <div class="setting-row-inline" style="margin-bottom:5px;">
+                <span style="font-weight:800; color:#e0f2fe;">🎯 自動タップ測定（ズレ自動検出）</span>
+                <div class="sync-beat-dots" id="btCalibDots">
+                  <span class="sync-dot beat1"></span>
+                  <span class="sync-dot"></span>
+                  <span class="sync-dot"></span>
+                  <span class="sync-dot"></span>
+                </div>
+              </div>
+              <div class="sync-subrow" style="gap:4px; margin-bottom:5px; flex-wrap:wrap;">
+                <button class="sync-btn-sm accent" id="btnBtCalibModeAudio" type="button">🎧 イヤホン遅延を測定</button>
+                <button class="sync-btn-sm" id="btnBtCalibModeInput" type="button">🎮 コントローラー遅延を測定</button>
+                <button class="sync-btn-sm" id="btnBtCalibToggle" type="button" style="margin-left:auto;">▶ 測定スタート</button>
+              </div>
+              <button class="sync-btn-sm" id="btnBtCalibTap" type="button" disabled style="width:100%; padding:10px 8px; font-size:0.82rem; font-weight:900; border-color:rgba(56,189,248,0.45); background:rgba(30,41,59,0.85);">
+                👆 測定スタート後、クリック音に合わせて8回タップ（キー・コントローラー対応）
+              </button>
+              <div class="setting-row-inline" style="margin-top:5px;">
+                <span id="btCalibStatus" class="sync-hint" style="color:#cbd5e1;">イヤホン遅延を先に測定→必要ならコントローラー遅延を測定してください</span>
+                <button class="sync-btn-sm playing" id="btnBtCalibApply" type="button" style="display:none; white-space:nowrap;">✅ 適用</button>
+              </div>
+            </div>
+
+            <div class="setting-row-inline" style="margin-top:6px;">
+              <span style="font-size:0.76rem;">📊 戦闘中に FAST / LATE (ms) を表示</span>
+              <button class="icon-btn" id="btnToggleTimingDiff" type="button">OFF</button>
+            </div>
+            <div style="margin-top:3px; padding:5px 8px; border-radius:7px; background:rgba(15,23,42,0.7); border:1px solid rgba(71,85,105,0.45); font-size:0.72rem; color:var(--text-sub);">
+              <div id="gamepadStatusBadge" style="font-weight:700; color:#cbd5e1;">🎮 Bluetoothコントローラー: 未接続（ボタンを押すと自動認識）</div>
+              <div style="margin-top:2px; opacity:0.85;">対応ボタン: A/X/←→/L1 = STEP ・ B/Y/↑/R1 = CAST ・ L2/R2/↓ = GUARD</div>
+            </div>
           </div>
 
           <div class="setting-row">
@@ -7012,6 +7085,8 @@
 
       const settings = {
         offsetMs: 0,
+        inputOffsetMs: 0,
+        showTimingDiff: false,
         showGuide: true,
         showCircleGuide: true,
         bgmMode: "auto",
@@ -7032,7 +7107,9 @@
           || localStorage.getItem("beat_spell_rogue_settings_v2");
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (typeof parsed.offsetMs === "number") settings.offsetMs = parsed.offsetMs;
+          if (typeof parsed.offsetMs === "number") settings.offsetMs = Math.max(-200, Math.min(500, Math.round(parsed.offsetMs)));
+          if (typeof parsed.inputOffsetMs === "number") settings.inputOffsetMs = Math.max(-150, Math.min(250, Math.round(parsed.inputOffsetMs)));
+          if (typeof parsed.showTimingDiff === "boolean") settings.showTimingDiff = parsed.showTimingDiff;
           if (typeof parsed.showGuide === "boolean") settings.showGuide = parsed.showGuide;
           if (typeof parsed.showCircleGuide === "boolean") settings.showCircleGuide = parsed.showCircleGuide;
           if (typeof parsed.bgmMode === "string" && parsed.bgmMode !== "custom") settings.bgmMode = parsed.bgmMode;
@@ -7048,6 +7125,14 @@
           if (parsed.trackOverrides && typeof parsed.trackOverrides === "object") settings.trackOverrides = parsed.trackOverrides;
         }
       } catch (e) {}
+
+      function getVisualOffsetSec() {
+        return (Number(settings.offsetMs) || 0) / 1000;
+      }
+
+      function getInputOffsetSec() {
+        return ((Number(settings.offsetMs) || 0) + (Number(settings.inputOffsetMs) || 0)) / 1000;
+      }
 
       function saveSettings() {
         try {
@@ -7510,6 +7595,20 @@
         btnExportTracksJson: document.getElementById("btnExportTracksJson"),
         offsetSlider: document.getElementById("offsetSlider"),
         offsetValue: document.getElementById("offsetValue"),
+        inputOffsetSlider: document.getElementById("inputOffsetSlider"),
+        inputOffsetValue: document.getElementById("inputOffsetValue"),
+        btTotalOffsetBadge: document.getElementById("btTotalOffsetBadge"),
+        btTapSeTip: document.getElementById("btTapSeTip"),
+        btnBtDisableTapSe: document.getElementById("btnBtDisableTapSe"),
+        btnToggleTimingDiff: document.getElementById("btnToggleTimingDiff"),
+        gamepadStatusBadge: document.getElementById("gamepadStatusBadge"),
+        btCalibDots: document.getElementById("btCalibDots"),
+        btnBtCalibModeAudio: document.getElementById("btnBtCalibModeAudio"),
+        btnBtCalibModeInput: document.getElementById("btnBtCalibModeInput"),
+        btnBtCalibToggle: document.getElementById("btnBtCalibToggle"),
+        btnBtCalibTap: document.getElementById("btnBtCalibTap"),
+        btCalibStatus: document.getElementById("btCalibStatus"),
+        btnBtCalibApply: document.getElementById("btnBtCalibApply"),
         btnToggleGuide: document.getElementById("btnToggleGuide"),
         padPosSlider: document.getElementById("padPosSlider"),
         padPosValue: document.getElementById("padPosValue"),
@@ -9862,7 +9961,7 @@
           if (battle.enemyDef && battle.enemyDef.id === "dummy" && !battle.isTutorial && (act === "STEP" || act === "CAST")) {
             audio.init();
             audio.playInputSe(act);
-            const tapNow = audio.getEventAudioTime(eventTimeStamp) - (settings.offsetMs / 1000);
+            const tapNow = audio.getEventAudioTime(eventTimeStamp) - getInputOffsetSec();
             const tapAbsBeat = getCurrentAbsBeat(tapNow);
             const bSec = getBeatSec(tapNow);
             const demoSteps = battle.demoPlay.steps || [];
@@ -9897,7 +9996,7 @@
         }
         audio.init();
 
-        const now = audio.getEventAudioTime(eventTimeStamp) - (settings.offsetMs / 1000);
+        const now = audio.getEventAudioTime(eventTimeStamp) - getInputOffsetSec();
         const beatSec = getBeatSec(now);
         const curAbsBeat = getCurrentAbsBeat(now);
 
@@ -10030,7 +10129,13 @@
               return;
             }
           }
-          const timeDiff = Math.abs((curAbsBeat - nearestOnBeat) * beatSec);
+          const signedDiffMs = Math.round((curAbsBeat - nearestOnBeat) * beatSec * 1000);
+          const timeDiff = Math.abs(signedDiffMs) / 1000;
+          const fmtTimingTag = (ms) => {
+            if (!settings.showTimingDiff) return "";
+            if (Math.abs(ms) <= 12) return ` (${ms >= 0 ? "+" : ""}${ms}ms)`;
+            return ms > 0 ? ` LATE +${ms}ms` : ` FAST ${ms}ms`;
+          };
 
           const startCandidates = run.spells.filter(sp => SPELL_DB[sp.id].pattern[0].act === act);
 
@@ -10039,7 +10144,7 @@
             run.stats.miss++;
             battle.battleStats.miss++;
             audio.playHitSe(true);
-            addPopup(0.5, 0.14, "MISS", "#f43f5e", "judge");
+            addPopup(0.5, 0.14, "MISS" + (startCandidates.length > 0 && nearestOnBeat >= 0 ? fmtTimingTag(signedDiffMs) : ""), "#f43f5e", "judge");
             updateCommandStripHighlights();
             updateBattleHud();
             return;
@@ -10057,11 +10162,11 @@
           if (grade === "PERFECT") {
             run.stats.perfect++;
             battle.battleStats.perfect++;
-            addPopup(0.5, 0.14, "PERFECT", "#38bdf8", "judge");
+            addPopup(0.5, 0.14, "PERFECT" + fmtTimingTag(signedDiffMs), "#38bdf8", "judge");
           } else {
             run.stats.good++;
             battle.battleStats.good++;
-            addPopup(0.5, 0.14, "GOOD", "#fbbf24", "judge");
+            addPopup(0.5, 0.14, "GOOD" + fmtTimingTag(signedDiffMs), "#fbbf24", "judge");
           }
 
           updateCommandStripHighlights();
@@ -10109,8 +10214,14 @@
 
         const bestDef = SPELL_DB[candidates[0].id];
         const targetBeat = bestDef.pattern[stepIdx].beat;
-        const diffSec = Math.abs((relBeat - targetBeat) * beatSec);
+        const signedDiffMs2 = Math.round((relBeat - targetBeat) * beatSec * 1000);
+        const diffSec = Math.abs(signedDiffMs2) / 1000;
         const grade = diffSec <= perfectWin ? "PERFECT" : "GOOD";
+        const timingTag2 = settings.showTimingDiff
+          ? (Math.abs(signedDiffMs2) <= 12
+              ? ` (${signedDiffMs2 >= 0 ? "+" : ""}${signedDiffMs2}ms)`
+              : (signedDiffMs2 > 0 ? ` LATE +${signedDiffMs2}ms` : ` FAST ${signedDiffMs2}ms`))
+          : "";
 
         battle.inputLog.push({ beat: targetBeat, act, grade });
         battle.playerAnim = 1;
@@ -10119,11 +10230,11 @@
         if (grade === "PERFECT") {
           run.stats.perfect++;
           battle.battleStats.perfect++;
-          addPopup(0.5, 0.14, "PERFECT", "#38bdf8", "judge");
+          addPopup(0.5, 0.14, "PERFECT" + timingTag2, "#38bdf8", "judge");
         } else {
           run.stats.good++;
           battle.battleStats.good++;
-          addPopup(0.5, 0.14, "GOOD", "#fbbf24", "judge");
+          addPopup(0.5, 0.14, "GOOD" + timingTag2, "#fbbf24", "judge");
         }
 
         const completed = candidates.find(sp =>
@@ -11031,7 +11142,7 @@
         const spellState = run.spells.find(s => s.id === spellId);
         if (!def || !spellState) return;
         audio.init();
-        const now = audio.getOutputAudioTime() - (settings.offsetMs / 1000);
+        const now = audio.getOutputAudioTime() - getVisualOffsetSec();
         const curAbsBeat = getCurrentAbsBeat(now);
         const startAbsBeat = getNextMeasureBeat1(curAbsBeat);
 
@@ -12806,7 +12917,7 @@
         lastFrameTime = ts;
 
         const audioOutNow = audio.getOutputAudioTime();
-        const visualNow = audioOutNow - (settings.offsetMs / 1000);
+        const visualNow = audioOutNow - getVisualOffsetSec();
         updateBattleSpellDemo(visualNow);
         checkEnemyAttacks(visualNow);
         if (!battle.demoPlay) checkCastTimeout(visualNow);
@@ -13826,6 +13937,19 @@
 
         el.offsetSlider.value = settings.offsetMs;
         el.offsetValue.textContent = `${settings.offsetMs > 0 ? "+" : ""}${settings.offsetMs} ms`;
+        if (el.inputOffsetSlider) el.inputOffsetSlider.value = settings.inputOffsetMs;
+        if (el.inputOffsetValue) el.inputOffsetValue.textContent = `${settings.inputOffsetMs > 0 ? "+" : ""}${settings.inputOffsetMs} ms`;
+        if (el.btTotalOffsetBadge) {
+          const tot = (Number(settings.offsetMs) || 0) + (Number(settings.inputOffsetMs) || 0);
+          el.btTotalOffsetBadge.textContent = `合計判定補正: ${tot > 0 ? "+" : ""}${tot} ms`;
+        }
+        if (el.btTapSeTip) {
+          el.btTapSeTip.style.display = (settings.offsetMs >= 80 && settings.tapSeEnabled) ? "flex" : "none";
+        }
+        if (el.btnToggleTimingDiff) {
+          el.btnToggleTimingDiff.textContent = settings.showTimingDiff ? "表示 ON" : "OFF";
+          el.btnToggleTimingDiff.classList.toggle("active", Boolean(settings.showTimingDiff));
+        }
         const pct = Math.max(0, Math.min(100, Number(settings.padPosPct) || 0));
         const topFlex = +(pct / 100).toFixed(3);
         const botFlex = +((100 - pct) / 100).toFixed(3);
@@ -15317,6 +15441,7 @@
           document.getElementById("tabPaneTracks").classList.toggle("active", tab === "tracks");
           document.getElementById("tabPaneEnemies").classList.toggle("active", tab === "enemies");
           document.getElementById("tabPaneGeneral").classList.toggle("active", tab === "general");
+          if (tab !== "general" && typeof stopBtCalibration === "function") stopBtCalibration();
         });
       });
 
@@ -15642,12 +15767,14 @@
         if (el.builtinPreviewInfo && !builtinPreview.active) {
           el.builtinPreviewInfo.textContent = `試聴対象: ${s.title} (${s.bpm} BPM・${s.genre})`;
         }
+        if (typeof ensureGamepadPolling === "function") ensureGamepadPolling();
         el.settingsModal.classList.add("open");
       }
 
       function closeSettings() {
         stopSyncPreview();
         stopBuiltinPreview();
+        if (typeof stopBtCalibration === "function") stopBtCalibration();
         el.settingsModal.classList.remove("open");
         resumeSceneBgmAfterModal();
       }
@@ -15915,10 +16042,392 @@
         showToast("tracks.json を書き出しました（audio/ フォルダへ配置してください）");
       });
 
-      el.offsetSlider.addEventListener("input", () => {
-        settings.offsetMs = Number(el.offsetSlider.value);
+      function setAudioOffsetMs(v) {
+        settings.offsetMs = Math.max(-200, Math.min(500, Math.round(Number(v) || 0)));
         syncSettingsUI();
         saveSettings();
+      }
+      function setInputOffsetMs(v) {
+        settings.inputOffsetMs = Math.max(-150, Math.min(250, Math.round(Number(v) || 0)));
+        syncSettingsUI();
+        saveSettings();
+      }
+
+      el.offsetSlider.addEventListener("input", () => setAudioOffsetMs(el.offsetSlider.value));
+      if (el.inputOffsetSlider) {
+        el.inputOffsetSlider.addEventListener("input", () => setInputOffsetMs(el.inputOffsetSlider.value));
+      }
+
+      const bindOffsetBtn = (id, fn) => {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener("click", fn);
+      };
+      bindOffsetBtn("btnAudioOffM50", () => setAudioOffsetMs(settings.offsetMs - 50));
+      bindOffsetBtn("btnAudioOffM10", () => setAudioOffsetMs(settings.offsetMs - 10));
+      bindOffsetBtn("btnAudioOffM5", () => setAudioOffsetMs(settings.offsetMs - 5));
+      bindOffsetBtn("btnAudioOff0", () => setAudioOffsetMs(0));
+      bindOffsetBtn("btnAudioOffP5", () => setAudioOffsetMs(settings.offsetMs + 5));
+      bindOffsetBtn("btnAudioOffP10", () => setAudioOffsetMs(settings.offsetMs + 10));
+      bindOffsetBtn("btnAudioOffP50", () => setAudioOffsetMs(settings.offsetMs + 50));
+
+      bindOffsetBtn("btnInputOffM20", () => setInputOffsetMs(settings.inputOffsetMs - 20));
+      bindOffsetBtn("btnInputOffM5", () => setInputOffsetMs(settings.inputOffsetMs - 5));
+      bindOffsetBtn("btnInputOff0", () => setInputOffsetMs(0));
+      bindOffsetBtn("btnInputOffP5", () => setInputOffsetMs(settings.inputOffsetMs + 5));
+      bindOffsetBtn("btnInputOffP20", () => setInputOffsetMs(settings.inputOffsetMs + 20));
+
+      bindOffsetBtn("btnBtPresetWired", () => {
+        setAudioOffsetMs(0);
+        setInputOffsetMs(0);
+        showToast("🔌 標準プリセット (0ms / 0ms) を適用しました");
+      });
+      bindOffsetBtn("btnBtPresetEar180", () => {
+        setAudioOffsetMs(180);
+        showToast("🎧 BTイヤホン標準 (+180ms) を適用しました");
+      });
+      bindOffsetBtn("btnBtPresetEar280", () => {
+        setAudioOffsetMs(280);
+        showToast("🎧 BTイヤホン大遅延 (+280ms) を適用しました");
+      });
+      bindOffsetBtn("btnBtPresetPad40", () => {
+        setInputOffsetMs(40);
+        showToast("🎮 BTコントローラー入力補正 (+40ms) を適用しました");
+      });
+
+      if (el.btnBtDisableTapSe) {
+        el.btnBtDisableTapSe.addEventListener("click", () => {
+          settings.tapSeEnabled = false;
+          const btBtn = document.getElementById("btnToggleTapSe");
+          if (btBtn) {
+            btBtn.textContent = "SE: OFF";
+            btBtn.classList.remove("accent");
+          }
+          syncSettingsUI();
+          saveSettings();
+          showToast("🔇 戦闘タップSEをOFFにしました（BTイヤホン向け）");
+        });
+      }
+
+      if (el.btnToggleTimingDiff) {
+        el.btnToggleTimingDiff.addEventListener("click", () => {
+          settings.showTimingDiff = !settings.showTimingDiff;
+          syncSettingsUI();
+          saveSettings();
+        });
+      }
+
+      /* ========================
+       * BLUETOOTH TIMING CALIBRATION (100 BPM, -150..+450ms Alias-Free)
+       * ======================== */
+      const btCalib = {
+        active: false,
+        mode: "audio", // "audio" | "input"
+        bpm: 100,
+        beatSec: 0.6,
+        startTime: 0,
+        nextBeatIdx: 0,
+        timerId: null,
+        rafId: null,
+        samples: [],
+        lastEstimateMs: null
+      };
+
+      function setBtCalibDots(activeIdx) {
+        if (!el.btCalibDots) return;
+        el.btCalibDots.querySelectorAll(".sync-dot").forEach((d, idx) => {
+          d.classList.toggle("active", idx === activeIdx);
+        });
+      }
+
+      function computeBtCalibEstimate(arr) {
+        if (!arr || !arr.length) return null;
+        const sorted = arr.slice().sort((a, b) => a - b);
+        const trimmed = sorted.length >= 5 ? sorted.slice(1, -1) : sorted;
+        const avg = trimmed.reduce((s, v) => s + v, 0) / trimmed.length;
+        return Math.round(avg / 5) * 5;
+      }
+
+      function syncBtCalibModeUI() {
+        if (el.btnBtCalibModeAudio) el.btnBtCalibModeAudio.classList.toggle("accent", btCalib.mode === "audio");
+        if (el.btnBtCalibModeInput) el.btnBtCalibModeInput.classList.toggle("accent", btCalib.mode === "input");
+        if (!btCalib.active && el.btCalibStatus) {
+          el.btCalibStatus.textContent = btCalib.mode === "audio"
+            ? "🎧 クリック音に合わせて画面タップで8回測定（イヤホン遅延を検出）"
+            : "🎮 現在のイヤホン補正を基準に、コントローラーで8回タップして入力遅延を検出";
+        }
+      }
+
+      function stopBtCalibration() {
+        if (btCalib.timerId) {
+          clearInterval(btCalib.timerId);
+          btCalib.timerId = null;
+        }
+        if (btCalib.rafId) {
+          cancelAnimationFrame(btCalib.rafId);
+          btCalib.rafId = null;
+        }
+        btCalib.active = false;
+        setBtCalibDots(-1);
+        if (el.btnBtCalibToggle) {
+          el.btnBtCalibToggle.textContent = "▶ 測定スタート";
+          el.btnBtCalibToggle.classList.remove("playing");
+        }
+        if (el.btnBtCalibTap) {
+          el.btnBtCalibTap.disabled = true;
+          el.btnBtCalibTap.textContent = "👆 測定スタート後、クリック音に合わせて8回タップ（キー・コントローラー対応）";
+        }
+      }
+
+      function applyBtCalibResult(estMs) {
+        if (typeof estMs !== "number" || !isFinite(estMs)) return;
+        if (btCalib.mode === "audio") {
+          const clamped = Math.max(-200, Math.min(500, estMs));
+          setAudioOffsetMs(clamped);
+          showToast(`🎧 音声・映像ズレを ${clamped > 0 ? "+" : ""}${clamped} ms に自動設定しました`);
+        } else {
+          const clamped = Math.max(-150, Math.min(250, estMs));
+          setInputOffsetMs(clamped);
+          showToast(`🎮 入力・判定ズレを ${clamped > 0 ? "+" : ""}${clamped} ms に自動設定しました`);
+        }
+      }
+
+      function startBtCalibration() {
+        stopSyncPreview();
+        stopBuiltinPreview();
+        stopBtCalibration();
+        audio.init();
+        if (audio.ctx && audio.ctx.state === "suspended") {
+          try { audio.ctx.resume(); } catch (_) {}
+        }
+        btCalib.active = true;
+        btCalib.samples = [];
+        btCalib.lastEstimateMs = null;
+        btCalib.startTime = audio.now() + 0.18;
+        btCalib.nextBeatIdx = 0;
+
+        if (el.btnBtCalibToggle) {
+          el.btnBtCalibToggle.textContent = "⏹ 停止";
+          el.btnBtCalibToggle.classList.add("playing");
+        }
+        if (el.btnBtCalibTap) {
+          el.btnBtCalibTap.disabled = false;
+          el.btnBtCalibTap.textContent = btCalib.mode === "audio"
+            ? "👆 ここをクリック音に合わせて8回タップ！（0/8）"
+            : "🎮 コントローラー／キーを音に合わせて8回押す！（0/8）";
+        }
+        if (el.btnBtCalibApply) el.btnBtCalibApply.style.display = "none";
+        if (el.btCalibStatus) {
+          el.btCalibStatus.textContent = "クリック音が鳴っています。リズムに合わせて8回入力してください…";
+        }
+
+        btCalib.timerId = setInterval(() => {
+          if (!btCalib.active || !audio.ctx) return;
+          const now = audio.now();
+          while (btCalib.startTime + btCalib.nextBeatIdx * btCalib.beatSec < now + 0.14) {
+            const t = btCalib.startTime + btCalib.nextBeatIdx * btCalib.beatSec;
+            audio.playClick(t, btCalib.nextBeatIdx % 4 === 0);
+            btCalib.nextBeatIdx++;
+          }
+        }, 25);
+
+        const tickCalib = () => {
+          if (!btCalib.active) return;
+          const visShift = btCalib.mode === "input" ? getVisualOffsetSec() : 0;
+          const rel = (audio.getOutputAudioTime() - visShift - btCalib.startTime) / btCalib.beatSec;
+          if (rel >= 0) {
+            setBtCalibDots(((Math.floor(rel) % 4) + 4) % 4);
+          } else {
+            setBtCalibDots(-1);
+          }
+          btCalib.rafId = requestAnimationFrame(tickCalib);
+        };
+        btCalib.rafId = requestAnimationFrame(tickCalib);
+      }
+
+      function recordBtCalibTap(eventTimeStamp) {
+        if (!btCalib.active || !audio.ctx) return;
+        const tapAudioTime = audio.getEventAudioTime(eventTimeStamp);
+        const relBeats = (tapAudioTime - btCalib.startTime) / btCalib.beatSec;
+        if (relBeats < -0.35) return;
+
+        // Wrap into [-150ms, +450ms) so up to +450ms Bluetooth latency never aliases
+        let rawMs = (relBeats - Math.floor(relBeats)) * 600;
+        if (rawMs >= 450) rawMs -= 600;
+
+        let sampleMs = rawMs;
+        if (btCalib.mode === "input") {
+          // Subtract current audio offset and wrap into [-300, +300)
+          sampleMs = rawMs - (Number(settings.offsetMs) || 0);
+          while (sampleMs >= 300) sampleMs -= 600;
+          while (sampleMs < -300) sampleMs += 600;
+        }
+        sampleMs = Math.round(sampleMs);
+        btCalib.samples.push(sampleMs);
+
+        if (el.btnBtCalibTap) {
+          el.btnBtCalibTap.classList.add("playing");
+          setTimeout(() => { if (el.btnBtCalibTap) el.btnBtCalibTap.classList.remove("playing"); }, 90);
+        }
+
+        const n = btCalib.samples.length;
+        const est = computeBtCalibEstimate(btCalib.samples);
+        btCalib.lastEstimateMs = est;
+
+        if (el.btCalibStatus) {
+          el.btCalibStatus.textContent = `測定 ${n}/8回 ｜ 直前: ${sampleMs > 0 ? "+" : ""}${sampleMs}ms ｜ 推定値: ${est > 0 ? "+" : ""}${est}ms`;
+        }
+        if (el.btnBtCalibTap) {
+          el.btnBtCalibTap.textContent = `👆 測定中…（${n}/8） 推定 ${est > 0 ? "+" : ""}${est}ms`;
+        }
+        if (el.btnBtCalibApply && n >= 4) {
+          el.btnBtCalibApply.style.display = "";
+          el.btnBtCalibApply.textContent = `✅ ${est > 0 ? "+" : ""}${est}ms を適用`;
+        }
+
+        if (n >= 8) {
+          applyBtCalibResult(est);
+          stopBtCalibration();
+          if (el.btCalibStatus) {
+            el.btCalibStatus.textContent = `✅ 測定完了！ 推定 ${est > 0 ? "+" : ""}${est}ms を自動適用しました（微調整可）`;
+          }
+          if (el.btnBtCalibApply) el.btnBtCalibApply.style.display = "none";
+        }
+      }
+
+      if (el.btnBtCalibModeAudio) {
+        el.btnBtCalibModeAudio.addEventListener("click", () => {
+          btCalib.mode = "audio";
+          if (btCalib.active) stopBtCalibration();
+          syncBtCalibModeUI();
+        });
+      }
+      if (el.btnBtCalibModeInput) {
+        el.btnBtCalibModeInput.addEventListener("click", () => {
+          btCalib.mode = "input";
+          if (btCalib.active) stopBtCalibration();
+          syncBtCalibModeUI();
+        });
+      }
+      if (el.btnBtCalibToggle) {
+        el.btnBtCalibToggle.addEventListener("click", () => {
+          if (btCalib.active) stopBtCalibration();
+          else startBtCalibration();
+        });
+      }
+      if (el.btnBtCalibTap) {
+        el.btnBtCalibTap.addEventListener("pointerdown", e => {
+          e.preventDefault();
+          recordBtCalibTap(e.timeStamp);
+        });
+      }
+      if (el.btnBtCalibApply) {
+        el.btnBtCalibApply.addEventListener("click", () => {
+          if (btCalib.lastEstimateMs !== null) {
+            applyBtCalibResult(btCalib.lastEstimateMs);
+            stopBtCalibration();
+            el.btnBtCalibApply.style.display = "none";
+          }
+        });
+      }
+      syncBtCalibModeUI();
+
+      /* ========================
+       * BLUETOOTH GAMEPAD API SUPPORT
+       * ======================== */
+      const GAMEPAD_BTN_MAP = {
+        0: { act: "STEP", side: "R" },   // A / Cross
+        2: { act: "STEP", side: "L" },   // X / Square
+        4: { act: "STEP", side: "L" },   // L1 / LB
+        14: { act: "STEP", side: "L" },  // D-Pad Left
+        15: { act: "STEP", side: "R" },  // D-Pad Right
+        1: { act: "CAST", side: "R" },   // B / Circle
+        3: { act: "CAST", side: "L" },   // Y / Triangle
+        5: { act: "CAST", side: "R" },   // R1 / RB
+        12: { act: "CAST", side: "R" },  // D-Pad Up
+        6: { act: "GUARD", side: "L" },  // L2 / LT
+        7: { act: "GUARD", side: "R" },  // R2 / RT
+        13: { act: "GUARD", side: "R" }  // D-Pad Down
+      };
+      const gamepadPrevButtons = new Map();
+      let gamepadPollRaf = null;
+
+      function updateGamepadStatusUI() {
+        if (!el.gamepadStatusBadge) return;
+        const pads = (navigator.getGamepads ? Array.from(navigator.getGamepads()) : []).filter(Boolean);
+        if (pads.length > 0) {
+          const shortName = String(pads[0].id || "Controller").slice(0, 36);
+          el.gamepadStatusBadge.textContent = `🎮 コントローラー接続中: ${shortName}`;
+          el.gamepadStatusBadge.style.color = "#34d399";
+        } else {
+          el.gamepadStatusBadge.textContent = "🎮 Bluetoothコントローラー: 未接続（ボタンを押すと自動認識）";
+          el.gamepadStatusBadge.style.color = "#cbd5e1";
+        }
+      }
+
+      function pollGamepadsLoop() {
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        let anyConnected = false;
+        const nowPerf = performance.now();
+        for (let pi = 0; pi < pads.length; pi++) {
+          const gp = pads[pi];
+          if (!gp) continue;
+          anyConnected = true;
+          let prev = gamepadPrevButtons.get(gp.index);
+          if (!prev) {
+            prev = new Array(gp.buttons.length).fill(false);
+            gamepadPrevButtons.set(gp.index, prev);
+          }
+          for (let bi = 0; bi < gp.buttons.length; bi++) {
+            const btn = gp.buttons[bi];
+            const pressed = Boolean(btn && (btn.pressed || btn.value > 0.55));
+            const wasPressed = Boolean(prev[bi]);
+            prev[bi] = pressed;
+            if (pressed && !wasPressed) {
+              if (btCalib.active) {
+                recordBtCalibTap(nowPerf);
+                continue;
+              }
+              const map = GAMEPAD_BTN_MAP[bi];
+              if (!map) continue;
+              if (el.screenHub.classList.contains("active") && (map.act === "STEP" || map.act === "CAST")) {
+                const hBtn = map.act === "STEP" ? el.hubPadSTEP : el.hubPadCAST;
+                if (hBtn) {
+                  hBtn.classList.add("pressed");
+                  setTimeout(() => hBtn.classList.remove("pressed"), 100);
+                }
+                handleHubPracticeInput(map.act, nowPerf);
+              } else if (battle && !battle.finished) {
+                const pBtn = document.getElementById(`pad${map.act}_${map.side}`);
+                if (pBtn) {
+                  pBtn.classList.add("pressed");
+                  setTimeout(() => pBtn.classList.remove("pressed"), 110);
+                }
+                handleActionInput(map.act, nowPerf);
+              }
+            }
+          }
+        }
+        if (anyConnected) {
+          gamepadPollRaf = requestAnimationFrame(pollGamepadsLoop);
+        } else {
+          gamepadPollRaf = null;
+        }
+      }
+
+      function ensureGamepadPolling() {
+        updateGamepadStatusUI();
+        if (!gamepadPollRaf) {
+          gamepadPollRaf = requestAnimationFrame(pollGamepadsLoop);
+        }
+      }
+
+      window.addEventListener("gamepadconnected", () => {
+        ensureGamepadPolling();
+        showToast("🎮 コントローラーを認識しました");
+      });
+      window.addEventListener("gamepaddisconnected", () => {
+        gamepadPrevButtons.clear();
+        updateGamepadStatusUI();
       });
 
       el.btnToggleGuide.addEventListener("click", () => {
@@ -16044,7 +16553,7 @@
             if (hubPrac.lastFiredTimer === 0) updateHubSpellHighlights();
           }
           const beatSec = 60 / hubPrac.bpm;
-          const curAbs = (audio.getOutputAudioTime() - (settings.offsetMs / 1000) - hubPrac.startTime) / beatSec;
+          const curAbs = (audio.getOutputAudioTime() - getVisualOffsetSec() - hubPrac.startTime) / beatSec;
           const bMod = ((Math.floor(curAbs) % 4) + 4) % 4;
           const dots = el.hubBeatDots.querySelectorAll(".beat-dot");
           dots.forEach((d, i) => d.classList.toggle("on", curAbs >= 0 && i === bMod));
@@ -16148,7 +16657,7 @@
         if (!def) return;
         if (!hubPrac.running) startHubPractice();
         const beatSec = 60 / hubPrac.bpm;
-        const curAbs = (audio.getOutputAudioTime() - (settings.offsetMs / 1000) - hubPrac.startTime) / beatSec;
+        const curAbs = (audio.getOutputAudioTime() - getVisualOffsetSec() - hubPrac.startTime) / beatSec;
         const startAbsBeat = getNextMeasureBeat1(curAbs);
         hubPrac.inputLog = [];
         hubPrac.castAnchorBeat = null;
@@ -16191,7 +16700,7 @@
         }
         if (!hubPrac.running) startHubPractice();
         audio.playInputSe(act);
-        const now = audio.getEventAudioTime(eventTimeStamp) - (settings.offsetMs / 1000);
+        const now = audio.getEventAudioTime(eventTimeStamp) - getInputOffsetSec();
         const beatSec = 60 / hubPrac.bpm;
         const curAbs = (now - hubPrac.startTime) / beatSec;
         const perfectWin = Math.min(0.085, beatSec * 0.16);
@@ -16297,6 +16806,11 @@
         if (e.repeat) return;
         const map = KEY_MAP[e.code];
         if (!map) return;
+        if (typeof btCalib !== "undefined" && btCalib.active) {
+          e.preventDefault();
+          recordBtCalibTap(e.timeStamp);
+          return;
+        }
         if (el.screenHub.classList.contains("active") && (map.act === "STEP" || map.act === "CAST")) {
           e.preventDefault();
           const hBtn = map.act === "STEP" ? el.hubPadSTEP : el.hubPadCAST;
@@ -16328,6 +16842,7 @@
         renderDifficultyPicker();
         renderTitleSpellExamples();
         syncSettingsUI();
+        if (typeof ensureGamepadPolling === "function") ensureGamepadPolling();
         loadPersistedLibrary();
       };
   
@@ -16953,6 +17468,7 @@
           });
           try { if (typeof syncPreview !== "undefined" && syncPreview.active) stopSyncPreview(); } catch (e) {}
           try { if (typeof builtinPreview !== "undefined" && builtinPreview.active) stopBuiltinPreview(); } catch (e) {}
+          try { if (typeof stopBtCalibration === "function") stopBtCalibration(); } catch (e) {}
           if (audio && audio.ctx && audio.ctx.state === "running") {
             try { audio.ctx.suspend(); } catch (e) {}
           }
