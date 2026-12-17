@@ -654,12 +654,12 @@
     }
     .side-pad-col::before {
       content: "";
-      flex: var(--pad-top-flex, 0.5) 1 0px;
+      flex: calc(var(--pad-top-flex, 0.5) * 0.35) 1 0px;
       pointer-events: none;
     }
     .side-pad-col::after {
       content: "";
-      flex: var(--pad-bot-flex, 0.5) 1 0px;
+      flex: calc(var(--pad-bot-flex, 0.5) * 0.35) 1 0px;
       pointer-events: none;
     }
 
@@ -2536,7 +2536,7 @@
 
     /* Ultra-short phone landscape (< 360px height) */
     @media (max-height: 360px) {
-      .pad-btn { height: 42px !important; }
+      .pad-btn { min-height: 58px !important; height: auto !important; }
       .pad-btn .pad-sub { display: none !important; }
       .cmd-chip .rhythm-svg, .cmd-chip .rhythm-svg.compact { height: 14px !important; }
     }
@@ -2745,17 +2745,34 @@
     .bpm-text { font-size: 0.72rem !important; font-weight: 800; }
 
     .side-pad-col {
-      width: clamp(70px, 10.5vw, 96px) !important;
+      width: clamp(104px, 15.5vw, 152px) !important;
       padding: 4px 5px !important;
-      gap: 6px !important;
+      gap: 5px !important;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .side-pad-col.left {
+      padding-left: max(4px, env(safe-area-inset-left, 0px)) !important;
+      padding-right: 5px !important;
+    }
+    .side-pad-col.right {
+      padding-left: 5px !important;
+      padding-right: max(4px, env(safe-area-inset-right, 0px)) !important;
     }
     .pad-btn {
-      height: clamp(48px, 16dvh, 64px) !important;
-      border-radius: 12px !important;
+      flex: 1 1 0px !important;
+      height: auto !important;
+      min-height: clamp(64px, 24dvh, 96px) !important;
+      max-height: 128px !important;
+      border-radius: 14px !important;
+      border-width: 2.5px !important;
+      padding: 4px !important;
     }
     .pad-btn .pad-main {
-      font-size: clamp(0.84rem, 1.8vw, 1.02rem) !important;
+      font-size: clamp(0.92rem, 2.0vw, 1.14rem) !important;
       font-weight: 900;
+      letter-spacing: 0.04em;
     }
     /* Hide noisy keyboard shortcut sub-labels on touch/phone screens for crisp clarity */
     .pad-btn .pad-sub {
@@ -2763,7 +2780,7 @@
     }
 
     .command-strip {
-      flex: 0 0 clamp(162px, 23vw, 224px) !important;
+      flex: 0 0 clamp(148px, 20vw, 210px) !important;
       padding: 4px 6px !important;
       gap: 4px !important;
     }
@@ -2846,7 +2863,7 @@
       .diff-picker { padding: 5px 10px !important; }
       .diff-pill { padding: 4px 8px !important; font-size: 0.74rem !important; }
       .title-buttons .primary-btn, .title-buttons .secondary-btn { padding: 7px 10px !important; font-size: 0.84rem !important; }
-      .pad-btn { height: 44px !important; }
+      .pad-btn { min-height: 60px !important; max-height: 92px !important; height: auto !important; }
       .cmd-chip-top { font-size: 0.72rem !important; }
       .cmd-chip .rhythm-svg, .cmd-chip .rhythm-svg.compact { height: 16px !important; }
     }
@@ -17771,6 +17788,15 @@
       if (el.btnPadPosMid) el.btnPadPosMid.addEventListener("click", () => setPadPosPct(50));
       if (el.btnPadPosBot) el.btnPadPosBot.addEventListener("click", () => setPadPosPct(100));
 
+      function triggerPadButton(btn, timeStamp) {
+        if (!btn) return;
+        const act = btn.dataset.act;
+        if (!act) return;
+        btn.classList.add("pressed");
+        setTimeout(() => btn.classList.remove("pressed"), 110);
+        handleActionInput(act, timeStamp);
+      }
+
       const padButtons = [
         el.padSTEP_L, el.padCAST_L, el.padGUARD_L,
         el.padSTEP_R, el.padCAST_R, el.padGUARD_R
@@ -17778,10 +17804,30 @@
       padButtons.forEach(btn => {
         btn.addEventListener("pointerdown", e => {
           e.preventDefault();
-          const act = btn.dataset.act;
-          btn.classList.add("pressed");
-          setTimeout(() => btn.classList.remove("pressed"), 110);
-          handleActionInput(act, e.timeStamp);
+          triggerPadButton(btn, e.timeStamp);
+        });
+      });
+
+      // Zero dead-zone: tapping anywhere in the left/right pad column (gaps, edges, above/below)
+      // routes to the vertically nearest pad button so mistaps never get dropped.
+      document.querySelectorAll(".side-pad-col").forEach(col => {
+        col.addEventListener("pointerdown", e => {
+          if (e.target && e.target.closest(".pad-btn")) return;
+          e.preventDefault();
+          const btns = Array.from(col.querySelectorAll(".pad-btn"));
+          if (!btns.length) return;
+          let nearest = btns[0];
+          let bestDist = Infinity;
+          for (const b of btns) {
+            const rect = b.getBoundingClientRect();
+            const cy = rect.top + rect.height * 0.5;
+            const d = Math.abs(e.clientY - cy);
+            if (d < bestDist) {
+              bestDist = d;
+              nearest = b;
+            }
+          }
+          triggerPadButton(nearest, e.timeStamp);
         });
       });
 
