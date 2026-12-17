@@ -5534,7 +5534,7 @@
           type: "attack",
           basePower: 38,
           levelBonus: 12,
-          desc: "【レガート専用】敵の次の攻撃1拍を遅延！スタン中の敵には威力1.5倍。",
+          desc: "【レガート専用】敵の次の攻撃を1拍遅延させる光魔法。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 2, act: "CAST" }
@@ -5549,7 +5549,7 @@
           type: "attack",
           basePower: 44,
           levelBonus: 14,
-          desc: "【レガート専用】直前の魔法と同属性、またはコンボ6以上で威力1.4倍！",
+          desc: "【レガート専用】コンボ5以上で威力1.3倍になる風魔法。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 2, act: "STEP" },
@@ -5564,9 +5564,9 @@
           element: "fire",
           type: "attack",
           isTechnical: true,
-          basePower: 68,
-          levelBonus: 20,
-          desc: "【フォルテ専用】自傷HP-6で特大炎斬撃！HP50%以下でさらに威力+35%。",
+          basePower: 66,
+          levelBonus: 18,
+          desc: "【フォルテ専用】自傷HP-6と引き換えに放つ高火力炎斬撃。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 1.5, act: "CAST" }
@@ -5580,9 +5580,9 @@
           element: "buff",
           type: "buff",
           isTechnical: true,
-          basePower: 8,
+          basePower: 5,
           levelBonus: 2,
-          desc: "【フォルテ専用】自傷HP-4で戦闘中永続ATK+8%累積(Lv強化)＆次撃+25%。",
+          desc: "【フォルテ専用】自傷HP-4で戦闘中永続ATK+5%(Lv強化)を累積。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 0.5, act: "CAST" }
@@ -5596,9 +5596,9 @@
           element: "dark",
           type: "attack",
           isTechnical: true,
-          basePower: 26,
-          levelBonus: 8,
-          desc: "【トリル専用】超速裏拍で連撃＋毒+5付与(Lv毎に毒+1)＆コンボ+1。",
+          basePower: 24,
+          levelBonus: 7,
+          desc: "【トリル専用】超速裏拍で攻撃しつつ毒+4(Lv毎に+1)を付与。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 0.5, act: "CAST" }
@@ -5611,9 +5611,9 @@
           icon: "🧪",
           element: "dark",
           type: "buff",
-          basePower: 180,
-          levelBonus: 25,
-          desc: "【トリル専用】敵の現在毒層を1.8倍(Lv毎に+0.25倍)へ増幅！毒0なら毒+6。",
+          basePower: 150,
+          levelBonus: 15,
+          desc: "【トリル専用】敵の現在毒層を1.5倍(Lv毎に+0.15倍・上限100)へ増幅。毒0なら毒+5。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 2, act: "STEP" },
@@ -5628,9 +5628,9 @@
           element: "dark",
           type: "attack",
           isTechnical: true,
-          basePower: 4,
+          basePower: 3,
           levelBonus: 1,
-          desc: "【トリル専用】敵の現在毒層×(4+Lv-1)の貫通特大ダメを与え、毒層を半分消費！",
+          desc: "【トリル専用】敵の毒層×(3+Lv-1)の貫通ダメを与え、毒層を半分消費。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 1, act: "STEP" },
@@ -5645,9 +5645,9 @@
           element: "buff",
           type: "buff",
           isTechnical: true,
-          basePower: 18,
-          levelBonus: 10,
-          desc: "【アルペジオ専用】炎・氷・雷の3オーブを一気に装填＆共鳴ダメージ！",
+          basePower: 14,
+          levelBonus: 8,
+          desc: "【アルペジオ専用】炎・氷・雷の3オーブを一気に装填＆小ダメージ。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 1, act: "STEP" },
@@ -5661,9 +5661,9 @@
           icon: "🌌",
           element: "light",
           type: "attack",
-          basePower: 22,
-          levelBonus: 8,
-          desc: "【アルペジオ専用】装填中の全オーブをスロット維持のまま即時一斉発動！",
+          basePower: 18,
+          levelBonus: 6,
+          desc: "【アルペジオ専用】装填中の全オーブをスロット維持のまま即時1回発動。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 2, act: "CAST" }
@@ -5679,7 +5679,7 @@
           isTechnical: true,
           basePower: 2,
           levelBonus: 1,
-          desc: "【アルペジオ専用】2小節(Lv毎に+1)、毎拍オーブの威力＆障壁量を+50%強化！",
+          desc: "【アルペジオ専用】2小節(Lv毎に+1)、オーブの威力＆障壁を+40%強化。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 0.5, act: "CAST" }
@@ -5693,9 +5693,9 @@
           element: "buff",
           type: "buff",
           isTechnical: true,
-          basePower: 40,
-          levelBonus: 12,
-          desc: "【アッチェレ専用】烈⇔静スタンスを強制反転しつつ、次撃を+40%(Lv毎に+12%)強化！",
+          basePower: 30,
+          levelBonus: 10,
+          desc: "【アッチェレ専用】烈⇔静スタンスを反転しつつ次撃+30%(Lv毎に+10%)。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 0.5, act: "CAST" }
@@ -5710,7 +5710,7 @@
           type: "buff",
           basePower: 2,
           levelBonus: 1,
-          desc: "【アッチェレ専用】🔥烈スタンスへ移行し、2小節(Lv毎に+1)JG背水反撃を2倍化！",
+          desc: "【アッチェレ専用】🔥烈スタンスへ移行し、2小節(Lv毎に+1)JG背水反撃を1.5倍化。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 2, act: "STEP" },
@@ -5863,70 +5863,70 @@
           ownerChar: "legato",
           name: "指揮者のタクト",
           icon: "🪄",
-          desc: "【レガート専用】スタン中の敵への与ダメージ+25%（JGスタンでも火力UP解禁）。"
+          desc: "【レガート専用】スタン中の敵への与ダメージ+20%。"
         },
         {
           id: "blue_score",
           ownerChar: "legato",
           name: "青色の楽譜",
           icon: "📖",
-          desc: "【レガート専用】異なる魔法を3連続で詠唱するたび、吸収障壁+10を獲得。"
+          desc: "【レガート専用】魔法を3回詠唱するたび、吸収障壁+8を獲得。"
         },
         {
           id: "blood_spur",
           ownerChar: "forte",
           name: "血染めの拍車",
           icon: "⛓️",
-          desc: "【フォルテ専用】自傷ダメージを受けるたびに戦闘中永続ATK+4%累積。"
+          desc: "【フォルテ専用】自傷ダメージを受けるたびに戦闘中永続ATK+3%累積。"
         },
         {
           id: "crimson_chalice",
           ownerChar: "forte",
           name: "紅蓮の盃",
           icon: "🏆",
-          desc: "【フォルテ専用】勝利時HP回復が+6→+12に倍増＆HP50%以下で被ダメ20%軽減。"
+          desc: "【フォルテ専用】勝利時のHP回復が+5→+10に倍増する。"
         },
         {
           id: "venom_flask",
           ownerChar: "trill",
           name: "猛毒の調合瓶",
           icon: "⚗️",
-          desc: "【トリル専用】毎拍の毒減衰を「2拍に1回」へ半減し、高毒層を維持しやすくする。"
+          desc: "【トリル専用】毎拍の毒減衰を「2拍に1回」へ半減する。"
         },
         {
           id: "fang_dagger",
           ownerChar: "trill",
           name: "蛇牙のダガー",
           icon: "🗡️",
-          desc: "【トリル専用】毒状態の敵への直接攻撃ダメ+20%＆JG毒付与量を+6→+9に強化。"
+          desc: "【トリル専用】JG時の毒付与量を+6→+9に強化する。"
         },
         {
           id: "seed_pouch",
           ownerChar: "arpeggio",
           name: "共鳴の種袋",
           icon: "🧺",
-          desc: "【アルペジオ専用】開幕オーブが2個→4個フル装填になり、オーブ威力+25%。"
+          desc: "【アルペジオ専用】戦闘開始時のオーブ装填数が1個→3個に増加。"
         },
         {
           id: "seasonal_crown",
           ownerChar: "arpeggio",
           name: "季節の根冠",
           icon: "👑",
-          desc: "【アルペジオ専用】炎・氷・雷の3種が揃っている間、オーブ発動ごとに追加8貫通ダメ＆氷障壁+2。"
+          desc: "【アルペジオ専用】炎・氷・雷の3種が揃っている間、オーブ発動ごとに追加5ダメ。"
         },
         {
           id: "yinyang_fan",
           ownerChar: "accele",
           name: "陰陽の扇子",
           icon: "🪭",
-          desc: "【アッチェレ専用】烈⇔静スタンスが切り替わるたびにHP+3回復＆吸収障壁+4。"
+          desc: "【アッチェレ専用】烈⇔静スタンスが切り替わるたびに吸収障壁+5。"
         },
         {
           id: "unbroken_will",
           ownerChar: "accele",
           name: "砕けぬ覚悟",
           icon: "🔥",
-          desc: "【アッチェレ専用】HP50%以下なら、烈スタンス中でもガード幅+12.5%補正を適用。"
+          desc: "【アッチェレ専用】HP50%以下のとき、受けるダメージを15%軽減する。"
         }
       ];
 
@@ -7793,22 +7793,22 @@
           role: "自傷×永続火力型（男性）",
           spriteId: "forte",
           color: "#f43f5e",
-          baseHp: 115,
+          baseHp: 110,
           startSpells: ["fire", "attup"],
-          passiveText: "攻撃魔法の威力+15%（発動時HP-2自傷）・戦闘勝利でHP+6回復",
-          jgText: "攻撃力が戦闘中ずっと永続+8%累積（長期戦ほど高火力）"
+          passiveText: "攻撃+15%（発動時HP-2自傷）・戦闘勝利でHP+5回復",
+          jgText: "戦闘中ずっと永続 ATK+5% 累積"
         },
         {
           id: "trill",
           name: "トリル",
           icon: "⚡",
-          role: "連撃×貫通毒型（女性）",
+          role: "貫通毒特化型（女性）",
           spriteId: "trill",
           color: "#4ade80",
           baseHp: 90,
           startSpells: ["bolt", "gale"],
-          passiveText: "攻撃魔法ごとに敵へ毒+2付与・コンボ数に応じて火力上昇",
-          jgText: "敵に毒+6付与（重複可・毎拍シールド貫通ダメージ＆毎拍-1減衰）"
+          passiveText: "攻撃魔法ごとに敵へ毒+2付与（毎拍貫通ダメ・毎拍-1減衰）",
+          jgText: "敵に毒+6付与（重複可）"
         },
         {
           id: "arpeggio",
@@ -7819,8 +7819,8 @@
           color: "#a78bfa",
           baseHp: 95,
           startSpells: ["fire", "frost"],
-          passiveText: "1〜4拍枠へ炎/氷/雷オーブを装填し毎拍自動発動（開幕2個装填）",
-          jgText: "装填中の全オーブをその場で即時1回一斉発動！"
+          passiveText: "1〜4拍枠へ炎(10)/氷(障壁4)/雷(12)オーブを装填し毎拍自動発動（開幕1個）",
+          jgText: "装填中の全オーブを即時1回一斉発動"
         },
         {
           id: "accele",
@@ -7829,10 +7829,10 @@
           role: "スタンス×背水型（男性）",
           spriteId: "accele",
           color: "#ec4899",
-          baseHp: 90,
+          baseHp: 95,
           startSpells: ["fire", "barrier"],
-          passiveText: "攻撃→🔥烈(与ダメ1.5x/被ダメ1.4x)、補助/回復→💧静(ガード幅1.25x＆次撃+30%)",
-          jgText: "残りHPが少ないほど高威力の背水カウンターダメージ！"
+          passiveText: "攻撃→🔥烈(与1.25x/被1.25x)、補助/回復→💧静(ガード幅1.2x)",
+          jgText: "残りHPが少ないほど高威力の背水カウンター"
         }
       ];
 
@@ -8885,6 +8885,9 @@
 
       function calcSpellPower(def, level) {
         const lv = Math.max(1, Math.floor(level || 1));
+        if (["war_crescendo", "pest_catalyst", "triple_arp", "accelerando"].includes(def.id)) {
+          return def.basePower + (lv - 1) * def.levelBonus;
+        }
         if (def.type === "buff" || def.type === "barrier" || def.type === "focus") {
           // Duration grows +1 measure per level up to Lv.5 (3->7 measures), then +1 at Lv.7 and Lv.10
           const baseDur = def.basePower + Math.min(4, lv - 1) * def.levelBonus;
@@ -9744,6 +9747,23 @@
         const curPct = calcBuffLvBonusPct(curLv);
         const nextPct = nextLv ? calcBuffLvBonusPct(nextLv) : curPct;
         const pills = [];
+        const customStatLabels = {
+          war_crescendo: v => `永続ATK +${v}%`,
+          pest_catalyst: v => `毒増幅 ${(v / 100).toFixed(2)}倍`,
+          fatal_burst: v => `毒層×${v}貫通`,
+          triple_arp: v => `3オーブ＋共鳴${v}`,
+          complex_seed: v => `オーブ+40% (${v}小節)`,
+          accelerando: v => `反転＆次撃+${v}%`,
+          death_counter: v => `JG1.5倍 (${v}小節)`
+        };
+        if (customStatLabels[def.id]) {
+          if (nextLv) {
+            pills.push(`<span class="stat-pill up">${customStatLabels[def.id](curVal)} → ${customStatLabels[def.id](nextVal)}</span>`);
+          } else {
+            pills.push(`<span class="stat-pill">${customStatLabels[def.id](curVal)}</span>`);
+          }
+          return `<div class="spell-stat-row">${pills.join("")}</div>`;
+        }
 
         if (nextLv) {
           if (def.type === "heal") {
@@ -10175,9 +10195,9 @@
           forteJgAtkStacks: 0,
           enemyPoison: 0,
           arpeggioOrbs: ((run && run.characterId) || settings.characterId) === "arpeggio"
-            ? (hasRelic("seed_pouch") ? ["fire", "ice", "thunder", "fire"] : ["fire", "ice", null, null])
+            ? (hasRelic("seed_pouch") ? ["fire", "ice", "thunder", null] : ["fire", null, null, null])
             : [null, null, null, null],
-          arpeggioOrbCursor: hasRelic("seed_pouch") ? 0 : 2,
+          arpeggioOrbCursor: hasRelic("seed_pouch") ? 3 : 1,
           arpeggioOrbPulse: [0, 0, 0, 0],
           arpeggioIceGuard: 0,
           arpeggioSeedMeasures: 0,
@@ -10814,8 +10834,8 @@
         if (run.isOnlinePvp) syncOnlineMyHp();
         addPopup(0.18, 0.48, `🩸 -${amount}`, "#fb7185", "status");
         if (hasRelic("blood_spur") && battle) {
-          battle.forteBloodSpurStacks = Math.min(20, (battle.forteBloodSpurStacks || 0) + 1);
-          addPopup(0.24, 0.36, `⛓️拍車 ATK+${battle.forteBloodSpurStacks * 4}%`, "#fb7185", "status");
+          battle.forteBloodSpurStacks = Math.min(12, (battle.forteBloodSpurStacks || 0) + 1);
+          addPopup(0.24, 0.36, `⛓️拍車 ATK+${battle.forteBloodSpurStacks * 3}%`, "#fb7185", "status");
         }
       }
 
@@ -10824,13 +10844,8 @@
         const prev = battle.acceleStance;
         battle.acceleStance = nextStance;
         if (prev && prev !== nextStance && hasRelic("yinyang_fan")) {
-          const aMods = battle && battle.ascMods;
-          if (!(aMods && aMods.noSpellHeal) && run && run.hp > 0 && run.hp < run.maxHp) {
-            run.hp = Math.min(run.maxHp, run.hp + 3);
-            if (run.isOnlinePvp) syncOnlineMyHp();
-          }
-          battle.arpeggioIceGuard = Math.min(40, (battle.arpeggioIceGuard || 0) + 4);
-          addPopup(0.24, 0.36, "🪭陰陽反転 HP+3＆障壁+4", "#f472b6", "status");
+          battle.arpeggioIceGuard = Math.min(20, (battle.arpeggioIceGuard || 0) + 5);
+          addPopup(0.24, 0.36, "🪭陰陽反転 障壁+5", "#f472b6", "status");
         }
       }
 
@@ -10840,32 +10855,26 @@
         if (!orb) return;
         battle.arpeggioOrbPulse[slotIdx] = 1;
         const arenaMult = (run && run.isArena) ? getArenaDmgScale() * getArenaSuddenDeathMult() : 1.0;
-        const orbPowerMult = (hasRelic("seed_pouch") ? 1.25 : 1.0) * (battle.arpeggioSeedMeasures > 0 ? 1.50 : 1.0);
+        const orbPowerMult = battle.arpeggioSeedMeasures > 0 ? 1.40 : 1.0;
         if (orb === "fire") {
-          const d = Math.max(3, Math.round(14 * orbPowerMult * arenaMult));
+          const d = Math.max(3, Math.round(10 * orbPowerMult * arenaMult));
           applyDamageToEnemy(d, `${labelPrefix}🔥炎オーブ`);
           spawnParticles(0.76, 0.50, "#f97316", 8);
         } else if (orb === "thunder") {
-          const d = Math.max(4, Math.round(17 * orbPowerMult * arenaMult));
+          const d = Math.max(3, Math.round(12 * orbPowerMult * arenaMult));
           applyDamageToEnemy(d, `${labelPrefix}⚡雷オーブ`);
           spawnParticles(0.78, 0.48, "#38bdf8", 8);
         } else if (orb === "ice") {
-          const guardAdd = Math.max(5, Math.round(5 * (battle.arpeggioSeedMeasures > 0 ? 1.50 : 1.0)));
-          battle.arpeggioIceGuard = Math.min(40, (battle.arpeggioIceGuard || 0) + guardAdd);
-          const aMods = battle && battle.ascMods;
-          if (!(aMods && aMods.noSpellHeal) && run.hp > 0 && run.hp < run.maxHp) {
-            run.hp = Math.min(run.maxHp, run.hp + 2);
-            if (run.isOnlinePvp) syncOnlineMyHp();
-          }
+          const guardAdd = Math.max(4, Math.round(4 * orbPowerMult));
+          battle.arpeggioIceGuard = Math.min(20, (battle.arpeggioIceGuard || 0) + guardAdd);
           addPopup(0.24, 0.42, `${labelPrefix}❄️氷障壁+${guardAdd}`, "#7dd3fc", "status");
           spawnParticles(0.24, 0.52, "#7dd3fc", 8);
         }
         if (hasRelic("seasonal_crown") && battle.arpeggioOrbs && !battle.finished && !battle.victoryPending) {
           const hasAll3 = battle.arpeggioOrbs.includes("fire") && battle.arpeggioOrbs.includes("ice") && battle.arpeggioOrbs.includes("thunder");
           if (hasAll3) {
-            const crownDmg = Math.max(2, Math.round(8 * arenaMult));
+            const crownDmg = Math.max(2, Math.round(5 * arenaMult));
             applyDamageToEnemy(crownDmg, "👑三季共鳴");
-            battle.arpeggioIceGuard = Math.min(40, (battle.arpeggioIceGuard || 0) + 2);
           }
         }
       }
@@ -11033,9 +11042,7 @@
           battle.playerGuardAnim = 1;
           const winMult = (battle && battle.diff) ? battle.diff.winMult : 1.0;
           const isArenaMode = Boolean(run && run.isArena);
-          const calmGuardMult = (battle.characterId === "accele" && battle.acceleStance === "calm")
-            ? 1.25
-            : ((battle.characterId === "accele" && hasRelic("unbroken_will") && run && run.maxHp > 0 && run.hp <= run.maxHp * 0.5) ? 1.125 : 1.0);
+          const calmGuardMult = (battle.characterId === "accele" && battle.acceleStance === "calm") ? 1.20 : 1.0;
           const justGuardWin = (isArenaMode
             ? getArenaJgWindowSec()
             : (hasRelic("wind_feather") ? 0.085 : 0.068) * winMult) * calmGuardMult;
@@ -11084,8 +11091,8 @@
               });
               addPopup(0.32, 0.34, "🛡️ 完全ガード! 敵スタン!", "#38bdf8");
             } else if (cid === "forte") {
-              battle.forteJgAtkStacks = (battle.forteJgAtkStacks || 0) + 1;
-              const totalPct = battle.forteJgAtkStacks * 8;
+              battle.forteJgAtkStacks = Math.min(10, (battle.forteJgAtkStacks || 0) + 1);
+              const totalPct = Math.round(battle.forteJgAtkStacks * 5);
               addPopup(0.32, 0.34, `🩸 完全ガード! 永続ATK+${totalPct}%`, "#fb7185");
               spawnParticles(0.24, 0.50, "#f43f5e", 18);
             } else if (cid === "trill") {
@@ -11103,9 +11110,9 @@
               }
             } else if (cid === "accele") {
               const missingRatio = run.maxHp > 0 ? Math.max(0, Math.min(1, 1 - (run.hp / run.maxHp))) : 1;
-              const stanceBoost = battle.acceleStance === "wrath" ? 1.5 : 1.0;
-              const dcMult = (battle.acceleCounterDoubleMeasures > 0) ? 2.0 : 1.0;
-              const counterDmg = Math.max(8, Math.round((20 + 75 * missingRatio) * stanceBoost * dcMult * arenaCounterMult));
+              const stanceBoost = battle.acceleStance === "wrath" ? 1.25 : 1.0;
+              const dcMult = (battle.acceleCounterDoubleMeasures > 0) ? 1.5 : 1.0;
+              const counterDmg = Math.max(8, Math.round((15 + 55 * missingRatio) * stanceBoost * dcMult * arenaCounterMult));
               extraOnlineCounterDmg += counterDmg;
               applyDamageToEnemy(counterDmg, `☯️背水反撃(${Math.round(missingRatio * 100)}%)`);
               addPopup(0.32, 0.34, `☯️ 完全ガード! 背水反撃 ${counterDmg}!`, "#f472b6");
@@ -11333,27 +11340,18 @@
         spawnSpellVfx(def.id);
 
         if (hasRelic("blue_score") && battle) {
-          const hist = battle.legatoDistinctHistory || [];
-          if (hist.length === 0 || hist[hist.length - 1] !== def.id) {
-            hist.push(def.id);
-          } else {
-            hist.length = 0;
-            hist.push(def.id);
+          battle.legatoCastCount = (battle.legatoCastCount || 0) + 1;
+          if (battle.legatoCastCount % 3 === 0) {
+            battle.arpeggioIceGuard = Math.min(20, (battle.arpeggioIceGuard || 0) + 8);
+            addPopup(0.22, 0.30, "📖青色の楽譜 障壁+8!", "#38bdf8", "status");
           }
-          if (hist.length >= 3 && new Set(hist.slice(-3)).size === 3) {
-            battle.arpeggioIceGuard = Math.min(40, (battle.arpeggioIceGuard || 0) + 10);
-            hist.length = 0;
-            addPopup(0.22, 0.30, "📖青色の楽譜 障壁+10!", "#38bdf8", "status");
-          }
-          battle.legatoDistinctHistory = hist;
         }
         if (battle.characterId === "arpeggio" && def.id !== "triple_arp") {
           chargeArpeggioOrb(getArpeggioOrbElemForSpell(def));
         }
         if (battle.characterId === "accele" && def.type !== "attack" && def.type !== "drain" && def.id !== "accelerando" && def.id !== "death_counter") {
           setAcceleStance("calm");
-          battle.acceleCalmBoost = true;
-          addPopup(0.24, 0.28, "💧 静スタンス（守備UP＆次撃+30%）", "#7dd3fc", "status");
+          addPopup(0.24, 0.28, "💧 静スタンス（ガード幅1.2x）", "#7dd3fc", "status");
         }
 
         const baseVal = calcSpellPower(def, spellState.level);
@@ -11433,27 +11431,24 @@
         if (def.id === "war_crescendo") {
           applyForteSelfDamage(4, opts.isDemo);
           const atkAdd = baseVal;
-          battle.forteJgAtkStacks = Math.min(18, (battle.forteJgAtkStacks || 0) + (atkAdd / 8));
-          battle.forteNextBoostReady = true;
-          addPopup(0.20, 0.34, `🥁 クレッシェンド! 永続ATK+${atkAdd}%＆次撃+25%`, "#fb7185", "status");
+          battle.forteJgAtkStacks = Math.min(10, (battle.forteJgAtkStacks || 0) + (atkAdd / 5));
+          addPopup(0.20, 0.34, `🥁 クレッシェンド! 永続ATK+${atkAdd}%`, "#fb7185", "status");
           spawnParticles(0.22, 0.50, "#f43f5e", 24);
-          battle.legatoLastSpellElem = def.element;
           return;
         }
 
         if (def.id === "pest_catalyst") {
           const curP = battle.enemyPoison || 0;
           if (curP <= 0) {
-            battle.enemyPoison = 6;
-            addPopup(0.76, 0.34, "🧪 毒付与 +6!", "#4ade80", "status");
+            battle.enemyPoison = 5;
+            addPopup(0.76, 0.34, "🧪 毒付与 +5!", "#4ade80", "status");
           } else {
             const multP = baseVal / 100;
-            const nextP = Math.max(curP + 3, Math.round(curP * multP));
-            battle.enemyPoison = Math.min(999, nextP);
+            const nextP = Math.max(curP + 2, Math.round(curP * multP));
+            battle.enemyPoison = Math.min(100, nextP);
             addPopup(0.76, 0.34, `🧪 毒増幅 ${curP}→${battle.enemyPoison}!`, "#4ade80", "status");
           }
           spawnParticles(0.78, 0.50, "#4ade80", 26);
-          battle.legatoLastSpellElem = def.element;
           return;
         }
 
@@ -11472,7 +11467,7 @@
 
         if (def.id === "complex_seed") {
           battle.arpeggioSeedMeasures = Math.max(battle.arpeggioSeedMeasures || 0, baseVal);
-          addPopup(0.22, 0.34, `🌱 オーブ強化+50% (${battle.arpeggioSeedMeasures}小節)`, "#34d399", "status");
+          addPopup(0.22, 0.34, `🌱 オーブ強化+40% (${battle.arpeggioSeedMeasures}小節)`, "#34d399", "status");
           spawnParticles(0.24, 0.50, "#34d399", 24);
           battle.legatoLastSpellElem = def.element;
           return;
@@ -11492,7 +11487,7 @@
         if (def.id === "death_counter") {
           setAcceleStance("wrath");
           battle.acceleCounterDoubleMeasures = Math.max(battle.acceleCounterDoubleMeasures || 0, baseVal);
-          addPopup(0.22, 0.34, `⚔️ 🔥烈移行＆JG背水2倍 (${battle.acceleCounterDoubleMeasures}小節)`, "#f43f5e", "status");
+          addPopup(0.22, 0.34, `⚔️ 🔥烈移行＆JG背水1.5倍 (${battle.acceleCounterDoubleMeasures}小節)`, "#f43f5e", "status");
           spawnParticles(0.22, 0.50, "#f43f5e", 26);
           battle.legatoLastSpellElem = def.element;
           return;
@@ -11559,7 +11554,7 @@
           if (!battle.enemyStunNoDmgBoost) {
             mult *= (def.id === "exos" ? 2.20 : 1.50);
           } else if (hasRelic("conductor_baton")) {
-            mult *= 1.25;
+            mult *= 1.20;
           }
         }
         if (hasRelic("crisis_ring") && run.hp === 0) mult *= 1.6;
@@ -11570,34 +11565,21 @@
         if (battle.characterId === "forte") {
           mult *= 1.15;
           if ((battle.forteJgAtkStacks || 0) > 0) {
-            mult *= (1 + battle.forteJgAtkStacks * 0.08);
+            mult *= (1 + battle.forteJgAtkStacks * 0.05);
           }
           if ((battle.forteBloodSpurStacks || 0) > 0) {
-            mult *= (1 + battle.forteBloodSpurStacks * 0.04);
-          }
-          if (battle.forteNextBoostReady) {
-            mult *= 1.25;
-            battle.forteNextBoostReady = false;
+            mult *= (1 + battle.forteBloodSpurStacks * 0.03);
           }
           applyForteSelfDamage(2, opts.isDemo);
         } else if (battle.characterId === "trill") {
-          const trillComboBonus = Math.min(0.30, battle.combo * 0.015);
-          mult *= (1 + trillComboBonus);
-          if (hasRelic("fang_dagger") && (battle.enemyPoison || 0) > 0) {
-            mult *= 1.20;
-          }
-          battle.enemyPoison = (battle.enemyPoison || 0) + 2;
+          battle.enemyPoison = Math.min(100, (battle.enemyPoison || 0) + 2);
         } else if (battle.characterId === "accele") {
-          if (battle.acceleCalmBoost) {
-            mult *= 1.30;
-            battle.acceleCalmBoost = false;
-          }
           if ((battle.acceleNextBoostPct || 0) > 0) {
             mult *= (1 + battle.acceleNextBoostPct / 100);
             battle.acceleNextBoostPct = 0;
           }
           setAcceleStance("wrath");
-          mult *= 1.50;
+          mult *= 1.25;
         }
         if (run && run.isArena) mult *= getArenaDmgScale() * getArenaSuddenDeathMult();
 
@@ -11633,29 +11615,19 @@
             nextAtk.time += beatSec;
             tag += " 🎼1拍遅延!";
           }
-          if (battle.enemyStunMeasures > 0) {
-            mult *= 1.50;
-            tag += " スタン特効!";
-          }
         }
         if (def.id === "resonance") {
-          if (battle.legatoLastSpellElem === def.element || battle.combo >= 6) {
-            mult *= 1.40;
-            tag += " 🎵共鳴1.4x!";
+          if (battle.combo >= 5) {
+            mult *= 1.30;
+            tag += " 🎵共鳴1.3x!";
           }
         }
         if (def.id === "blood_slash") {
           applyForteSelfDamage(6, opts.isDemo);
-          if (run && run.maxHp > 0 && run.hp <= run.maxHp * 0.5) {
-            mult *= 1.35;
-            tag += " 🩸背水斬!";
-          }
         }
         if (def.id === "venom_trill") {
-          const addP = 5 + Math.max(0, (spellState.level || 1) - 1);
-          battle.enemyPoison = (battle.enemyPoison || 0) + addP;
-          battle.combo += 1;
-          battle.maxCombo = Math.max(battle.maxCombo, battle.combo);
+          const addP = 4 + Math.max(0, (spellState.level || 1) - 1);
+          battle.enemyPoison = Math.min(100, (battle.enemyPoison || 0) + addP);
           tag += ` 🐍毒+${addP}`;
         }
         if (def.id === "fatal_burst") {
@@ -11802,7 +11774,7 @@
           bRef.victoryAnim = 0;
           bRef.diamondFade = 1.0;
           if (bRef.characterId === "forte" && !run.isPractice && !run.isArena && run.hp > 0) {
-            const forteHealBase = hasRelic("crimson_chalice") ? 12 : 6;
+            const forteHealBase = hasRelic("crimson_chalice") ? 10 : 5;
             const healed = Math.min(forteHealBase, run.maxHp - run.hp);
             if (healed > 0) {
               run.hp += healed;
@@ -11871,7 +11843,7 @@
             let dmg = typeof atk.dmg === "number" ? atk.dmg : battle.currentAction.dmg;
             if (battle.enemyAtkUpMeasures > 0) dmg = Math.round(dmg * 1.35);
             if (hasRelic("guard_charm")) dmg = Math.round(dmg * 0.75);
-            if (hasRelic("crimson_chalice") && run && run.maxHp > 0 && run.hp <= run.maxHp * 0.5) dmg = Math.round(dmg * 0.80);
+            if (hasRelic("unbroken_will") && run && run.maxHp > 0 && run.hp <= run.maxHp * 0.5) dmg = Math.round(dmg * 0.85);
             if (battle.enemyFrostDebuff) {
               dmg = Math.round(dmg * (1 - (battle.enemyFrostReduce || 0.35)));
               battle.enemyFrostDebuff = false;
@@ -11889,7 +11861,7 @@
               dmg = Math.round(dmg * (1 - (battle.barrierReduce || 0.5)));
             }
             if (battle.characterId === "accele" && battle.acceleStance === "wrath") {
-              dmg = Math.round(dmg * 1.40);
+              dmg = Math.round(dmg * 1.25);
             }
             if ((battle.arpeggioIceGuard || 0) > 0 && dmg > 0) {
               const absorbed = Math.min(dmg, battle.arpeggioIceGuard);
@@ -12565,7 +12537,7 @@
           buffs.push(`<span class="buff-pill weak">⬇️ 弱体-25% 残${battle.playerWeakMeasures}</span>`);
         }
         if (battle.characterId === "forte" && (battle.forteJgAtkStacks || 0) > 0) {
-          buffs.push(`<span class="buff-pill atk">🩸 闘志+${battle.forteJgAtkStacks * 8}%</span>`);
+          buffs.push(`<span class="buff-pill atk">🩸 闘志+${Math.round(battle.forteJgAtkStacks * 5)}%</span>`);
         }
         if (battle.characterId === "arpeggio") {
           const orbStr = (battle.arpeggioOrbs || []).map(o => o === "fire" ? "🔥" : (o === "ice" ? "❄️" : (o === "thunder" ? "⚡" : "・"))).join("");
