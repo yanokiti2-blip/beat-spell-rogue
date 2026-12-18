@@ -6022,6 +6022,7 @@
             { type: "attack", beats: [2, 3], dmg: 24, label: "3・4拍 鋼花二連" },
             { type: "idle" },
             { type: "attack", beats: [1.5, 3], dmg: 25, label: "裏拍 桜吹雪" },
+            { type: "idle" },
             { type: "attack", beats: [3], dmg: 44, label: "4拍目 秘剣・七花" }
           ]
         },
@@ -6041,6 +6042,7 @@
           script: [
             { type: "idle" },
             { type: "attack", beats: [2], dmg: 34, label: "3拍目 溶岩拳" },
+            { type: "idle" },
             { type: "attack", beats: [2, 3], dmg: 24, label: "3・4拍 剛腕連撃" },
             { type: "idle" },
             { type: "attack", beats: [3], dmg: 48, label: "4拍目 爆炎スマッシュ" }
@@ -6063,6 +6065,7 @@
             { type: "attack", beats: [3], dmg: 42, label: "4拍目 巨腕スタンプ" },
             { type: "idle" },
             { type: "attack", beats: [2, 3], dmg: 26, label: "3・4拍 振動波" },
+            { type: "idle" },
             { type: "attack", beats: [3], dmg: 52, label: "4拍目 タイタンハンマー" }
           ]
         },
@@ -6081,6 +6084,7 @@
           script: [
             { type: "idle" },
             { type: "attack", beats: [1.5, 3], dmg: 24, label: "クラーベ裏拍連撃" },
+            { type: "idle" },
             { type: "dispel", beats: [2], dmg: 28, label: "華麗なるバフ消し" },
             { type: "idle" },
             { type: "attack", beats: [2.5, 3.5], dmg: 26, label: "夕陽の裏拍ステップ" }
@@ -6101,6 +6105,7 @@
           script: [
             { type: "idle" },
             { type: "attack", beats: [1, 2, 3], dmg: 20, label: "2・3・4拍 クイック連突" },
+            { type: "idle" },
             { type: "dispel", beats: [2.5], dmg: 30, label: "封鍵のバフ消し" },
             { type: "idle" },
             { type: "attack", beats: [2, 3.5], dmg: 28, label: "変則ステップ突き" }
@@ -6121,6 +6126,7 @@
           script: [
             { type: "idle" },
             { type: "attack", beats: [1, 3], dmg: 26, label: "2・4拍 ピクセル弾" },
+            { type: "idle" },
             { type: "attack", beats: [2, 3], dmg: 28, label: "3・4拍 コンボビーム" },
             { type: "idle" },
             { type: "attack", beats: [1.5, 2.5, 3.5], dmg: 20, label: "裏拍チップ連射" }
@@ -6143,6 +6149,7 @@
             { type: "attack", beats: [2, 3], dmg: 30, label: "3・4拍 象牙ラッシュ" },
             { type: "idle" },
             { type: "attack", beats: [3], dmg: 58, label: "4拍目 白亜の大突進" },
+            { type: "idle" },
             { type: "attack", beats: [1, 3], dmg: 28, label: "2・4拍 地鳴らし" }
           ]
         },
@@ -6161,9 +6168,10 @@
           script: [
             { type: "idle" },
             { type: "attack", beats: [1.5, 3], dmg: 27, label: "指揮棒の裏拍斬撃" },
+            { type: "idle" },
             { type: "dispel", beats: [2.5], dmg: 32, label: "不協和音のバフ消し" },
-            { type: "attack", beats: [2, 3], dmg: 30, label: "高速フォルテ連撃" },
-            { type: "idle" }
+            { type: "idle" },
+            { type: "attack", beats: [2, 3], dmg: 30, label: "高速フォルテ連撃" }
           ]
         },
         boss: {
@@ -6182,14 +6190,21 @@
           script: [
             { type: "idle" },
             { type: "attack", beats: [2, 3], dmg: 30, label: "3・4拍 刻限の双撃" },
+            { type: "idle" },
             { type: "dispel", beats: [2.5], dmg: 32, label: "時戻しのバフ消し" },
+            { type: "idle" },
             { type: "attack", beats: [1.5, 3], dmg: 30, label: "裏拍クロノスラッシュ" },
+            { type: "idle" },
             { type: "attack", beats: [3], dmg: 56, label: "4拍目 時空崩壊" }
           ],
           phase2Script: [
+            { type: "idle" },
             { type: "attack", beats: [1, 2, 3], dmg: 26, label: "覚醒3連クロック撃" },
+            { type: "idle" },
             { type: "dispel", beats: [2.5], dmg: 34, label: "紅蓮の時空剥奪" },
+            { type: "idle" },
             { type: "attack", beats: [1.5, 2.5, 3.5], dmg: 26, label: "裏拍オーバードライブ" },
+            { type: "idle" },
             { type: "attack", beats: [2, 3], dmg: 44, label: "終焉のギア・バースト" }
           ]
         },
@@ -10337,89 +10352,89 @@
           }
         }
 
-        // Lv.2 (Moderato / Standard): Steady progression with tactical buffs, curses & occasional follow-ups
+        // Lv.2 (Moderato / Standard): Preserve idle spellcasting windows; add occasional non-attacking buffs
         if (lv === 2 && act.type === "idle" && measureIdx > 0) {
           if (measureIdx % 6 === 2) {
             return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：闘気集中(ATK↑)" };
-          }
-          if (measureIdx % 6 === 4) {
-            return { type: "curse", beats: [2], dmg: scaleDmg(19), label: "3拍 弱体呪詛(火力↓)" };
           }
           if (measureIdx % 6 === 0) {
             return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：魔力障壁(被ダメ↓)" };
           }
         }
 
-        // Lv.3 (Allegro — former Lv.4): Frequent follow-ups, off-beat curses, shields & double-hit combos
+        // Lv.3 (Allegro): Keep idle windows open for 3~4-beat spells; intensify existing attack measures
         if (lv === 3) {
           if (act.type === "idle" && measureIdx > 0) {
-            if (measureIdx % 4 === 0) {
+            if (measureIdx % 6 === 0) {
               return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：魔力障壁(被ダメ↓)" };
             }
-            if (measureIdx % 4 === 2) {
-              return { type: "curse", beats: [2.5], dmg: scaleDmg(24), label: "3拍裏 弱体呪詛" };
+            if (measureIdx % 6 === 4) {
+              return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：闘気集中(ATK↑)" };
             }
-            return { type: "attack", beats: [2], dmg: scaleDmg(26), label: "3拍 追撃" };
+            return act;
           }
-          if (act.type === "attack" && act.beats.length === 1 && measureIdx % 3 === 1) {
-            const b0 = act.beats[0];
-            const extraB = b0 >= 2.5 ? 1.5 : (b0 + 1);
-            act.beats = [extraB, b0].sort((a, b) => a - b);
-            act.dmg = Math.max(1, Math.round(act.dmg * 0.78));
-            act.label = `${act.label}・連撃`;
-          }
-        } else if (lv === 4) {
-          // Lv.4 (Vivace): Sharp difficulty spike — relentless combos, opening roar & off-beat double curses
-          if (act.type === "idle") {
-            if (measureIdx === 0) {
-              return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：開戦咆哮(ATK↑)" };
-            }
-            if (measureIdx % 3 === 1) {
-              return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：魔力障壁(被ダメ↓)" };
-            }
-            if (measureIdx % 3 === 2) {
-              return { type: "curse", beats: [1.5, 3], dmg: scaleDmg(23), label: "裏拍・4拍 弱体連撃" };
-            }
-            return { type: "attack", beats: [2, 3], dmg: scaleDmg(25), label: "3・4拍 猛追撃" };
-          }
-          if (act.type === "attack" && act.beats.length === 1 && measureIdx % 2 === 1) {
+          if (act.type === "attack" && act.beats.length === 1 && measureIdx % 4 === 1) {
             const b0 = act.beats[0];
             const extraB = b0 >= 2.5 ? 1.5 : (b0 + 1);
             act.beats = [extraB, b0].sort((a, b) => a - b);
             act.dmg = Math.max(1, Math.round(act.dmg * 0.80));
-            act.label = `${act.label}・猛連撃`;
+            act.label = `${act.label}・連撃`;
+          }
+        } else if (lv === 4) {
+          // Lv.4 (Vivace): Keep idle windows open; upgrade attack bars with sharper combos & curses
+          if (act.type === "idle") {
+            if (measureIdx === 0) {
+              return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：開戦咆哮(ATK↑)" };
+            }
+            if (measureIdx % 4 === 2) {
+              return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：魔力障壁(被ダメ↓)" };
+            }
+            return act;
+          }
+          if (act.type === "attack") {
+            if (measureIdx % 6 === 5) {
+              act.type = "curse";
+              act.label = `${act.label}・弱体呪詛`;
+            } else if (act.beats.length === 1 && measureIdx % 2 === 1) {
+              const b0 = act.beats[0];
+              const extraB = b0 >= 2.5 ? 1.5 : (b0 + 1);
+              act.beats = [extraB, b0].sort((a, b) => a - b);
+              act.dmg = Math.max(1, Math.round(act.dmg * 0.82));
+              act.label = `${act.label}・猛連撃`;
+            }
           }
         } else if (lv >= 5) {
-          // Lv.5 (Presto): Extreme hell — relentless 2~3-hit off-beat barrages, curses & zero rest
+          // Lv.5+ (Presto / Ascension): Keep idle windows open for 3~4-beat spells; intense 2~3-hit attack bars
           if (act.type === "idle") {
             if (measureIdx === 0) {
               return { type: "enemy_buff_atk", beats: [], dmg: 0, label: "敵：極限咆哮(ATK↑)" };
             }
-            if (measureIdx % 4 === 1) {
+            if (measureIdx % 4 === 2) {
               return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "敵：絶対障壁(被ダメ↓)" };
             }
-            if (measureIdx % 4 === 2) {
-              return { type: "curse", beats: [1.5, 2.5, 3.5], dmg: scaleDmg(22), label: "裏拍三重 弱体呪詛" };
-            }
-            return { type: "attack", beats: [1.5, 2, 3], dmg: scaleDmg(23), label: "裏・3・4拍 極限連撃" };
+            return act;
           }
           if (act.type === "attack") {
+            if (measureIdx % 6 === 5) {
+              act.type = "curse";
+              act.label = `${act.label}・弱体呪詛`;
+            }
             if (act.beats.length === 1) {
               const b0 = act.beats[0];
               if (measureIdx % 3 === 2) {
                 act.beats = [1.5, 2.5, 3.5];
-                act.dmg = Math.max(1, Math.round(act.dmg * 0.68));
+                act.dmg = Math.max(1, Math.round(act.dmg * 0.72));
                 act.label = `${act.label}・三重連撃`;
               } else {
                 const extraB = b0 >= 2.5 ? 1.5 : (b0 + 0.5);
                 act.beats = [extraB, b0].sort((a, b) => a - b);
-                act.dmg = Math.max(1, Math.round(act.dmg * 0.82));
+                act.dmg = Math.max(1, Math.round(act.dmg * 0.84));
                 act.label = `${act.label}・猛連撃`;
               }
             } else if (act.beats.length === 2 && (measureIdx % 2 === 1 || lv >= 7)) {
               if (!act.beats.includes(3.5)) act.beats.push(3.5);
               act.beats.sort((a, b) => a - b);
-              act.dmg = Math.max(1, Math.round(act.dmg * (lv >= 14 ? 0.82 : 0.75)));
+              act.dmg = Math.max(1, Math.round(act.dmg * (lv >= 14 ? 0.84 : 0.78)));
               act.label = `${act.label}・追撃`;
             }
           }
@@ -15886,6 +15901,9 @@
         const barSp = hasSp("barrier");
         if (barSp && battle.enemyShieldMeasures <= 0 && measureIdx % 4 === 1) {
           return { type: "enemy_buff_shield", beats: [], dmg: 0, label: "🛡️ 相手：バリア(被ダメ↓)" };
+        }
+        if (measureIdx % 2 === 0) {
+          return { type: "idle", beats: [], dmg: 0, label: "相手：詠唱準備" };
         }
         const atkPool = spells.filter(s => SPELL_DB[s.id] && (SPELL_DB[s.id].type === "attack" || SPELL_DB[s.id].type === "drain"));
         if (atkPool.length === 0) {
