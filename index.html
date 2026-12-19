@@ -5336,6 +5336,7 @@
        * SPELL DATA (12 Spells - ALL UNIQUE RELATIVE RHYTHM PATTERNS)
        * ======================== */
       const SPELL_DB = {
+        // === SHARED CORE SPELLS (ファイア + 補助4種) ===
         fire: {
           id: "fire",
           name: "ファイア",
@@ -5344,7 +5345,7 @@
           type: "attack",
           basePower: 30,
           levelBonus: 10,
-          desc: "【速射・火傷】表2拍で連射＆火傷付与(最大4層・毎小節追加ダメ)。短所：単発火力は低い。",
+          desc: "【共通・速射】表2拍で連射＆火傷付与(最大4層・毎小節追加ダメ)。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 1, act: "CAST" }
@@ -5358,11 +5359,25 @@
           type: "heal",
           basePower: 42,
           levelBonus: 14,
-          desc: "表3拍の回復魔法。HP1以上を維持しよう。",
+          desc: "【共通・回復】表3拍の回復魔法。HPを高く維持しよう。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 1, act: "STEP" },
             { beat: 2, act: "CAST" }
+          ]
+        },
+        barrier: {
+          id: "barrier",
+          name: "バリア",
+          icon: "🛡️",
+          element: "shield",
+          type: "barrier",
+          basePower: 3,
+          levelBonus: 1,
+          desc: "【共通・防御】表2拍。被ダメ50%減＆ガード成功時に30反撃。",
+          pattern: [
+            { beat: 0, act: "CAST" },
+            { beat: 1, act: "CAST" }
           ]
         },
         attup: {
@@ -5374,156 +5389,11 @@
           isTechnical: true,
           basePower: 3,
           levelBonus: 1,
-          desc: "【諸刃の強化】数小節、火力1.45倍。短所：効果中は被ダメージ+20%。",
+          desc: "【共通・強化】数小節、火力1.45倍（効果中は被ダメ+20%）。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 0.5, act: "STEP" },
             { beat: 1, act: "CAST" }
-          ]
-        },
-        bolt: {
-          id: "bolt",
-          name: "ボルト",
-          icon: "🌩️",
-          element: "thunder",
-          type: "attack",
-          isTechnical: true,
-          basePower: 62,
-          levelBonus: 18,
-          desc: "【連続帯電】ボルト連続命中で威力UP(最大+90%)。短所：他攻撃やミスで帯電リセット。",
-          pattern: [
-            { beat: 0, act: "STEP" },
-            { beat: 1.5, act: "STEP" },
-            { beat: 2, act: "CAST" }
-          ]
-        },
-        frost: {
-          id: "frost",
-          name: "フロスト",
-          icon: "❄️",
-          element: "ice",
-          type: "attack",
-          isTechnical: true,
-          basePower: 46,
-          levelBonus: 14,
-          desc: "【氷結・砕氷】敵の次攻撃35%軽減＆氷結付与。氷結中の敵へ氷/地で1.55倍！短所：初撃は低火力。",
-          pattern: [
-            { beat: 0, act: "CAST" },
-            { beat: 1.5, act: "STEP" },
-            { beat: 2.5, act: "CAST" }
-          ]
-        },
-        exos: {
-          id: "exos",
-          name: "エクソス",
-          icon: "✨",
-          element: "light",
-          type: "attack",
-          isTechnical: true,
-          basePower: 86,
-          levelBonus: 24,
-          desc: "【反撃必殺】スタン中の敵に2.2倍＆障壁貫通！短所：1拍休符で通常時は隙が大きい。",
-          pattern: [
-            { beat: 0, act: "STEP" },
-            { beat: 1, act: "STEP" },
-            { beat: 3, act: "CAST" }
-          ]
-        },
-        drain: {
-          id: "drain",
-          name: "ドレイン",
-          icon: "🩸",
-          element: "dark",
-          type: "drain",
-          isTechnical: true,
-          basePower: 60,
-          levelBonus: 18,
-          desc: "【高HP維持】HP24回復＆HP80%以上なら威力1.45倍！短所：4打裏拍＆HP低下で火力減。",
-          pattern: [
-            { beat: 0, act: "STEP" },
-            { beat: 0.5, act: "STEP" },
-            { beat: 1.5, act: "STEP" },
-            { beat: 3, act: "CAST" }
-          ]
-        },
-        barrier: {
-          id: "barrier",
-          name: "バリア",
-          icon: "🛡️",
-          element: "shield",
-          type: "barrier",
-          basePower: 3,
-          levelBonus: 1,
-          desc: "【鉄壁反撃】被ダメ50%減＆ハート守護＋ガード成功時に30反撃！短所：直接攻撃ではない。",
-          pattern: [
-            { beat: 0, act: "CAST" },
-            { beat: 1, act: "CAST" }
-          ]
-        },
-        gale: {
-          id: "gale",
-          name: "ゲイル",
-          icon: "🌪️",
-          element: "wind",
-          type: "attack",
-          isTechnical: true,
-          basePower: 42,
-          levelBonus: 13,
-          desc: "【コンボ嵐】コンボ+2＆現在コンボ数で威力大幅UP(最大+105%)！短所：ミスでコンボ0に戻ると弱い。",
-          pattern: [
-            { beat: 0, act: "CAST" },
-            { beat: 0.5, act: "STEP" },
-            { beat: 1, act: "CAST" }
-          ]
-        },
-        focus: {
-          id: "focus",
-          name: "フォーカス",
-          icon: "🎯",
-          element: "buff",
-          type: "focus",
-          isTechnical: true,
-          basePower: 3,
-          levelBonus: 1,
-          desc: "【安定会心】全攻撃が会心1.45倍＆強制PERFECT＋コンボ維持。短所：アタップより上限倍率は控えめ。",
-          pattern: [
-            { beat: 0, act: "CAST" },
-            { beat: 1, act: "STEP" },
-            { beat: 2, act: "CAST" }
-          ]
-        },
-        quake: {
-          id: "quake",
-          name: "クエイク",
-          icon: "🪨",
-          element: "earth",
-          type: "attack",
-          isTechnical: true,
-          basePower: 78,
-          levelBonus: 22,
-          desc: "【障壁粉砕】敵障壁を即破壊(1.6倍)＆氷結に砕氷1.55倍＋敵火力-25%。短所：1拍休符で手数が遅い。",
-          pattern: [
-            { beat: 0, act: "STEP" },
-            { beat: 2, act: "STEP" },
-            { beat: 3, act: "CAST" }
-          ]
-        },
-        meteor: {
-          id: "meteor",
-          name: "メテオ",
-          icon: "☄️",
-          element: "fire",
-          type: "attack",
-          isTechnical: true,
-          basePower: 112,
-          levelBonus: 28,
-          desc: "【諸刃の大砲】5打裏拍の超高火力。短所：反動で自傷12ダメ＆1小節過熱(連打時0.7倍)。",
-          pattern: [
-            { beat: 0, act: "STEP" },
-            { beat: 0.5, act: "STEP" },
-            { beat: 2, act: "STEP" },
-            { beat: 2.5, act: "STEP" },
-            { beat: 3, act: "CAST" }
           ]
         },
         cleanse: {
@@ -5535,13 +5405,14 @@
           isTechnical: true,
           basePower: 22,
           levelBonus: 8,
-          desc: "【浄化・解除】自分の弱体＆過熱を全解除＋敵のATK↑/障壁も消去＆小回復(解除成功で回復1.5倍＆コンボ+2)。短所：1拍休符＆攻撃不可。",
+          desc: "【共通・浄化】自分の弱体＆敵のバフを解除＋小回復。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 2, act: "CAST" }
           ]
         },
-        // === CHARACTER-EXCLUSIVE SPELLS ===
+
+        // === LEGATO EXCLUSIVES (王道・スタン連携) ===
         fermata: {
           id: "fermata",
           ownerChar: "legato",
@@ -5549,12 +5420,13 @@
           icon: "🎼",
           element: "light",
           type: "attack",
+          isTechnical: true,
           basePower: 38,
           levelBonus: 12,
-          desc: "【レガート専用】敵の次の攻撃を1拍遅延させる光魔法。",
+          desc: "【レガート専用・速攻】敵の次の攻撃を1拍遅延させる光魔法。",
           pattern: [
             { beat: 0, act: "STEP" },
-            { beat: 2, act: "CAST" }
+            { beat: 0.5, act: "CAST" }
           ]
         },
         resonance: {
@@ -5564,15 +5436,68 @@
           icon: "🎵",
           element: "wind",
           type: "attack",
-          basePower: 44,
-          levelBonus: 14,
-          desc: "【レガート専用】コンボ5以上で威力1.3倍になる風魔法。",
+          isTechnical: true,
+          basePower: 48,
+          levelBonus: 15,
+          desc: "【レガート専用・主力】コンボ5以上で威力1.3倍になる風魔法。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1.5, act: "STEP" },
+            { beat: 2, act: "CAST" }
+          ]
+        },
+        focus: {
+          id: "focus",
+          ownerChar: "legato",
+          name: "フォーカス",
+          icon: "🎯",
+          element: "buff",
+          type: "focus",
+          isTechnical: true,
+          basePower: 3,
+          levelBonus: 1,
+          desc: "【レガート専用・固有補助】全攻撃が会心1.45倍＆強制PERFECT。",
           pattern: [
             { beat: 0, act: "CAST" },
+            { beat: 0.5, act: "CAST" }
+          ]
+        },
+        exos: {
+          id: "exos",
+          ownerChar: "legato",
+          name: "エクソス",
+          icon: "✨",
+          element: "light",
+          type: "attack",
+          isTechnical: true,
+          basePower: 86,
+          levelBonus: 24,
+          desc: "【レガート専用・切札】スタン中の敵に2.2倍＆障壁貫通！",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1, act: "STEP" },
+            { beat: 3, act: "CAST" }
+          ]
+        },
+        quake: {
+          id: "quake",
+          ownerChar: "legato",
+          name: "クエイク",
+          icon: "🪨",
+          element: "earth",
+          type: "attack",
+          isTechnical: true,
+          basePower: 78,
+          levelBonus: 22,
+          desc: "【レガート専用・特化】敵障壁を即破壊(1.6倍)＋敵火力-25%。",
+          pattern: [
+            { beat: 0, act: "STEP" },
             { beat: 2, act: "STEP" },
             { beat: 3, act: "CAST" }
           ]
         },
+
+        // === FORTE EXCLUSIVES (自傷×剛剣火力) ===
         blood_slash: {
           id: "blood_slash",
           ownerChar: "forte",
@@ -5583,10 +5508,27 @@
           isTechnical: true,
           basePower: 66,
           levelBonus: 18,
-          desc: "【フォルテ専用】自傷HP-6と引き換えに放つ高火力炎斬撃。",
+          desc: "【フォルテ専用・速攻】自傷HP-6と引き換えに放つ高火力炎斬撃。",
           pattern: [
             { beat: 0, act: "STEP" },
-            { beat: 1.5, act: "CAST" }
+            { beat: 0.5, act: "CAST" }
+          ]
+        },
+        drain: {
+          id: "drain",
+          ownerChar: "forte",
+          name: "ドレイン",
+          icon: "🧛",
+          element: "dark",
+          type: "drain",
+          isTechnical: true,
+          basePower: 58,
+          levelBonus: 17,
+          desc: "【フォルテ専用・主力】HP24回復＆HP80%以上で威力1.45倍。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1.5, act: "STEP" },
+            { beat: 2, act: "CAST" }
           ]
         },
         war_crescendo: {
@@ -5599,12 +5541,31 @@
           isTechnical: true,
           basePower: 5,
           levelBonus: 2,
-          desc: "【フォルテ専用】自傷HP-4で戦闘中永続ATK+5%(Lv強化)を累積。",
+          desc: "【フォルテ専用・固有補助】自傷HP-4で戦闘中永続ATK+5%(Lv強化)累積。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 0.5, act: "CAST" }
           ]
         },
+        meteor: {
+          id: "meteor",
+          ownerChar: "forte",
+          name: "メテオ",
+          icon: "☄️",
+          element: "fire",
+          type: "attack",
+          isTechnical: true,
+          basePower: 112,
+          levelBonus: 28,
+          desc: "【フォルテ専用・切札】反動HP-12＆1小節過熱と引き換えの超大砲。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1, act: "STEP" },
+            { beat: 3, act: "CAST" }
+          ]
+        },
+
+        // === TRILL EXCLUSIVES (猛毒×連撃) ===
         venom_trill: {
           id: "venom_trill",
           ownerChar: "trill",
@@ -5615,10 +5576,27 @@
           isTechnical: true,
           basePower: 24,
           levelBonus: 7,
-          desc: "【トリル専用】超速裏拍で攻撃しつつ毒+4(Lv毎に+1)を付与。",
+          desc: "【トリル専用・速攻】超速裏拍で攻撃しつつ毒+4(Lv毎に+1)を付与。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 0.5, act: "CAST" }
+          ]
+        },
+        gale: {
+          id: "gale",
+          ownerChar: "trill",
+          name: "ゲイル",
+          icon: "🌪️",
+          element: "wind",
+          type: "attack",
+          isTechnical: true,
+          basePower: 42,
+          levelBonus: 13,
+          desc: "【トリル専用・主力】コンボ+2＆コンボ数で威力大幅UP(最大+105%)。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1.5, act: "STEP" },
+            { beat: 2, act: "CAST" }
           ]
         },
         pest_catalyst: {
@@ -5628,13 +5606,13 @@
           icon: "🧪",
           element: "dark",
           type: "buff",
+          isTechnical: true,
           basePower: 150,
           levelBonus: 15,
-          desc: "【トリル専用】敵の現在毒層を1.5倍(Lv毎に+0.15倍・上限100)へ増幅。毒0なら毒+5。",
+          desc: "【トリル専用・固有補助】敵の毒層を1.5倍(Lv毎に+0.15倍)へ増幅。毒0なら+5。",
           pattern: [
             { beat: 0, act: "CAST" },
-            { beat: 2, act: "STEP" },
-            { beat: 3, act: "CAST" }
+            { beat: 0.5, act: "CAST" }
           ]
         },
         fatal_burst: {
@@ -5647,42 +5625,45 @@
           isTechnical: true,
           basePower: 3,
           levelBonus: 1,
-          desc: "【トリル専用】敵の毒層×(3+Lv-1)の貫通ダメを与え、毒層を半分消費。",
+          desc: "【トリル専用・切札】敵の毒層×(3+Lv-1)の貫通ダメを与え、毒層を半分消費。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 1, act: "STEP" },
-            { beat: 1.5, act: "CAST" }
+            { beat: 3, act: "CAST" }
           ]
         },
-        triple_arp: {
-          id: "triple_arp",
+
+        // === ARPEGGIO EXCLUSIVES (4拍オーブ展開) ===
+        frost: {
+          id: "frost",
           ownerChar: "arpeggio",
-          name: "トリプルアルペジオ",
-          icon: "🌺",
-          element: "buff",
-          type: "buff",
-          isTechnical: true,
-          basePower: 14,
-          levelBonus: 8,
-          desc: "【アルペジオ専用】炎・氷・雷の3オーブを一気に装填＆小ダメージ。",
-          pattern: [
-            { beat: 0, act: "STEP" },
-            { beat: 1, act: "STEP" },
-            { beat: 1.5, act: "CAST" }
-          ]
-        },
-        coda_burst: {
-          id: "coda_burst",
-          ownerChar: "arpeggio",
-          name: "コーダバースト",
-          icon: "🌌",
-          element: "light",
+          name: "フロスト",
+          icon: "❄️",
+          element: "ice",
           type: "attack",
-          basePower: 18,
-          levelBonus: 6,
-          desc: "【アルペジオ専用】装填中の全オーブをスロット維持のまま即時1回発動。",
+          isTechnical: true,
+          basePower: 46,
+          levelBonus: 14,
+          desc: "【アルペジオ専用・速攻】氷オーブ装填＋敵の次攻撃35%軽減＆氷結付与。",
           pattern: [
             { beat: 0, act: "STEP" },
+            { beat: 0.5, act: "CAST" }
+          ]
+        },
+        bolt: {
+          id: "bolt",
+          ownerChar: "arpeggio",
+          name: "ボルト",
+          icon: "🌩️",
+          element: "thunder",
+          type: "attack",
+          isTechnical: true,
+          basePower: 62,
+          levelBonus: 18,
+          desc: "【アルペジオ専用・主力】雷オーブ装填＋連続命中で帯電UP(最大+90%)。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1.5, act: "STEP" },
             { beat: 2, act: "CAST" }
           ]
         },
@@ -5696,12 +5677,48 @@
           isTechnical: true,
           basePower: 2,
           levelBonus: 1,
-          desc: "【アルペジオ専用】2小節(Lv毎に+1)、オーブの威力＆障壁を+40%強化。",
+          desc: "【アルペジオ専用・固有補助】2小節(Lv毎に+1)、オーブの威力＆障壁+40%。",
           pattern: [
             { beat: 0, act: "CAST" },
             { beat: 0.5, act: "CAST" }
           ]
         },
+        coda_burst: {
+          id: "coda_burst",
+          ownerChar: "arpeggio",
+          name: "コーダバースト",
+          icon: "🌌",
+          element: "light",
+          type: "attack",
+          isTechnical: true,
+          basePower: 22,
+          levelBonus: 7,
+          desc: "【アルペジオ専用・切札】装填中の全オーブをスロット維持のまま即時発動。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1, act: "STEP" },
+            { beat: 3, act: "CAST" }
+          ]
+        },
+        triple_arp: {
+          id: "triple_arp",
+          ownerChar: "arpeggio",
+          name: "トリプルアルペジオ",
+          icon: "🌺",
+          element: "buff",
+          type: "buff",
+          isTechnical: true,
+          basePower: 14,
+          levelBonus: 8,
+          desc: "【アルペジオ専用・特化】炎・氷・雷の3オーブを一気に装填＆共鳴ダメージ。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 2, act: "STEP" },
+            { beat: 3, act: "CAST" }
+          ]
+        },
+
+        // === ACCELE EXCLUSIVES (烈/静スタンス×背水) ===
         accelerando: {
           id: "accelerando",
           ownerChar: "accele",
@@ -5712,10 +5729,27 @@
           isTechnical: true,
           basePower: 30,
           levelBonus: 10,
-          desc: "【アッチェレ専用】烈⇔静スタンスを反転しつつ次撃+30%(Lv毎に+10%)。",
+          desc: "【アッチェレ専用・速攻】烈⇔静スタンスを反転しつつ次撃+30%(Lv毎に+10%)。",
           pattern: [
             { beat: 0, act: "STEP" },
             { beat: 0.5, act: "CAST" }
+          ]
+        },
+        wrath_edge: {
+          id: "wrath_edge",
+          ownerChar: "accele",
+          name: "烈風斬",
+          icon: "🔥",
+          element: "fire",
+          type: "attack",
+          isTechnical: true,
+          basePower: 52,
+          levelBonus: 16,
+          desc: "【アッチェレ専用・主力】🔥烈スタンス中に放つと威力1.35倍の炎斬撃。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1.5, act: "STEP" },
+            { beat: 2, act: "CAST" }
           ]
         },
         death_counter: {
@@ -5725,12 +5759,29 @@
           icon: "⚔️",
           element: "buff",
           type: "buff",
+          isTechnical: true,
           basePower: 2,
           levelBonus: 1,
-          desc: "【アッチェレ専用】🔥烈スタンスへ移行し、2小節(Lv毎に+1)JG背水反撃を1.5倍化。",
+          desc: "【アッチェレ専用・固有補助】🔥烈移行＋2小節(Lv毎に+1)JG背水反撃1.5倍。",
           pattern: [
             { beat: 0, act: "CAST" },
-            { beat: 2, act: "STEP" },
+            { beat: 0.5, act: "CAST" }
+          ]
+        },
+        crisis_nova: {
+          id: "crisis_nova",
+          ownerChar: "accele",
+          name: "背水一閃",
+          icon: "⚡",
+          element: "light",
+          type: "attack",
+          isTechnical: true,
+          basePower: 68,
+          levelBonus: 20,
+          desc: "【アッチェレ専用・切札】減少HP割合に応じて威力が最大2.2倍まで跳ね上がる必殺撃。",
+          pattern: [
+            { beat: 0, act: "STEP" },
+            { beat: 1, act: "STEP" },
             { beat: 3, act: "CAST" }
           ]
         }
@@ -7838,7 +7889,7 @@
           spriteId: "trill",
           color: "#4ade80",
           baseHp: 90,
-          startSpells: ["bolt", "gale"],
+          startSpells: ["venom_trill", "gale"],
           passiveText: "攻撃魔法ごとに敵へ毒+2付与（毎拍貫通ダメ・毎拍-1減衰）",
           jgText: "敵に毒+6付与（重複可）"
         },
@@ -11679,6 +11730,18 @@
             }
           }
           tag += " 🌌全オーブ発動!";
+        }
+        if (def.id === "wrath_edge") {
+          if (battle.acceleStance === "wrath") {
+            mult *= 1.35;
+            tag += " 🔥烈撃1.35x!";
+          }
+        }
+        if (def.id === "crisis_nova") {
+          const missingRatio = run.maxHp > 0 ? Math.max(0, Math.min(1, 1 - (run.hp / run.maxHp))) : 1;
+          const crisisMult = 1 + 1.2 * missingRatio;
+          mult *= crisisMult;
+          if (missingRatio >= 0.15) tag += ` ⚡背水${crisisMult.toFixed(2)}x!`;
         }
         battle.legatoLastSpellElem = def.element;
         if (def.id === "meteor") {
