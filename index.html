@@ -17599,6 +17599,7 @@
       }
 
       function stopTimingRhythmTest() {
+        timingTestStartSeq++;
         if (timingRhythmTest.timerId) {
           clearInterval(timingRhythmTest.timerId);
           timingRhythmTest.timerId = null;
@@ -17628,25 +17629,30 @@
       }
 
       function pickTimingTestTrack() {
-        const list = Array.isArray(userTracks) ? userTracks : [];
-        // Prefer standard battle track (a_map_of_morning.mp3) or first available non-scene battle track
-        const preferred = list.find(t => t && (t.fileName === "a_map_of_morning.mp3" || /a_map_of_morning/i.test(t.title || "")))
-          || list.find(t => t && (t.fileName === "quickstep_for_the_gatekeeper.mp3" || t.fileName === "rooftop_gambit.mp3"))
+        const list = (typeof USER_TRACKS !== "undefined" && Array.isArray(USER_TRACKS)) ? USER_TRACKS : [];
+        const matchKey = (t, re) => t && (re.test(t.fileName || "") || re.test(t.file || "") || re.test(t.audioUrl || "") || re.test(t.title || ""));
+        // Prefer standard battle track (a_map_of_morning.mp3) or first available battle track
+        const preferred = list.find(t => matchKey(t, /a_map_of_morning/i))
+          || list.find(t => matchKey(t, /quickstep_for_the_gatekeeper|rooftop_gambit/i))
           || list[0]
           || null;
         return preferred;
       }
+
+      let timingTestStartSeq = 0;
 
       async function startTimingRhythmTest() {
         stopSyncPreview();
         stopBuiltinPreview();
         stopBtCalibration();
         stopTimingRhythmTest();
+        const seq = ++timingTestStartSeq;
         if (typeof stopSceneBgm === "function") stopSceneBgm();
         audio.init();
         if (audio.ctx && audio.ctx.state === "suspended") {
-          try { audio.ctx.resume(); } catch (_) {}
+          try { await audio.ctx.resume(); } catch (_) {}
         }
+        if (seq !== timingTestStartSeq) return;
         if (audio.muted) {
           showToast("🔇 ミュート中のため音が出ません（右上のミュートを解除してください）");
         }
@@ -17661,7 +17667,12 @@
               el.timingCheckJudge.textContent = "曲読込中…";
               el.timingCheckJudge.style.color = "#7dd3fc";
             }
-            loadedBuf = await ensureUserTrackBuffer(chosenTrack);
+            try {
+              loadedBuf = await ensureUserTrackBuffer(chosenTrack);
+            } catch (_) {
+              loadedBuf = null;
+            }
+            if (seq !== timingTestStartSeq) return;
           }
         }
 
