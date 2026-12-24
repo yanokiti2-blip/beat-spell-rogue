@@ -5079,6 +5079,15 @@
               <span>🎧 音声・映像ズレ補正（イヤホン遅延）</span>
               <b id="offsetValue" style="color:var(--gold);">0 ms</b>
             </div>
+            <div class="setting-row-inline" style="gap:8px; padding:6px 8px; border-radius:8px; background:rgba(15,23,42,0.72); border:1px solid rgba(56,189,248,0.35);">
+              <button class="sync-btn-sm accent" id="btnTimingRhythmTest" type="button" style="white-space:nowrap;">▶ リズム音を流して確認</button>
+              <div class="sync-beat-dots" id="timingTestDots" style="margin-left:auto;">
+                <span class="sync-dot beat1"></span>
+                <span class="sync-dot"></span>
+                <span class="sync-dot"></span>
+                <span class="sync-dot"></span>
+              </div>
+            </div>
             <input type="range" id="offsetSlider" min="-200" max="500" step="5" value="0">
             <div class="sync-subrow" style="gap:4px; flex-wrap:wrap;">
               <button class="sync-btn-sm" id="btnAudioOffM50" type="button">-50</button>
@@ -5089,7 +5098,7 @@
               <button class="sync-btn-sm" id="btnAudioOffP10" type="button">+10</button>
               <button class="sync-btn-sm" id="btnAudioOffP50" type="button">+50</button>
             </div>
-            <span class="sync-hint">Bluetoothイヤホンで音が遅れる場合はプラス側へ（映像と判定が音に追従します）</span>
+            <span class="sync-hint">「▶ リズム音を流して確認」を押し、光る拍とイヤホンの音がピッタリ重なるように調整してください（音が遅れる場合はプラス側へ）</span>
             <div id="btTapSeTip" style="display:none; padding:5px 8px; border-radius:7px; background:rgba(251,146,60,0.14); border:1px solid rgba(251,146,60,0.45); font-size:0.72rem; color:#ffedd5; align-items:center; justify-content:space-between; gap:6px;">
               <span>💡 BTイヤホン時は「戦闘タップSE」をOFFにするとズレ感なく快適です</span>
               <button class="sync-btn-sm warn" id="btnBtDisableTapSe" type="button" style="white-space:nowrap;">SEをOFF</button>
@@ -8480,6 +8489,8 @@
         enemySongList: document.getElementById("enemySongList"),
         btnExportTracksJson: document.getElementById("btnExportTracksJson"),
         offsetSlider: document.getElementById("offsetSlider"),
+        btnTimingRhythmTest: document.getElementById("btnTimingRhythmTest"),
+        timingTestDots: document.getElementById("timingTestDots"),
         offsetValue: document.getElementById("offsetValue"),
         inputOffsetSlider: document.getElementById("inputOffsetSlider"),
         inputOffsetValue: document.getElementById("inputOffsetValue"),
@@ -16858,7 +16869,10 @@
           document.getElementById("tabPaneTiming").classList.toggle("active", tab === "timing");
           document.getElementById("tabPaneTracks").classList.toggle("active", tab === "tracks");
           document.getElementById("tabPaneEnemies").classList.toggle("active", tab === "enemies");
-          if (tab !== "timing" && typeof stopBtCalibration === "function") stopBtCalibration();
+          if (tab !== "timing") {
+            if (typeof stopBtCalibration === "function") stopBtCalibration();
+            if (typeof stopTimingRhythmTest === "function") stopTimingRhythmTest();
+          }
           if (tab !== "tracks") {
             if (typeof stopSyncPreview === "function") stopSyncPreview();
             if (typeof stopBuiltinPreview === "function") stopBuiltinPreview();
@@ -17196,6 +17210,7 @@
         stopSyncPreview();
         stopBuiltinPreview();
         if (typeof stopBtCalibration === "function") stopBtCalibration();
+        if (typeof stopTimingRhythmTest === "function") stopTimingRhythmTest();
         el.settingsModal.classList.remove("open");
         resumeSceneBgmAfterModal();
       }
@@ -17538,6 +17553,102 @@
       }
 
       /* ========================
+       * REAL-TIME AUDIO/VISUAL OFFSET RHYTHM TEST (120 BPM Live Preview)
+       * ======================== */
+      const timingRhythmTest = {
+        active: false,
+        bpm: 120,
+        beatSec: 0.5,
+        startTime: 0,
+        nextBeatIdx: 0,
+        timerId: null,
+        rafId: null
+      };
+
+      function setTimingTestDots(activeIdx) {
+        if (!el.timingTestDots) return;
+        el.timingTestDots.querySelectorAll(".sync-dot").forEach((d, idx) => {
+          d.classList.toggle("active", idx === activeIdx);
+        });
+      }
+
+      function stopTimingRhythmTest() {
+        if (timingRhythmTest.timerId) {
+          clearInterval(timingRhythmTest.timerId);
+          timingRhythmTest.timerId = null;
+        }
+        if (timingRhythmTest.rafId) {
+          cancelAnimationFrame(timingRhythmTest.rafId);
+          timingRhythmTest.rafId = null;
+        }
+        timingRhythmTest.active = false;
+        setTimingTestDots(-1);
+        if (el.btnTimingRhythmTest) {
+          el.btnTimingRhythmTest.textContent = "▶ リズム音を流して確認";
+          el.btnTimingRhythmTest.classList.remove("playing");
+        }
+      }
+
+      function startTimingRhythmTest() {
+        stopSyncPreview();
+        stopBuiltinPreview();
+        stopBtCalibration();
+        stopTimingRhythmTest();
+        if (typeof stopSceneBgm === "function") stopSceneBgm();
+        audio.init();
+        if (audio.ctx && audio.ctx.state === "suspended") {
+          try { audio.ctx.resume(); } catch (_) {}
+        }
+        if (audio.muted) {
+          showToast("🔇 ミュート中のため音が出ません（右上のミュートを解除してください）");
+        }
+        timingRhythmTest.active = true;
+        timingRhythmTest.startTime = audio.now() + 0.16;
+        timingRhythmTest.nextBeatIdx = 0;
+
+        if (el.btnTimingRhythmTest) {
+          el.btnTimingRhythmTest.textContent = "⏹ リズム音を停止";
+          el.btnTimingRhythmTest.classList.add("playing");
+        }
+
+        timingRhythmTest.timerId = setInterval(() => {
+          if (!timingRhythmTest.active || !audio.ctx) return;
+          const now = audio.now();
+          while (timingRhythmTest.startTime + timingRhythmTest.nextBeatIdx * timingRhythmTest.beatSec < now + 0.14) {
+            const t = timingRhythmTest.startTime + timingRhythmTest.nextBeatIdx * timingRhythmTest.beatSec;
+            const isBeat1 = timingRhythmTest.nextBeatIdx % 4 === 0;
+            audio.playClick(t, isBeat1);
+            if (typeof audio.playKick === "function") {
+              audio.playKick(t, isBeat1 ? 0.95 : 0.6);
+            }
+            timingRhythmTest.nextBeatIdx++;
+          }
+        }, 25);
+
+        const tickTimingTest = () => {
+          if (!timingRhythmTest.active) return;
+          const rel = (audio.getOutputAudioTime() - getVisualOffsetSec() - timingRhythmTest.startTime) / timingRhythmTest.beatSec;
+          if (rel >= 0) {
+            setTimingTestDots(((Math.floor(rel) % 4) + 4) % 4);
+          } else {
+            setTimingTestDots(-1);
+          }
+          timingRhythmTest.rafId = requestAnimationFrame(tickTimingTest);
+        };
+        timingRhythmTest.rafId = requestAnimationFrame(tickTimingTest);
+      }
+
+      if (el.btnTimingRhythmTest) {
+        el.btnTimingRhythmTest.addEventListener("click", () => {
+          if (timingRhythmTest.active) {
+            stopTimingRhythmTest();
+          } else {
+            startTimingRhythmTest();
+          }
+        });
+      }
+
+      /* ========================
        * BLUETOOTH TIMING CALIBRATION (100 BPM, -150..+450ms Alias-Free)
        * ======================== */
       const btCalib = {
@@ -17615,6 +17726,7 @@
       function startBtCalibration() {
         stopSyncPreview();
         stopBuiltinPreview();
+        stopTimingRhythmTest();
         stopBtCalibration();
         audio.init();
         if (audio.ctx && audio.ctx.state === "suspended") {
