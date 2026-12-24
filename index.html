@@ -5079,13 +5079,20 @@
               <span>🎧 音声・映像ズレ補正（イヤホン遅延）</span>
               <b id="offsetValue" style="color:var(--gold);">0 ms</b>
             </div>
-            <div class="setting-row-inline" style="gap:8px; padding:6px 8px; border-radius:8px; background:rgba(15,23,42,0.72); border:1px solid rgba(56,189,248,0.35);">
-              <button class="sync-btn-sm accent" id="btnTimingRhythmTest" type="button" style="white-space:nowrap;">▶ リズム音を流して確認</button>
-              <div class="sync-beat-dots" id="timingTestDots" style="margin-left:auto;">
-                <span class="sync-dot beat1"></span>
-                <span class="sync-dot"></span>
-                <span class="sync-dot"></span>
-                <span class="sync-dot"></span>
+            <div style="display:flex; flex-direction:column; gap:6px; padding:7px 8px; border-radius:9px; background:rgba(15,23,42,0.76); border:1px solid rgba(56,189,248,0.38);">
+              <div class="setting-row-inline" style="gap:6px; flex-wrap:wrap;">
+                <button class="sync-btn-sm accent" id="btnTimingRhythmTest" type="button" style="white-space:nowrap;">▶ 実際の曲でズレ確認</button>
+                <button class="sync-btn-sm" id="btnTimingTestSource" type="button" style="white-space:nowrap;" title="実際のバトル曲とクリック音のみを切替">🎵 曲+クリック</button>
+                <div class="sync-beat-dots" id="timingTestDots" style="margin-left:auto;">
+                  <span class="sync-dot beat1"></span>
+                  <span class="sync-dot"></span>
+                  <span class="sync-dot"></span>
+                  <span class="sync-dot"></span>
+                </div>
+              </div>
+              <div class="setting-row-inline" style="gap:6px;">
+                <button class="sync-btn-sm" id="btnTimingCheckTap" type="button" disabled style="flex:1; padding:7px 8px; font-weight:800; border-color:rgba(251,191,36,0.45); background:rgba(30,41,59,0.85);">👆 再生中：曲に合わせて確認タップ</button>
+                <span id="timingCheckJudge" style="min-width:108px; text-align:right; font-size:0.74rem; font-weight:800; color:#94a3b8;">待機中</span>
               </div>
             </div>
             <input type="range" id="offsetSlider" min="-200" max="500" step="5" value="0">
@@ -8490,7 +8497,10 @@
         btnExportTracksJson: document.getElementById("btnExportTracksJson"),
         offsetSlider: document.getElementById("offsetSlider"),
         btnTimingRhythmTest: document.getElementById("btnTimingRhythmTest"),
+        btnTimingTestSource: document.getElementById("btnTimingTestSource"),
         timingTestDots: document.getElementById("timingTestDots"),
+        btnTimingCheckTap: document.getElementById("btnTimingCheckTap"),
+        timingCheckJudge: document.getElementById("timingCheckJudge"),
         offsetValue: document.getElementById("offsetValue"),
         inputOffsetSlider: document.getElementById("inputOffsetSlider"),
         inputOffsetValue: document.getElementById("inputOffsetValue"),
@@ -17006,9 +17016,11 @@
         const tickDots = () => {
           if (!syncPreview.active) return;
           const tr = getUserTrackById(syncPreview.trackId);
-          const posSec = audio.getCurrentCustomPositionSec();
-          if (tr && posSec !== null && audio.now() >= audio.customStartAudioTime) {
+          const visAudioTime = audio.getOutputAudioTime() - getVisualOffsetSec();
+          if (tr && visAudioTime >= audio.customStartAudioTime) {
             const bSec = 60 / Math.max(60, Math.min(220, Number(tr.bpm) || 120));
+            const elapsed = visAudioTime - audio.customStartAudioTime;
+            const posSec = audio.customStartOffsetSec + (elapsed % Math.max(0.1, audio.customLoopDur));
             const offSec = (tr.offsetMs || 0) / 1000;
             const relBeat = (posSec - offSec) / bSec;
             const beatInBar = ((Math.floor(relBeat) % 4) + 4) % 4;
@@ -17553,17 +17565,31 @@
       }
 
       /* ========================
-       * REAL-TIME AUDIO/VISUAL OFFSET RHYTHM TEST (120 BPM Live Preview)
+       * REAL-TIME AUDIO/VISUAL OFFSET RHYTHM TEST (Real Battle Song + Click + Live Tap Judge)
        * ======================== */
       const timingRhythmTest = {
         active: false,
+        sourceMode: "song_click", // "song_click" | "song_only" | "click_only"
         bpm: 120,
         beatSec: 0.5,
         startTime: 0,
         nextBeatIdx: 0,
+        nextSubIdx: 0,
+        usesSongBuffer: false,
         timerId: null,
-        rafId: null
+        rafId: null,
+        trackTitle: ""
       };
+
+      function syncTimingTestSourceBtn() {
+        if (!el.btnTimingTestSource) return;
+        const labels = {
+          song_click: "🎵 曲+クリック",
+          song_only: "🎵 曲のみ",
+          click_only: "🔔 クリックのみ"
+        };
+        el.btnTimingTestSource.textContent = labels[timingRhythmTest.sourceMode] || "🎵 曲+クリック";
+      }
 
       function setTimingTestDots(activeIdx) {
         if (!el.timingTestDots) return;
@@ -17581,15 +17607,37 @@
           cancelAnimationFrame(timingRhythmTest.rafId);
           timingRhythmTest.rafId = null;
         }
+        if (timingRhythmTest.active && timingRhythmTest.usesSongBuffer) {
+          audio.stopCustomTrack();
+        }
         timingRhythmTest.active = false;
+        timingRhythmTest.usesSongBuffer = false;
         setTimingTestDots(-1);
         if (el.btnTimingRhythmTest) {
-          el.btnTimingRhythmTest.textContent = "▶ リズム音を流して確認";
+          el.btnTimingRhythmTest.textContent = "▶ 実際の曲でズレ確認";
           el.btnTimingRhythmTest.classList.remove("playing");
+        }
+        if (el.btnTimingCheckTap) {
+          el.btnTimingCheckTap.disabled = true;
+          el.btnTimingCheckTap.textContent = "👆 再生中：曲に合わせて確認タップ";
+        }
+        if (el.timingCheckJudge) {
+          el.timingCheckJudge.textContent = "待機中";
+          el.timingCheckJudge.style.color = "#94a3b8";
         }
       }
 
-      function startTimingRhythmTest() {
+      function pickTimingTestTrack() {
+        const list = Array.isArray(userTracks) ? userTracks : [];
+        // Prefer standard battle track (a_map_of_morning.mp3) or first available non-scene battle track
+        const preferred = list.find(t => t && (t.fileName === "a_map_of_morning.mp3" || /a_map_of_morning/i.test(t.title || "")))
+          || list.find(t => t && (t.fileName === "quickstep_for_the_gatekeeper.mp3" || t.fileName === "rooftop_gambit.mp3"))
+          || list[0]
+          || null;
+        return preferred;
+      }
+
+      async function startTimingRhythmTest() {
         stopSyncPreview();
         stopBuiltinPreview();
         stopBtCalibration();
@@ -17602,26 +17650,89 @@
         if (audio.muted) {
           showToast("🔇 ミュート中のため音が出ません（右上のミュートを解除してください）");
         }
+
+        const wantSong = timingRhythmTest.sourceMode !== "click_only";
+        let loadedBuf = null;
+        let chosenTrack = null;
+        if (wantSong) {
+          chosenTrack = pickTimingTestTrack();
+          if (chosenTrack) {
+            if (el.timingCheckJudge) {
+              el.timingCheckJudge.textContent = "曲読込中…";
+              el.timingCheckJudge.style.color = "#7dd3fc";
+            }
+            loadedBuf = await ensureUserTrackBuffer(chosenTrack);
+          }
+        }
+
+        const bpm = (loadedBuf && chosenTrack)
+          ? Math.max(60, Math.min(220, Number(chosenTrack.bpm) || 120))
+          : 120;
+        const beatSec = 60 / bpm;
+        const startTime = audio.now() + 0.18;
+
         timingRhythmTest.active = true;
-        timingRhythmTest.startTime = audio.now() + 0.16;
+        timingRhythmTest.bpm = bpm;
+        timingRhythmTest.beatSec = beatSec;
+        timingRhythmTest.startTime = startTime;
         timingRhythmTest.nextBeatIdx = 0;
+        timingRhythmTest.nextSubIdx = 0;
+        timingRhythmTest.usesSongBuffer = Boolean(loadedBuf);
+        timingRhythmTest.trackTitle = (loadedBuf && chosenTrack) ? (chosenTrack.title || chosenTrack.fileName || "バトル曲") : (wantSong ? "内蔵メロディ" : "クリック音");
+
+        if (loadedBuf && chosenTrack) {
+          // Exact same sample-accurate playback pipeline as real battles!
+          audio.startAudioBufferAligned(
+            loadedBuf,
+            startTime,
+            chosenTrack.offsetMs || 0,
+            bpm,
+            Number(chosenTrack.loopBars) || 0,
+            Number(chosenTrack.loopStartBar) || 0
+          );
+        }
 
         if (el.btnTimingRhythmTest) {
-          el.btnTimingRhythmTest.textContent = "⏹ リズム音を停止";
+          el.btnTimingRhythmTest.textContent = "⏹ 停止";
           el.btnTimingRhythmTest.classList.add("playing");
+        }
+        if (el.btnTimingCheckTap) {
+          el.btnTimingCheckTap.disabled = false;
+          el.btnTimingCheckTap.textContent = `👆 曲に合わせてタップ（${timingRhythmTest.trackTitle}）`;
+        }
+        if (el.timingCheckJudge) {
+          el.timingCheckJudge.textContent = `BPM ${bpm}`;
+          el.timingCheckJudge.style.color = "#38bdf8";
         }
 
         timingRhythmTest.timerId = setInterval(() => {
           if (!timingRhythmTest.active || !audio.ctx) return;
           const now = audio.now();
-          while (timingRhythmTest.startTime + timingRhythmTest.nextBeatIdx * timingRhythmTest.beatSec < now + 0.14) {
-            const t = timingRhythmTest.startTime + timingRhythmTest.nextBeatIdx * timingRhythmTest.beatSec;
-            const isBeat1 = timingRhythmTest.nextBeatIdx % 4 === 0;
-            audio.playClick(t, isBeat1);
-            if (typeof audio.playKick === "function") {
-              audio.playKick(t, isBeat1 ? 0.95 : 0.6);
+          if (wantSong && !timingRhythmTest.usesSongBuffer) {
+            // Built-in meadow song fallback (8th-note grid)
+            const subSec = timingRhythmTest.beatSec * 0.5;
+            while (timingRhythmTest.startTime + timingRhythmTest.nextSubIdx * subSec < now + 0.14) {
+              const t = timingRhythmTest.startTime + timingRhythmTest.nextSubIdx * subSec;
+              const measureIdx = Math.floor(timingRhythmTest.nextSubIdx / 8) % 8;
+              const sub = timingRhythmTest.nextSubIdx % 8;
+              scheduleBuiltInSongStep(SONG_DB.meadow, measureIdx, sub, t, timingRhythmTest.beatSec, false, false);
+              if (timingRhythmTest.sourceMode === "song_click" && sub % 2 === 0) {
+                audio.playClick(t, sub === 0);
+              }
+              timingRhythmTest.nextSubIdx++;
             }
-            timingRhythmTest.nextBeatIdx++;
+          } else {
+            while (timingRhythmTest.startTime + timingRhythmTest.nextBeatIdx * timingRhythmTest.beatSec < now + 0.14) {
+              const t = timingRhythmTest.startTime + timingRhythmTest.nextBeatIdx * timingRhythmTest.beatSec;
+              const isBeat1 = timingRhythmTest.nextBeatIdx % 4 === 0;
+              if (timingRhythmTest.sourceMode === "click_only") {
+                audio.playClick(t, isBeat1);
+                if (typeof audio.playKick === "function") audio.playKick(t, isBeat1 ? 0.95 : 0.6);
+              } else if (timingRhythmTest.sourceMode === "song_click") {
+                audio.playClick(t, isBeat1);
+              }
+              timingRhythmTest.nextBeatIdx++;
+            }
           }
         }, 25);
 
@@ -17644,6 +17755,42 @@
             stopTimingRhythmTest();
           } else {
             startTimingRhythmTest();
+          }
+        });
+      }
+      if (el.btnTimingTestSource) {
+        syncTimingTestSourceBtn();
+        el.btnTimingTestSource.addEventListener("click", () => {
+          const order = ["song_click", "song_only", "click_only"];
+          const next = order[(order.indexOf(timingRhythmTest.sourceMode) + 1) % order.length];
+          timingRhythmTest.sourceMode = next;
+          syncTimingTestSourceBtn();
+          if (timingRhythmTest.active) startTimingRhythmTest();
+        });
+      }
+      if (el.btnTimingCheckTap) {
+        el.btnTimingCheckTap.addEventListener("pointerdown", e => {
+          e.preventDefault();
+          if (!timingRhythmTest.active || !audio.ctx) return;
+          // Exact same timing evaluation as handleActionInput in battle!
+          const now = audio.getEventAudioTime(e.timeStamp) - getInputOffsetSec();
+          const relBeat = (now - timingRhythmTest.startTime) / timingRhythmTest.beatSec;
+          const nearest = Math.round(relBeat);
+          const diffMs = Math.round((relBeat - nearest) * timingRhythmTest.beatSec * 1000);
+          const absMs = Math.abs(diffMs);
+          el.btnTimingCheckTap.classList.add("playing");
+          setTimeout(() => { if (el.btnTimingCheckTap) el.btnTimingCheckTap.classList.remove("playing"); }, 90);
+          if (el.timingCheckJudge) {
+            if (absMs <= 30) {
+              el.timingCheckJudge.textContent = `PERFECT (${diffMs >= 0 ? "+" : ""}${diffMs}ms)`;
+              el.timingCheckJudge.style.color = "#4ade80";
+            } else if (diffMs > 0) {
+              el.timingCheckJudge.textContent = `LATE +${diffMs}ms`;
+              el.timingCheckJudge.style.color = "#fb923c";
+            } else {
+              el.timingCheckJudge.textContent = `FAST ${diffMs}ms`;
+              el.timingCheckJudge.style.color = "#38bdf8";
+            }
           }
         });
       }
