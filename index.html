@@ -3575,6 +3575,28 @@
       gap: 7px;
       flex-wrap: nowrap;
     }
+    .battle-pause-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      min-width: 28px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.82);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .battle-pause-btn:hover,
+    .battle-pause-btn:active {
+      border-color: rgba(56, 189, 248, 0.85);
+      background: rgba(30, 41, 59, 0.95);
+      transform: scale(0.96);
+    }
     .battle-score-pill {
       display: inline-flex;
       align-items: center;
@@ -4679,6 +4701,7 @@
           <div class="center-hud-top">
             <div class="combo-val" id="comboText">0 COMBO</div>
             <div class="battle-score-pill" id="battleScorePill">🏆 0 pt</div>
+            <button class="battle-pause-btn" id="btnBattlePause" type="button" title="一時停止 (Esc / P)">⏸</button>
           </div>
           <div class="bpm-label" id="bpmText">♪ 草原のビート (112)</div>
         </div>
@@ -4765,6 +4788,19 @@
               <div class="br-grid" id="brStatsGrid"></div>
               <button class="primary-btn" id="btnBattleResultNext" type="button">報酬画面へ進む ➔</button>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BATTLE PAUSE OVERLAY -->
+      <div class="battle-result-overlay" id="battlePauseOverlay" style="z-index:42;">
+        <div class="battle-result-card" style="max-width:340px; border-color:rgba(56,189,248,0.65); box-shadow:0 12px 36px rgba(0,0,0,0.7), 0 0 24px rgba(56,189,248,0.18);">
+          <h3 class="br-title" id="pauseOverlayTitle" style="color:#7dd3fc;">⏸ PAUSE</h3>
+          <p class="br-sub" id="pauseOverlaySub">第1小節の1拍目から4カウント後に再開します</p>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+            <button class="primary-btn" id="btnBattleResume" type="button">▶ 再開（4カウント）</button>
+            <button class="secondary-btn" id="btnBattlePauseSettings" type="button">⚙️ 設定・ズレ補正</button>
+            <button class="secondary-btn" id="btnBattlePauseExit" type="button" style="border-color:rgba(244,63,94,0.45); color:#fda4af;">🏠 タイトルへ戻る</button>
           </div>
         </div>
       </div>
@@ -5105,7 +5141,7 @@
               <button class="sync-btn-sm" id="btnAudioOffP10" type="button">+10</button>
               <button class="sync-btn-sm" id="btnAudioOffP50" type="button">+50</button>
             </div>
-            <span class="sync-hint">「▶ リズム音を流して確認」を押し、光る拍とイヤホンの音がピッタリ重なるように調整してください（音が遅れる場合はプラス側へ）</span>
+            <span class="sync-hint">「▶ 実際の曲でズレ確認」を押し、光る拍・確認タップがイヤホンの音とピッタリ重なるように調整してください（音が遅れる場合はプラス側へ）</span>
             <div id="btTapSeTip" style="display:none; padding:5px 8px; border-radius:7px; background:rgba(251,146,60,0.14); border:1px solid rgba(251,146,60,0.45); font-size:0.72rem; color:#ffedd5; align-items:center; justify-content:space-between; gap:6px;">
               <span>💡 BTイヤホン時は「戦闘タップSE」をOFFにするとズレ感なく快適です</span>
               <button class="sync-btn-sm warn" id="btnBtDisableTapSe" type="button" style="white-space:nowrap;">SEをOFF</button>
@@ -7022,7 +7058,7 @@
 
         // beatZeroTime(本編1小節目・1拍目の厳密なAudioContext時刻)に、
         // 音源ファイル内の offsetMs 位置をサンプル精度でピタリと合わせる
-        startAudioBufferAligned(buffer, beatZeroTime, offsetMs = 0, bpm = 120, loopBars = 0, loopStartBar = 0) {
+        startAudioBufferAligned(buffer, beatZeroTime, offsetMs = 0, bpm = 120, loopBars = 0, loopStartBar = 0, resumeBars = 0) {
           this.stopCustomTrack();
           if (!this.ctx || !buffer) return;
 
@@ -7057,9 +7093,12 @@
             src.loopEnd = dur;
           }
 
-          // 開始前の4カウント完了後（beatZeroTime）に厳密に曲を開始
+          // 開始前の4カウント完了後（beatZeroTime）に厳密に曲を開始（ポーズ再開時は resumeBars 小節目の頭へシーク）
+          const loopDur = Math.max(0.1, (loopEnd > offsetSec + 0.1) ? (loopEnd - offsetSec) : dur);
           const playStartTime = Math.max(this.ctx.currentTime + 0.01, beatZeroTime);
-          const startFileOffset = offsetSec;
+          const startFileOffset = (resumeBars > 0 && loopEnd > offsetSec + 0.1)
+            ? (offsetSec + ((resumeBars * barSec) % loopDur))
+            : offsetSec;
 
           const gain = this.ctx.createGain();
           gain.gain.setValueAtTime(0.001, playStartTime);
@@ -8421,6 +8460,12 @@
         hubSpells: document.getElementById("hubSpells"),
         hubSpellsTitle: document.getElementById("hubSpellsTitle"),
         battleResultOverlay: document.getElementById("battleResultOverlay"),
+        btnBattlePause: document.getElementById("btnBattlePause"),
+        battlePauseOverlay: document.getElementById("battlePauseOverlay"),
+        pauseOverlaySub: document.getElementById("pauseOverlaySub"),
+        btnBattleResume: document.getElementById("btnBattleResume"),
+        btnBattlePauseSettings: document.getElementById("btnBattlePauseSettings"),
+        btnBattlePauseExit: document.getElementById("btnBattlePauseExit"),
         brRankBadge: document.getElementById("brRankBadge"),
         brTitle: document.getElementById("brTitle"),
         brSub: document.getElementById("brSub"),
@@ -10314,7 +10359,15 @@
           acceleCalmBoost: false,
           acceleNextBoostPct: 0,
           acceleCounterDoubleMeasures: 0,
-          lastProcessedWholeBeat: -1
+          lastProcessedWholeBeat: -1,
+          paused: false,
+          pauseResumeMeasure: 0,
+          resumingCountIn: false,
+          resumeTargetAbsBeat: 0,
+          lastStartedMeasureIdx: -1,
+          tapRipples: [],
+          tapFlashAct: null,
+          tapFlashAlpha: 0
         };
 
         battle.nextAction = getScriptedAction(0);
@@ -10334,6 +10387,10 @@
         }
 
         if (el.battleResultOverlay) el.battleResultOverlay.classList.remove("open");
+        if (el.battlePauseOverlay) el.battlePauseOverlay.classList.remove("open");
+        if (el.btnBattlePause) {
+          el.btnBattlePause.style.display = (run && run.isOnlinePvp) ? "none" : "";
+        }
         const ascMods = getAscensionMods(run ? run.difficulty : 0, Boolean(run && run.isArena), Boolean(run && run.isPractice));
         battle.ascMods = ascMods;
         if (ascMods.allStartBuffs) {
@@ -10362,6 +10419,7 @@
 
       function stopBattleLoop() {
         if (el.battleResultOverlay) el.battleResultOverlay.classList.remove("open");
+        if (el.battlePauseOverlay) el.battlePauseOverlay.classList.remove("open");
         audio.stopCustomTrack();
         if (schedulerId) {
           clearInterval(schedulerId);
@@ -10372,6 +10430,103 @@
           rafId = null;
         }
         battle = null;
+      }
+
+      function triggerTapVisual(act) {
+        if (!battle) return;
+        if (!Array.isArray(battle.tapRipples)) battle.tapRipples = [];
+        battle.tapRipples.push({ act, age: 0, dur: 0.24 });
+        if (battle.tapRipples.length > 8) battle.tapRipples.shift();
+        battle.tapFlashAct = act;
+        battle.tapFlashAlpha = 1.0;
+      }
+
+      function pauseBattle() {
+        if (!battle || battle.finished || battle.paused || battle.victoryPending) return;
+        if (run && run.isOnlinePvp) return;
+        const visualNow = audio.getOutputAudioTime() - getVisualOffsetSec();
+        const curAbsBeat = getCurrentAbsBeat(visualNow);
+        const resumeMeasure = (curAbsBeat < (battle.resumeTargetAbsBeat || 0))
+          ? Math.max(0, battle.pauseResumeMeasure || 0)
+          : Math.max(0, Math.floor(curAbsBeat / 4));
+
+        battle.paused = true;
+        battle.pauseResumeMeasure = resumeMeasure;
+        battle.inputLog = [];
+        battle.castAnchorBeat = null;
+        if (battle.demoPlay) cancelBattleSpellDemo();
+
+        audio.stopCustomTrack();
+        if (schedulerId) {
+          clearInterval(schedulerId);
+          schedulerId = null;
+        }
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+
+        if (el.pauseOverlaySub) {
+          el.pauseOverlaySub.textContent = settings.lang === "en"
+            ? `Resumes from Measure ${resumeMeasure + 1} Beat 1 after a 4-beat count-in`
+            : `第${resumeMeasure + 1}小節の1拍目から4カウント後に再開します`;
+        }
+        if (el.battlePauseOverlay) el.battlePauseOverlay.classList.add("open");
+        updateCommandStripHighlights();
+      }
+
+      async function resumeBattle() {
+        if (!battle || battle.finished || !battle.paused) return;
+        if (el.battlePauseOverlay) el.battlePauseOverlay.classList.remove("open");
+
+        audio.init();
+        if (audio.ctx && audio.ctx.state === "suspended") {
+          try { await audio.ctx.resume(); } catch (_) {}
+        }
+        if (!battle || battle.finished) return;
+
+        const m = Math.max(0, battle.pauseResumeMeasure || 0);
+        const targetAbsBeat = m * 4;
+        const beatSec = 60 / battle.bpm;
+        const startDelay = 0.28;
+        const t0 = audio.now() + startDelay;
+        const beatZeroTime = t0 + 4 * beatSec;
+
+        battle.paused = false;
+        battle.resumingCountIn = true;
+        battle.resumeTargetAbsBeat = targetAbsBeat;
+        battle.gridOriginTime = t0;
+        battle.tempoSegments = [{ startTime: t0, startAbsBeat: targetAbsBeat - 4, beatSec }];
+        battle.totalSubBeats = 0;
+        battle.nextSubBeatIndex = 0;
+        battle.nextSubBeatTime = t0;
+        battle.measureIndex = m - 1;
+        battle.inputLog = [];
+        battle.castAnchorBeat = null;
+
+        // Re-anchor any unresolved attacks from measure m onward to the resumed clock
+        (battle.attackStates || []).forEach(atk => {
+          if (!atk.resolved && atk.measureIdx >= m) {
+            atk.time = getAudioTimeForAbsBeat(atk.absBeat);
+            atk.warned1 = false;
+          }
+        });
+
+        if (battle.usesAudioBuffer && battle.track && battle.track.audioBuffer) {
+          audio.startAudioBufferAligned(
+            battle.track.audioBuffer,
+            beatZeroTime,
+            battle.track.offsetMs,
+            battle.bpm,
+            battle.track.loopBars,
+            battle.track.loopStartBar || 0,
+            m
+          );
+        }
+
+        lastFrameTime = performance.now();
+        schedulerId = setInterval(scheduleAudio, 25);
+        rafId = requestAnimationFrame(renderBattleLoop);
       }
 
       function getScriptedAction(measureIdx) {
@@ -10601,7 +10756,7 @@
         if (!battle || battle.inputLog.length === 0 || battle.castAnchorBeat === null) return;
         const beatSec = getBeatSec();
         const winMult = (battle && battle.diff) ? battle.diff.winMult : 1.0;
-        const goodWinBeats = (Math.min(0.145, beatSec * 0.23) * winMult) / beatSec;
+        const goodWinBeats = (Math.min(0.100, beatSec * 0.165) * winMult) / beatSec;
         const curAbsBeat = getCurrentAbsBeat(audioTime);
         const relBeat = curAbsBeat - battle.castAnchorBeat;
 
@@ -10848,11 +11003,14 @@
           const t = battle.nextSubBeatTime;
           const beatSec = getBeatSec();
 
-          if (sub === 0) {
+          const isResumeCountInBar = Boolean(battle.resumingCountIn && battle.measureIndex < (battle.pauseResumeMeasure || 0));
+          const isCountInBar = (battle.measureIndex < 0) || isResumeCountInBar;
+
+          if (sub === 0 && !isResumeCountInBar) {
             onMeasureStart(t);
           }
 
-          if (battle.measureIndex < 0) {
+          if (isCountInBar) {
             if (sub % 2 === 0) {
               audio.playClick(t, sub === 0);
               audio.playKick(t, sub === 0 ? 1.1 : 0.8);
@@ -10880,6 +11038,9 @@
           if (battle.nextSubBeatIndex >= 8) {
             battle.nextSubBeatIndex = 0;
             battle.measureIndex++;
+            if (battle.resumingCountIn && battle.measureIndex >= (battle.pauseResumeMeasure || 0)) {
+              battle.resumingCountIn = false;
+            }
             if (!battle.usesAudioBuffer && battle.enemyDef.phase2Bpm && !battle.phase2 && battle.enemyHp <= battle.enemyMaxHp * 0.5) {
               battle.phase2 = true;
               battle.bpm = battle.enemyDef.phase2Bpm;
@@ -11023,6 +11184,15 @@
           return;
         }
 
+        // Guard against double-running measure-start effects when rewinding on pause resume
+        if (battle.measureIndex <= (battle.lastStartedMeasureIdx ?? -1)) {
+          enqueueMeasureAttacks(battle.measureIndex);
+          enqueueMeasureAttacks(battle.measureIndex + 1);
+          updateBattleHud();
+          return;
+        }
+        battle.lastStartedMeasureIdx = battle.measureIndex;
+
         run.stats.measures++;
         battle.battleStats.measures++;
 
@@ -11087,7 +11257,8 @@
        * INPUT & SPELL JUDGMENT (Any On-Beat Start)
        * ======================== */
       function handleActionInput(act, eventTimeStamp) {
-        if (!battle || battle.finished) return;
+        if (!battle || battle.finished || battle.paused) return;
+        triggerTapVisual(act);
         if (battle.demoPlay) {
           if (battle.enemyDef && battle.enemyDef.id === "dummy" && !battle.isTutorial && (act === "STEP" || act === "CAST")) {
             audio.init();
@@ -11131,7 +11302,8 @@
         const beatSec = getBeatSec(now);
         const curAbsBeat = getCurrentAbsBeat(now);
 
-        if (curAbsBeat < -0.25) {
+        const countTargetBeat = battle.resumeTargetAbsBeat || 0;
+        if (curAbsBeat < countTargetBeat - 0.25) {
           audio.playInputSe(act);
           return;
         }
@@ -11149,8 +11321,8 @@
           const calmGuardMult = (battle.characterId === "accele" && battle.acceleStance === "calm") ? 1.20 : 1.0;
           const justGuardWin = (isArenaMode
             ? getArenaJgWindowSec()
-            : (hasRelic("wind_feather") ? 0.085 : 0.068) * winMult) * calmGuardMult;
-          const normalGuardWin = (hasRelic("wind_feather") ? 0.135 : 0.112) * winMult * calmGuardMult;
+            : (hasRelic("wind_feather") ? 0.060 : 0.048) * winMult) * calmGuardMult;
+          const normalGuardWin = (hasRelic("wind_feather") ? 0.095 : 0.078) * winMult * calmGuardMult;
           let target = null;
           let bestDiff = Infinity;
 
@@ -11281,8 +11453,8 @@
         checkCastTimeout(now);
 
         const winMult = (battle && battle.diff) ? battle.diff.winMult : 1.0;
-        const perfectWin = Math.min(0.085, beatSec * 0.16) * winMult;
-        const goodWin = Math.min(0.145, beatSec * 0.23) * winMult;
+        const perfectWin = Math.min(0.060, beatSec * 0.115) * winMult;
+        const goodWin = Math.min(0.100, beatSec * 0.165) * winMult;
 
         if (battle.inputLog.length === 0) {
           let nearestOnBeat = Math.round(curAbsBeat);
@@ -11950,7 +12122,7 @@
       function checkEnemyAttacks(now) {
         if (!battle || battle.finished || battle.measureIndex < 0) return;
         const winMult = (battle && battle.diff) ? battle.diff.winMult : 1.0;
-        const guardGrace = (hasRelic("wind_feather") ? 0.135 : 0.112) * winMult;
+        const guardGrace = (hasRelic("wind_feather") ? 0.095 : 0.078) * winMult;
 
         for (const atk of battle.attackStates) {
           if (atk.resolved) continue;
@@ -14464,7 +14636,9 @@
           ctx.strokeStyle = "rgba(4, 8, 20, 0.90)";
           ctx.lineWidth = 6.5;
           ctx.stroke();
-          ctx.strokeStyle = curAbsBeat < 0
+          const countTarget = battle.resumeTargetAbsBeat || 0;
+          const inCountIn = curAbsBeat < countTarget;
+          ctx.strokeStyle = inCountIn
             ? "rgba(253, 224, 71, 0.92)"
             : "rgba(125, 211, 252, 0.88)";
           ctx.lineWidth = 2.8;
@@ -14645,14 +14819,66 @@
         ctx.textBaseline = "middle";
         ctx.lineJoin = "round";
         ctx.strokeStyle = "rgba(4, 8, 20, 0.95)";
-        if (curAbsBeat < 0) {
-          const countNum = Math.max(1, Math.min(4, Math.floor(curAbsBeat + 4) + 1));
+        // Refined tap rhythm visual feedback (subtle edge aura + crisp magic-circle ripple)
+        const TAP_RGB = { STEP: "56, 189, 248", CAST: "251, 146, 60", GUARD: "52, 211, 153" };
+        if (battle.tapFlashAlpha > 0.01 && battle.tapFlashAct) {
+          const rgb = TAP_RGB[battle.tapFlashAct] || "56, 189, 248";
+          const a = battle.tapFlashAlpha;
+          const edgeW = Math.max(36, w * 0.13);
+          ctx.save();
+          const gL = ctx.createLinearGradient(0, 0, edgeW, 0);
+          gL.addColorStop(0, `rgba(${rgb}, ${(0.24 * a).toFixed(3)})`);
+          gL.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = gL;
+          ctx.fillRect(0, 0, edgeW, h);
+
+          const gR = ctx.createLinearGradient(w, 0, w - edgeW, 0);
+          gR.addColorStop(0, `rgba(${rgb}, ${(0.24 * a).toFixed(3)})`);
+          gR.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = gR;
+          ctx.fillRect(w - edgeW, 0, edgeW, h);
+
+          ctx.strokeStyle = `rgba(${rgb}, ${(0.42 * a).toFixed(3)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(1, 0); ctx.lineTo(1, h);
+          ctx.moveTo(w - 1, 0); ctx.lineTo(w - 1, h);
+          ctx.stroke();
+          ctx.restore();
+          battle.tapFlashAlpha = Math.max(0, battle.tapFlashAlpha - dt * 5.8);
+        }
+        if (Array.isArray(battle.tapRipples) && battle.tapRipples.length > 0) {
+          for (let ri = battle.tapRipples.length - 1; ri >= 0; ri--) {
+            const rp = battle.tapRipples[ri];
+            rp.age += dt;
+            if (rp.age >= rp.dur) {
+              battle.tapRipples.splice(ri, 1);
+              continue;
+            }
+            const prog = rp.age / rp.dur;
+            const ease = 1 - Math.pow(1 - prog, 2);
+            const rRad = rad * (0.96 + ease * 0.54);
+            const rAlpha = Math.pow(1 - prog, 2) * 0.60;
+            const rgb = TAP_RGB[rp.act] || "56, 189, 248";
+            ctx.save();
+            ctx.strokeStyle = `rgba(${rgb}, ${rAlpha.toFixed(3)})`;
+            ctx.lineWidth = Math.max(1.0, 2.4 - prog * 1.2);
+            ctx.beginPath();
+            ctx.arc(cx, cy, rRad, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        const countTarget2 = battle.resumeTargetAbsBeat || 0;
+        if (curAbsBeat < countTarget2) {
+          const countNum = Math.max(1, Math.min(4, Math.floor(curAbsBeat - (countTarget2 - 4)) + 1));
           ctx.font = "900 32px sans-serif";
           ctx.lineWidth = 6;
           ctx.strokeText(String(countNum), cx, cy);
           ctx.fillStyle = "#fde047";
           ctx.fillText(String(countNum), cx, cy);
-        } else if (curAbsBeat < 0.65) {
+        } else if (curAbsBeat < countTarget2 + 0.65) {
           ctx.font = "900 25px sans-serif";
           ctx.lineWidth = 5.5;
           ctx.strokeText("GO!", cx, cy);
@@ -15600,7 +15826,7 @@
       }
       function getArenaJgWindowSec() {
         const baseSec = (Number(getArenaRules().jgWindowMs) || 28) / 1000;
-        return baseSec + (hasRelic("wind_feather") ? 0.008 : 0);
+        return Math.max(0.016, baseSec * 0.72) + (hasRelic("wind_feather") ? 0.006 : 0);
       }
 
       function getArenaSuddenDeathMult() {
@@ -18522,8 +18748,34 @@
         KeyK: { act: "GUARD", side: "R" }
       };
 
+      if (el.btnBattlePause) {
+        el.btnBattlePause.addEventListener("click", () => {
+          if (battle && battle.paused) resumeBattle();
+          else pauseBattle();
+        });
+      }
+      if (el.btnBattleResume) {
+        el.btnBattleResume.addEventListener("click", () => resumeBattle());
+      }
+      if (el.btnBattlePauseSettings) {
+        el.btnBattlePauseSettings.addEventListener("click", () => openSettings());
+      }
+      if (el.btnBattlePauseExit) {
+        el.btnBattlePauseExit.addEventListener("click", () => {
+          stopBattleLoop();
+          switchScreen("title");
+        });
+      }
+
       window.addEventListener("keydown", e => {
         if (e.repeat) return;
+        if ((e.code === "Escape" || e.code === "KeyP") && el.screenBattle.classList.contains("active") && battle && !battle.finished && !(run && run.isOnlinePvp)) {
+          if (el.settingsModal && el.settingsModal.classList.contains("open")) return;
+          e.preventDefault();
+          if (battle.paused) resumeBattle();
+          else pauseBattle();
+          return;
+        }
         const map = KEY_MAP[e.code];
         if (!map) return;
         if (typeof btCalib !== "undefined" && btCalib.active) {
