@@ -7875,6 +7875,43 @@
           });
         }
 
+        playDefeatSe() {
+          if (!this.ctx || this.muted) return;
+          const t = this.ctx.currentTime;
+          // Deep low timpani impact at fatal blow
+          const sub = this.ctx.createOscillator();
+          const subG = this.ctx.createGain();
+          sub.type = "sine";
+          sub.frequency.setValueAtTime(110, t);
+          sub.frequency.exponentialRampToValueAtTime(36, t + 0.42);
+          subG.gain.setValueAtTime(0.42, t);
+          subG.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+          sub.connect(subG); subG.connect(this.masterGain);
+          sub.start(t); sub.stop(t + 0.50);
+
+          // Somber descending minor cadence (D4 -> C4 -> Bb3 -> A3)
+          const notes = [
+            { f: 293.66, d: 0.14, len: 0.30 },
+            { f: 261.63, d: 0.38, len: 0.30 },
+            { f: 233.08, d: 0.62, len: 0.34 },
+            { f: 220.00, d: 0.90, len: 0.85 }
+          ];
+          notes.forEach(n => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(n.f, t + n.d);
+            g.gain.setValueAtTime(0.001, t + n.d);
+            g.gain.linearRampToValueAtTime(0.20, t + n.d + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.001, t + n.d + n.len);
+            osc.connect(g);
+            g.connect(this.masterGain);
+            if (this.reverbSend) g.connect(this.reverbSend);
+            osc.start(t + n.d);
+            osc.stop(t + n.d + n.len + 0.04);
+          });
+        }
+
         playHitSe(isMiss = false) {
           if (!this.ctx || this.muted) return;
           const t = this.ctx.currentTime;
@@ -10415,6 +10452,10 @@
           enemyQuakeReduce: 0,
           victoryAnim: 0,
           victoryPending: false,
+          defeatAnim: 0,
+          defeatPending: false,
+          defeatCollapsing: false,
+          defeatFlash: 0,
           battleStats: {
             perfect: 0,
             good: 0,
@@ -12233,6 +12274,42 @@
         }
       }
 
+      function triggerBattleDefeat(isArenaMode = false) {
+        if (!battle || battle.defeatPending || battle.victoryPending) return;
+        const bRef = battle;
+        bRef.finished = true;
+        bRef.defeatPending = true;
+        bRef.defeatCollapsing = false;
+        bRef.defeatAnim = 0;
+        bRef.defeatFlash = 1.0;
+        bRef.diamondFade = 1.0;
+        bRef.screenShake = 16;
+        bRef.playerHurtAnim = 1;
+        bRef.defeatIsArena = Boolean(isArenaMode);
+
+        audio.fadeOutCustomTrack(0.50);
+        if (schedulerId) {
+          clearInterval(schedulerId);
+          schedulerId = null;
+        }
+        audio.playDefeatSe();
+        spawnParticles(0.20, 0.56, "#f43f5e", 34);
+        spawnParticles(0.20, 0.56, "#1e293b", 18);
+        addPopup(0.22, 0.28, isArenaMode ? "💥 KO!" : "💔 力尽きた…", "#f43f5e", "status");
+
+        // Phase 1 (~420ms): fatal impact & flash -> Phase 2: player collapse + crimson vignette + DEFEAT banner -> Result
+        setTimeout(() => {
+          if (!battle || battle !== bRef) return;
+          bRef.defeatCollapsing = true;
+          bRef.defeatAnim = 0.01;
+          setTimeout(() => {
+            if (!battle || battle !== bRef) return;
+            if (isArenaMode) showArenaResult(false);
+            else showResult(false);
+          }, 1550);
+        }, 420);
+      }
+
       function checkEnemyAttacks(now) {
         if (!battle || battle.finished || battle.measureIndex < 0) return;
         const winMult = (battle && battle.diff) ? battle.diff.winMult : 1.0;
@@ -12315,9 +12392,7 @@
                 sendOnlineBattleEvent({ kind: run.hp === 0 ? "ko" : "hp", hp: run.hp, maxHp: run.maxHp });
               }
               if (run.hp === 0 && run.isArena) {
-                battle.finished = true;
-                addPopup(0.18, 0.30, "💥 KO!", "#f43f5e", "status");
-                setTimeout(() => showArenaResult(false), 650);
+                triggerBattleDefeat(true);
               } else if (run.hp === 0) {
                 addPopup(0.18, 0.33, "ギリギリ耐えた!", "#fde047", "label");
               } else if (battle.barrierMeasures > 0) {
@@ -12333,8 +12408,7 @@
               }
               addPopup(0.18, 0.42, "💔 -1 HEART", "#f43f5e", "num");
               if (!run.isPractice && run.hearts <= 0) {
-                battle.finished = true;
-                setTimeout(() => showResult(false), 650);
+                triggerBattleDefeat(false);
               }
             }
             updateBattleHud();
@@ -13746,10 +13820,14 @@
           const isGuard = b.playerGuardAnim > 0.08;
           const isJG = b.playerJustGuardAnim > 0.08;
           const isVictory = b.victoryPending;
+          const isDefeat = Boolean(b.defeatPending);
+          const defProg = isDefeat && b.defeatCollapsing ? Math.min(1, b.defeatAnim || 0) : 0;
 
           // Choose 2x2 frame: 0=IdleA(TL), 1=IdleB(TR), 2=Cast(BL), 3=Guard/Brace(BR)
           let frame = getBeatSnapPhase(b, ts);
-          if (isVictory) {
+          if (isDefeat) {
+            frame = 3;
+          } else if (isVictory) {
             frame = Math.floor(ts / 220) % 2;
           } else if (isCast) {
             frame = 2;
@@ -13759,13 +13837,19 @@
             frame = 1;
           }
 
-          const hopY = isVictory
-            ? -Math.abs(Math.sin(ts * 0.014)) * 18
-            : (isStep ? -Math.sin(b.playerStepAnim * Math.PI) * 9 : (frame === 1 ? 2 : -pulse * 4.5));
-          const lungeX = isHurt
-            ? -Math.sin(b.playerHurtAnim * Math.PI) * 12
-            : (isCast ? Math.sin(Math.min(1, b.playerCastAnim) * Math.PI * 0.85) * 14 : 0);
-          const tilt = isHurt ? -0.18 * b.playerHurtAnim : (isCast ? 0.06 * b.playerCastAnim : 0);
+          const hopY = isDefeat
+            ? (defProg * 26)
+            : (isVictory
+              ? -Math.abs(Math.sin(ts * 0.014)) * 18
+              : (isStep ? -Math.sin(b.playerStepAnim * Math.PI) * 9 : (frame === 1 ? 2 : -pulse * 4.5)));
+          const lungeX = isDefeat
+            ? (-12 - defProg * 14)
+            : (isHurt
+              ? -Math.sin(b.playerHurtAnim * Math.PI) * 12
+              : (isCast ? Math.sin(Math.min(1, b.playerCastAnim) * Math.PI * 0.85) * 14 : 0));
+          const tilt = isDefeat
+            ? (-0.22 - defProg * 0.95)
+            : (isHurt ? -0.18 * b.playerHurtAnim : (isCast ? 0.06 * b.playerCastAnim : 0));
           const sx = 1 + (isCast ? 0.09 * b.playerCastAnim : pulse * 0.055) - (isStep ? 0.04 : 0);
           const sy = 1 - (isCast ? 0.06 * b.playerCastAnim : pulse * 0.045) + (isStep ? 0.06 : 0);
 
@@ -13779,6 +13863,9 @@
           ctx.ellipse(0, 32, 36 * shScale, 8.5 * shScale, 0, 0, Math.PI * 2);
           ctx.fill();
 
+          if (isDefeat && defProg > 0) {
+            ctx.globalAlpha = Math.max(0.28, 1 - defProg * 0.58);
+          }
           ctx.translate(lungeX, hopY);
           ctx.rotate(tilt);
           ctx.scale(sx, sy);
@@ -14716,7 +14803,7 @@
         el.padGUARD_R.classList.toggle("guard-pre", !imminentAttack && preWarnAttack);
 
         const cx = w * 0.5;
-        if (battle.victoryPending) {
+        if (battle.victoryPending || battle.defeatPending) {
           battle.diamondFade = Math.max(0, (typeof battle.diamondFade === "number" ? battle.diamondFade : 1) - dt * 2.4);
         } else {
           battle.diamondFade = 1;
@@ -15144,6 +15231,12 @@
         if (battle.victoryPending && battle.victoryDissolving) {
           battle.victoryAnim = Math.min(1, battle.victoryAnim + dt * 1.15);
         }
+        if (battle.defeatPending) {
+          battle.defeatFlash = Math.max(0, (battle.defeatFlash || 0) - dt * 2.4);
+          if (battle.defeatCollapsing) {
+            battle.defeatAnim = Math.min(1, (battle.defeatAnim || 0) + dt * 0.95);
+          }
+        }
         const enemyTelegraph = (soonestAtk && soonestBeatsLeft <= 2.2 && soonestBeatsLeft >= -0.15)
           ? Math.max(0, Math.min(1, 1 - soonestBeatsLeft / 2.2))
           : 0;
@@ -15275,6 +15368,57 @@
           ctx.fill();
         }
         ctx.globalAlpha = 1;
+
+        // Dramatic defeat overlay: crimson impact flash + dark vignette + DEFEAT banner
+        if (battle.defeatPending) {
+          const d = Math.min(1, battle.defeatAnim || 0);
+          ctx.save();
+          // Dark crimson atmospheric dim
+          const dimAlpha = battle.defeatCollapsing ? (0.18 + d * 0.44) : 0.16;
+          const vig = ctx.createRadialGradient(cx, cy, Math.min(w, h) * 0.18, cx, cy, Math.max(w, h) * 0.72);
+          vig.addColorStop(0, `rgba(15, 6, 16, ${(dimAlpha * 0.55).toFixed(3)})`);
+          vig.addColorStop(1, `rgba(88, 12, 28, ${Math.min(0.82, dimAlpha + 0.24).toFixed(3)})`);
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, w, h);
+
+          // Initial fatal hit crimson flash
+          if ((battle.defeatFlash || 0) > 0.01) {
+            ctx.fillStyle = `rgba(244, 63, 94, ${(battle.defeatFlash * 0.42).toFixed(3)})`;
+            ctx.fillRect(0, 0, w, h);
+          }
+
+          // Center DEFEAT banner once collapse starts
+          if (battle.defeatCollapsing && d > 0.02) {
+            const en = settings.lang === "en";
+            const bannerAlpha = Math.min(1, d * 2.4);
+            const scaleIn = 0.90 + Math.min(1, d * 2.8) * 0.10;
+            ctx.translate(cx, cy);
+            ctx.scale(scaleIn, scaleIn);
+            ctx.globalAlpha = bannerAlpha;
+            const bw = Math.min(w - 28, 260);
+            const bh = 62;
+            ctx.fillStyle = "rgba(24, 8, 16, 0.90)";
+            ctx.strokeStyle = "#f43f5e";
+            ctx.lineWidth = 2.4;
+            roundRect(ctx, -bw / 2, -bh / 2, bw, bh, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#fb7185";
+            ctx.font = "900 22px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(battle.defeatIsArena ? "💀 KNOCKOUT" : "💔 DEFEAT...", 0, -9);
+
+            ctx.fillStyle = "#ffe4e6";
+            ctx.font = "bold 12px sans-serif";
+            const subTxt = battle.defeatIsArena
+              ? (en ? `Defeated by ${battle.enemyDef.name}...` : `${battle.enemyDef.name} に敗北…`)
+              : (en ? "You fell in battle..." : "力尽きてしまった…");
+            ctx.fillText(subTxt, 0, 15);
+          }
+          ctx.restore();
+        }
 
         // Unified outer-edge buff/debuff duration gauges (single source, no overlap with magic circle or top controls)
         const drawGaugeStack = (gx, yStart, items, gw) => {
@@ -16910,8 +17054,7 @@
             syncOnlineMyHp();
             updateBattleHud();
             if (run.hp === 0) {
-              battle.finished = true;
-              setTimeout(() => showArenaResult(false), 600);
+              triggerBattleDefeat(true);
             }
           }
           return;
