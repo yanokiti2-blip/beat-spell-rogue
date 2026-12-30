@@ -4,7 +4,7 @@
       "file": "chasing_the_golden_horizon.mp3",
       "title": "chasing_the_golden_horizon",
       "bpm": 123,
-      "offsetMs": 41,
+      "offsetMs": 21,
       "loopBars": 0,
       "loopStartBar": 0
     },
@@ -132,7 +132,7 @@
       "file": "the_bard_s_gambit.mp3",
       "title": "the_bard_s_gambit",
       "bpm": 150,
-      "offsetMs": 0,
+      "offsetMs": 71,
       "loopBars": 0,
       "loopStartBar": 0
     }

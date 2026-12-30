@@ -5061,8 +5061,8 @@
 
           <div class="settings-card" id="tapSeSettingsRow">
             <div class="settings-card-head">
-              <span id="lblTapSeTitle">🥁 戦闘タップSE設定</span>
-              <button class="sync-btn-sm accent" id="btnToggleTapSe" type="button">SE: ON</button>
+              <span id="lblTapSeTitle">🥁 戦闘タップSE設定（標準）</span>
+              <button class="sync-btn-sm" id="btnToggleSpellSe" type="button">✨ 魔法効果音: OFF</button>
             </div>
             <div class="sync-subrow" style="align-items:center;">
               <select class="select-input" id="tapSeTypeSelect" style="width:100%;" aria-label="タップSE音色">
@@ -5147,10 +5147,6 @@
               <button class="sync-btn-sm" id="btnAudioOffP50" type="button">+50</button>
             </div>
             <span class="sync-hint">「▶ 実際の曲でズレ確認」を押し、光る拍・確認タップがイヤホンの音とピッタリ重なるように調整してください（音が遅れる場合はプラス側へ）</span>
-            <div id="btTapSeTip" style="display:none; padding:5px 8px; border-radius:7px; background:rgba(251,146,60,0.14); border:1px solid rgba(251,146,60,0.45); font-size:0.72rem; color:#ffedd5; align-items:center; justify-content:space-between; gap:6px;">
-              <span>💡 BTイヤホン時は「戦闘タップSE」をOFFにするとズレ感なく快適です</span>
-              <button class="sync-btn-sm warn" id="btnBtDisableTapSe" type="button" style="white-space:nowrap;">SEをOFF</button>
-            </div>
           </div>
 
           <div class="settings-card">
@@ -7626,22 +7622,34 @@
 
         playWarningCue(time) {
           if (!this.ctx || this.muted) return;
+          // Crisp musical stick/rim cue (zero sawtooth pitch-drop)
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(920, time);
-          osc.frequency.exponentialRampToValueAtTime(460, time + 0.085);
-          gain.gain.setValueAtTime(0.18, time);
-          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.09);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(1580, time);
+          gain.gain.setValueAtTime(0.15, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.032);
           osc.connect(gain);
           gain.connect(this.masterGain);
           osc.start(time);
-          osc.stop(time + 0.1);
+          osc.stop(time + 0.04);
+          if (this.noiseBuffer) {
+            const n = this.ctx.createBufferSource();
+            n.buffer = this.noiseBuffer;
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(3400, time);
+            bp.Q.setValueAtTime(2.2, time);
+            const ng = this.ctx.createGain();
+            ng.gain.setValueAtTime(0.11, time);
+            ng.gain.exponentialRampToValueAtTime(0.001, time + 0.018);
+            n.connect(bp); bp.connect(ng); ng.connect(this.masterGain);
+            n.start(time); n.stop(time + 0.025);
+          }
         }
 
         playInputSe(act, forcePlay = false) {
           if (!this.ctx || (this.muted && !forcePlay)) return;
-          if (!forcePlay && settings && settings.tapSeEnabled === false) return;
           const volMult = Math.max(0, Math.min(1.5, ((settings && typeof settings.tapSeVol === "number") ? settings.tapSeVol : 100) / 100));
           if (volMult <= 0.001) return;
           let style = (settings && settings.tapSeType) || "dry_drum";
@@ -7791,23 +7799,24 @@
           }
         }
 
-        playSpellSe(type) {
-          if (!this.ctx || this.muted) return;
+        playSpellSe(type, forcePlay = false) {
+          if (!this.ctx || (this.muted && !forcePlay)) return;
+          if (!forcePlay && !(settings && settings.spellSeEnabled)) return;
           const t = this.ctx.currentTime;
           const notes = type === "heal" ? [523.25, 659.25, 783.99]
-                      : type === "buff" ? [440, 554.37, 659.25, 880]
-                      : [330, 440, 659.25];
-          notes.forEach((f, idx) => {
+                      : type === "buff" || type === "barrier" ? [440, 659.25, 880]
+                      : [392.0, 587.33, 783.99];
+          notes.forEach((f) => {
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
-            osc.type = type === "attack" || type === "drain" ? "sawtooth" : "triangle";
-            osc.frequency.setValueAtTime(f, t + idx * 0.03);
-            gain.gain.setValueAtTime(0.14, t + idx * 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.03 + 0.22);
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.095, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
             osc.connect(gain);
             gain.connect(this.masterGain);
-            osc.start(t + idx * 0.03);
-            osc.stop(t + idx * 0.03 + 0.23);
+            osc.start(t);
+            osc.stop(t + 0.15);
           });
         }
 
@@ -7870,43 +7879,34 @@
           if (!this.ctx || this.muted) return;
           const t = this.ctx.currentTime;
           if (isMiss) {
-            // Subtle muted dead-stick thud on rhythm miss (replaces buzzy sawtooth)
+            // Pure dry muted stick tap on miss (zero pitch sweep)
             if (this.noiseBuffer) {
               const n = this.ctx.createBufferSource();
               n.buffer = this.noiseBuffer;
               const bp = this.ctx.createBiquadFilter();
               bp.type = "bandpass";
-              bp.frequency.setValueAtTime(520, t);
-              bp.Q.setValueAtTime(1.6, t);
+              bp.frequency.setValueAtTime(620, t);
+              bp.Q.setValueAtTime(1.8, t);
               const ng = this.ctx.createGain();
               ng.gain.setValueAtTime(0.14, t);
-              ng.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+              ng.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
               n.connect(bp); bp.connect(ng); ng.connect(this.masterGain);
-              n.start(t); n.stop(t + 0.055);
+              n.start(t); n.stop(t + 0.036);
             }
-            const o = this.ctx.createOscillator();
-            const g = this.ctx.createGain();
-            o.type = "triangle";
-            o.frequency.setValueAtTime(115, t);
-            o.frequency.exponentialRampToValueAtTime(68, t + 0.05);
-            g.gain.setValueAtTime(0.13, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-            o.connect(g); g.connect(this.masterGain);
-            o.start(t); o.stop(t + 0.07);
             return;
           }
-          // Enemy damage impact: clean low punch
+          // Clean muted low thud when taking enemy damage (no sawtooth buzz)
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(135, t);
-          osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
-          gain.gain.setValueAtTime(0.36, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(92, t);
+          osc.frequency.exponentialRampToValueAtTime(48, t + 0.075);
+          gain.gain.setValueAtTime(0.30, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
           osc.connect(gain);
           gain.connect(this.masterGain);
           osc.start(t);
-          osc.stop(t + 0.17);
+          osc.stop(t + 0.10);
         }
       }
 
@@ -8131,6 +8131,7 @@
         difficulty: 2,
         padPosPct: 50,
         tapSeEnabled: true,
+        spellSeEnabled: false,
         tapSeType: "dry_drum",
         tapSeVol: 100,
         lang: "ja",
@@ -8156,7 +8157,8 @@
           if (typeof parsed.padPosPct === "number" && parsed.padPosPct >= 0 && parsed.padPosPct <= 100) settings.padPosPct = Math.round(parsed.padPosPct);
           if (parsed.enemySongs && typeof parsed.enemySongs === "object") settings.enemySongs = parsed.enemySongs;
           if (parsed.sceneSongs && typeof parsed.sceneSongs === "object") settings.sceneSongs = parsed.sceneSongs;
-          if (typeof parsed.tapSeEnabled === "boolean") settings.tapSeEnabled = parsed.tapSeEnabled;
+          settings.tapSeEnabled = true;
+          if (typeof parsed.spellSeEnabled === "boolean") settings.spellSeEnabled = parsed.spellSeEnabled;
           if (typeof parsed.tapSeType === "string") {
             const migrated = (parsed.tapSeType === "standard" || parsed.tapSeType === "bell") ? "dry_drum"
                            : (parsed.tapSeType === "clap" ? "acoustic_perc" : parsed.tapSeType);
@@ -8663,8 +8665,6 @@
         inputOffsetSlider: document.getElementById("inputOffsetSlider"),
         inputOffsetValue: document.getElementById("inputOffsetValue"),
         btTotalOffsetBadge: document.getElementById("btTotalOffsetBadge"),
-        btTapSeTip: document.getElementById("btTapSeTip"),
-        btnBtDisableTapSe: document.getElementById("btnBtDisableTapSe"),
         btnToggleTimingDiff: document.getElementById("btnToggleTimingDiff"),
         gamepadStatusBadge: document.getElementById("gamepadStatusBadge"),
         btCalibDots: document.getElementById("btCalibDots"),
@@ -11718,7 +11718,7 @@
         run.stats.spellsCast++;
         battle.battleStats.spellsCast++;
         // 戦闘中の魔法発動は選択中のタップSE（キャスト音）を主役にし、従来のポイン系アルペジオ重ね鳴りを廃止
-        if (settings && settings.tapSeEnabled === false) audio.playSpellSe(def.type);
+        audio.playSpellSe(def.type);
         battle.playerCastAnim = 1;
         if (!opts.isDemo && typeof onTutorialEvent === "function") onTutorialEvent("cast");
         const elemColors = {
@@ -15721,9 +15721,6 @@
           const tot = (Number(settings.offsetMs) || 0) + (Number(settings.inputOffsetMs) || 0);
           el.btTotalOffsetBadge.textContent = `合計判定補正: ${tot > 0 ? "+" : ""}${tot} ms`;
         }
-        if (el.btTapSeTip) {
-          el.btTapSeTip.style.display = (settings.offsetMs >= 80 && settings.tapSeEnabled) ? "flex" : "none";
-        }
         if (el.btnToggleTimingDiff) {
           el.btnToggleTimingDiff.textContent = settings.showTimingDiff ? "表示 ON" : "OFF";
           el.btnToggleTimingDiff.classList.toggle("active", Boolean(settings.showTimingDiff));
@@ -17882,19 +17879,6 @@
         showToast("🎮 BTコントローラー入力補正 (+40ms) を適用しました");
       });
 
-      if (el.btnBtDisableTapSe) {
-        el.btnBtDisableTapSe.addEventListener("click", () => {
-          settings.tapSeEnabled = false;
-          const btBtn = document.getElementById("btnToggleTapSe");
-          if (btBtn) {
-            btBtn.textContent = "SE: OFF";
-            btBtn.classList.remove("accent");
-          }
-          syncSettingsUI();
-          saveSettings();
-          showToast("🔇 戦闘タップSEをOFFにしました（BTイヤホン向け）");
-        });
-      }
 
       if (el.btnToggleTimingDiff) {
         el.btnToggleTimingDiff.addEventListener("click", () => {
@@ -18643,7 +18627,7 @@
                   const def = SPELL_DB[demo.spellId];
                   hubPrac.lastFiredSpellId = demo.spellId;
                   hubPrac.lastFiredTimer = 0.45;
-                  if (def && settings && settings.tapSeEnabled === false) audio.playSpellSe(def.type);
+                  if (def) audio.playSpellSe(def.type);
                   el.hubPracticeFeedback.textContent = settings.lang === "en"
                     ? `🎬 Loop Demo: ${def.icon}${def.name} (tap card to stop)`
                     : `🎬 連続お手本中: ${def.icon}${def.name}（再タップで停止）`;
@@ -18817,7 +18801,7 @@
         const completedId = cands.find(id => SPELL_DB[id].pattern.length === hubPrac.inputLog.length && Math.abs(SPELL_DB[id].pattern[stepIdx].beat - targetBeat) < 0.01);
         if (completedId) {
           const def = SPELL_DB[completedId];
-          if (settings && settings.tapSeEnabled === false) audio.playSpellSe(def.type);
+          audio.playSpellSe(def.type);
           hubPrac.lastConsumedAbsBeat = hubPrac.castAnchorBeat + targetBeat;
           hubPrac.lastFiredSpellId = completedId;
           hubPrac.lastFiredTimer = 0.42;
@@ -19275,7 +19259,7 @@
 
       // Wire Tap SE Settings UI
       (function wireTapSeSettings() {
-        const btnToggle = document.getElementById("btnToggleTapSe");
+        const btnSpellSe = document.getElementById("btnToggleSpellSe");
         const selType = document.getElementById("tapSeTypeSelect");
         const sliderVol = document.getElementById("tapSeVolSlider");
         const valVol = document.getElementById("tapSeVolValue");
@@ -19285,32 +19269,29 @@
 
         function syncTapSeUI() {
           const en = settings.lang === "en";
-          if (btnToggle) {
-            btnToggle.textContent = settings.tapSeEnabled ? (en ? "SE: ON" : "SE: ON") : (en ? "SE: OFF" : "SE: OFF");
-            btnToggle.classList.toggle("accent", Boolean(settings.tapSeEnabled));
+          if (btnSpellSe) {
+            const on = Boolean(settings.spellSeEnabled);
+            btnSpellSe.textContent = on
+              ? (en ? "✨ Spell SFX: ON" : "✨ 魔法効果音: ON")
+              : (en ? "✨ Spell SFX: OFF" : "✨ 魔法効果音: OFF");
+            btnSpellSe.classList.toggle("accent", on);
           }
           if (selType) selType.value = settings.tapSeType || "dry_drum";
           if (sliderVol) sliderVol.value = String(typeof settings.tapSeVol === "number" ? settings.tapSeVol : 100);
           if (valVol) valVol.textContent = `${typeof settings.tapSeVol === "number" ? settings.tapSeVol : 100}%`;
         }
 
-        if (btnToggle) {
-          btnToggle.addEventListener("click", () => {
-            settings.tapSeEnabled = !settings.tapSeEnabled;
+        if (btnSpellSe) {
+          btnSpellSe.addEventListener("click", () => {
+            settings.spellSeEnabled = !settings.spellSeEnabled;
             saveSettings();
             syncTapSeUI();
-            if (settings.tapSeEnabled) { audio.init(); audio.playInputSe("STEP", true); }
+            if (settings.spellSeEnabled) { audio.init(); audio.playSpellSe("buff", true); }
           });
         }
         if (selType) {
           selType.addEventListener("change", () => {
             settings.tapSeType = selType.value;
-            if (settings.tapSeEnabled === false) {
-              settings.tapSeEnabled = true;
-              syncTapSeUI();
-              if (typeof syncSettingsUI === "function") syncSettingsUI();
-              showToast("🥁 戦闘タップSEをONにしました");
-            }
             saveSettings();
             audio.init();
             audio.playInputSe("STEP", true);
@@ -19321,11 +19302,6 @@
         if (sliderVol) {
           sliderVol.addEventListener("input", () => {
             settings.tapSeVol = Number(sliderVol.value);
-            if (settings.tapSeVol > 0 && settings.tapSeEnabled === false) {
-              settings.tapSeEnabled = true;
-              syncTapSeUI();
-              if (typeof syncSettingsUI === "function") syncSettingsUI();
-            }
             if (valVol) valVol.textContent = `${settings.tapSeVol}%`;
             saveSettings();
           });
@@ -19363,7 +19339,7 @@
             renderDifficultyPicker();
             renderCharacterPicker();
             if (inp) inp.value = "";
-            audio.playSpellSe("buff");
+            audio.playSpellSe("buff", true);
             showToast("🔓 全難易度（Lv.0〜Lv.20）＆全5キャラを解禁しました！");
           } else {
             audio.playHitSe(true);
